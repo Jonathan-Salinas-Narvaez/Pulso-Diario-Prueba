@@ -966,6 +966,9 @@
                                     <th data-avi-sort="aceptadasTR" class="avi-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
                                         Of. Aceptadas TR <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
+                                    <th data-avi-sort="cdp" class="avi-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
+                                        CDP <span class="sort-indicator text-blue-200">↕</span>
+                                    </th>
                                     <th data-avi-sort="efectividadTRPct" class="avi-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
                                         % Efectividad TR <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
@@ -2098,6 +2101,7 @@
             const idxDispSav = hasAviLayout ? 30 : findColIndex(['of. disponible sav', 'of disponible sav'], -1);
 
             const idxEfectSav = findColIndex(['% efect sav', 'efect sav'], -1);
+            const idxCdp = findColIndex(['cdp'], -1);
             const idxOfertasTR = hasAviLayout ? 42 : findColIndex(['visitas con oferta', 'total ofertas tr', 'ofertas tr', 'q ofertas tr'], -1);
             const idxAceptadasTR = hasAviLayout ? 44 : findColIndex(['ofertas aceptadas', 'of. aceptadas tr', 'of aceptadas tr', 'aceptadas ofertas tr'], -1);
             const idxAceptPct = hasAviLayout ? 46 : findColIndex(['% acep', '% aceptacion tr.', '% aceptacion tr', 'acept %', '% aceptacion'], -1);
@@ -2207,6 +2211,7 @@
                 const ofertasTR = idxOfertasTR !== -1 ? parseNumberFlexible(row[idxOfertasTR]) : 0;
                 const aceptadasTR = idxAceptadasTR !== -1 ? parseNumberFlexible(row[idxAceptadasTR]) : 0;
                 const activadasTR = idxActivadasTR !== -1 ? parseNumberFlexible(row[idxActivadasTR]) : 0;
+                const cdp = idxCdp !== -1 ? parseNumberFlexible(row[idxCdp]) : 0;
 
                 const dispAv = idxDispAv !== -1 ? parseNumberFlexible(row[idxDispAv]) : 0;
                 const dispSav = idxDispSav !== -1 ? parseNumberFlexible(row[idxDispSav]) : 0;
@@ -2237,6 +2242,7 @@
                     ofertasTR,
                     aceptadasTR,
                     activadasTR,
+                    cdp,
                     aceptPct: computedRowAceptPct,
                     efectividadTRPct: computedRowEfectTRPct,
                     efectSavPct: rowEfectSavPct,
@@ -2964,7 +2970,7 @@
                         zona: r.zona,
                         sucursal: r.sucursal,
                         supervisores: new Set([r.supervisor]),
-                        ofertasTR: 0, aceptadasTR: 0, activadasTR: 0,
+                        ofertasTR: 0, aceptadasTR: 0, activadasTR: 0, cdp: 0,
                         clientesDisponible: 0, visitasOfTotal: 0,
                         ventaTotal: 0, cantidadTotal: 0,
                         efectSavSum: 0, efectSavCount: 0
@@ -2975,6 +2981,7 @@
                 e.ofertasTR += r.ofertasTR;
                 e.aceptadasTR += r.aceptadasTR;
                 e.activadasTR += r.activadasTR;
+                e.cdp += (r.cdp || 0);
                 e.clientesDisponible += r.clientesDisponible;
                 e.visitasOfTotal += (r.visitasOfTotal ?? r.ofertasTR);
                 e.ventaTotal += r.ventaTotal;
@@ -2989,6 +2996,7 @@
                 ofertasTR: item.ofertasTR,
                 aceptadasTR: item.aceptadasTR,
                 activadasTR: item.activadasTR,
+                cdp: item.cdp,
                 aceptacionPct: item.ofertasTR > 0 ? (item.aceptadasTR / item.ofertasTR) * 100 : 0,
                 efectividadTRPct: item.ofertasTR > 0 ? (item.activadasTR / item.ofertasTR) * 100 : 0,
                 efectSavPct: item.efectSavCount > 0 ? (item.efectSavSum / item.efectSavCount) : 0,
@@ -3162,6 +3170,7 @@
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.activadasTR, 0))}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(branchRate.aceptPct)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.aceptadasTR, 0))}</td>
+                    <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.cdp, 0))}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(branchRate.efectividadTRPct)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(branchRate.efectSavPct)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.clientesDisponible, 0))}</td>
@@ -3181,7 +3190,7 @@
 
             const total = list.length;
             if (total === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="py-10 text-center text-slate-400">No hay asesores que coincidan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-400">No hay asesores que coincidan.</td></tr>`;
                 tfoot.innerHTML = '';
                 document.getElementById('avi-pagination-info').textContent = 'Mostrando 0 asesores';
                 document.getElementById('avi-pagination-controls').innerHTML = '';
@@ -3205,6 +3214,7 @@
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatInt(v.activadasTR)}</td>
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatPct(v.aceptacionPct)}</td>
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatInt(v.aceptadasTR)}</td>
+                    <td class="py-3 px-3 text-center font-bold tabular-nums">${formatInt(v.cdp)}</td>
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatPct(v.efectividadTRPct)}</td>
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatPct(v.efectSavPct)}</td>
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatInt(v.clientesDisponible)}</td>
