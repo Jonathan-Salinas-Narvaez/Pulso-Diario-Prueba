@@ -919,9 +919,6 @@
                                     <th data-sup-sort="efectSavPct" class="sup-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
                                         % Efect SAV <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
-                                    <th data-sup-sort="tasaPct" class="sup-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
-                                        %Tasa <span class="sort-indicator text-blue-200">↕</span>
-                                    </th>
                                 </tr>
                             </thead>
                             <tbody id="sup-table-tbody" class="text-xs"></tbody>
@@ -991,9 +988,6 @@
                                     </th>
                                     <th data-avi-sort="efectSavPct" class="avi-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
                                         % Efect SAV <span class="sort-indicator text-blue-200">↕</span>
-                                    </th>
-                                    <th data-avi-sort="tasaPct" class="avi-sortable py-2.5 px-3 text-center cursor-pointer hover:bg-[#133863]">
-                                        %Tasa <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
                                 </tr>
                             </thead>
@@ -1442,13 +1436,6 @@
             const num = Number(value);
             if (!Number.isFinite(num)) return '0.0%';
             return `${num.toFixed(1)}%`;
-        }
-
-        function computeTasaPct(trxTotales, visitasOfTotal) {
-            const trx = Number(trxTotales) || 0;
-            const visitas = Number(visitasOfTotal) || 0;
-            if (visitas <= 0) return 0;
-            return (trx / visitas) * 100;
         }
 
         function parseNumberFlexible(val) {
@@ -2239,7 +2226,6 @@
                 const activadasTR = idxActivadasTR !== -1 ? parseNumberFlexible(row[idxActivadasTR]) : 0;
                 const cdp = idxCdp !== -1 ? parseNumberFlexible(row[idxCdp]) : 0;
 
-                // Dato directo de "Con Oferta Av + Sav"
                 const clientesDisponible = idxConOfertaAvSav !== -1
                     ? parseNumberFlexible(row[idxConOfertaAvSav])
                     : 0;
@@ -2253,6 +2239,8 @@
                 const computedRowAceptPct = ofertasTR > 0 ? (aceptadasTR > 0 ? (aceptadasTR / ofertasTR) * 100 : rowAceptPct) : 0;
                 // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                 const computedRowEfectTRPct = aceptadasTR > 0 ? (activadasTR / aceptadasTR) * 100 : 0;
+                // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+                const computedRowEfectSavPct = visitasOfTotal > 0 ? (cantidadTotal / visitasOfTotal) * 100 : 0;
 
                 parsedRecords.push({
                     nombre: displayNombre,
@@ -2270,7 +2258,7 @@
                     activadasTR,
                     aceptPct: computedRowAceptPct,
                     efectividadTRPct: computedRowEfectTRPct,
-                    efectSavPct: rowEfectSavPct,
+                    efectSavPct: computedRowEfectSavPct,
                     clientesDisponible,
                     visitasOfTotal,
                     ventaTotal,
@@ -2887,10 +2875,14 @@
             const sumOfertas = safeRows.reduce((s, r) => s + (Number(r.ofertasTR) || 0), 0);
             const sumAceptadas = safeRows.reduce((s, r) => s + (Number(r.aceptadasTR) || 0), 0);
             const sumActivadas = safeRows.reduce((s, r) => s + (Number(r.activadasTR) || 0), 0);
+            const sumCantidadTotal = safeRows.reduce((s, r) => s + (Number(r.cantidadTotal) || 0), 0);
+            const sumVisitasOfTotal = safeRows.reduce((s, r) => s + (Number(r.visitasOfTotal) || 0), 0);
 
             const computedAceptPct = sumOfertas > 0 ? (sumAceptadas / sumOfertas) * 100 : 0;
             // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
             const computedEfectTRPct = sumAceptadas > 0 ? (sumActivadas / sumAceptadas) * 100 : 0;
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+            const computedEfectSavPct = sumVisitasOfTotal > 0 ? (sumCantidadTotal / sumVisitasOfTotal) * 100 : 0;
 
             let explicitTotal = null;
             if (sucursalFilter && sucursalFilter !== 'ALL') {
@@ -2910,7 +2902,7 @@
                 label: explicitTotal?.label || 'Total',
                 aceptPct: (explicitTotal && isReasonablePct(explicitTotal.aceptPct) && explicitTotal.aceptPct > 0) ? explicitTotal.aceptPct : computedAceptPct,
                 efectividadTRPct: computedEfectTRPct,
-                efectSavPct: (explicitTotal && isReasonablePct(explicitTotal.efectSavPct)) ? explicitTotal.efectSavPct : 0
+                efectSavPct: computedEfectSavPct
             };
         }
 
@@ -3017,8 +3009,7 @@
                         supervisores: new Set([r.supervisor]),
                         ofertasTR: 0, aceptadasTR: 0, activadasTR: 0,
                         clientesDisponible: 0, visitasOfTotal: 0,
-                        ventaTotal: 0, cantidadTotal: 0, cdp: 0,
-                        efectSavSum: 0, efectSavCount: 0
+                        ventaTotal: 0, cantidadTotal: 0, cdp: 0
                     });
                 }
                 const e = map.get(r.nombre);
@@ -3031,7 +3022,6 @@
                 e.ventaTotal += r.ventaTotal;
                 e.cantidadTotal += r.cantidadTotal;
                 e.cdp += (r.cdp || 0);
-                if (r.efectSavPct > 0) { e.efectSavSum += r.efectSavPct; e.efectSavCount += 1; }
             }
             return Array.from(map.values()).map(item => ({
                 nombre: item.nombre,
@@ -3044,13 +3034,13 @@
                 aceptacionPct: item.ofertasTR > 0 ? (item.aceptadasTR / item.ofertasTR) * 100 : 0,
                 // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                 efectividadTRPct: item.aceptadasTR > 0 ? (item.activadasTR / item.aceptadasTR) * 100 : 0,
-                efectSavPct: item.efectSavCount > 0 ? (item.efectSavSum / item.efectSavCount) : 0,
+                // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+                efectSavPct: item.visitasOfTotal > 0 ? (item.cantidadTotal / item.visitasOfTotal) * 100 : 0,
                 clientesDisponible: item.clientesDisponible,
                 visitasOfTotal: item.visitasOfTotal,
                 ventaTotal: item.ventaTotal,
                 cantidadTotal: item.cantidadTotal,
-                cdp: item.cdp,
-                tasaPct: computeTasaPct(item.cantidadTotal, item.visitasOfTotal)
+                cdp: item.cdp
             }));
         }
 
@@ -3061,8 +3051,7 @@
                     map.set(r.supervisor, {
                         supervisor: r.supervisor,
                         ofertasTR: 0, aceptadasTR: 0, activadasTR: 0,
-                        clientesDisponible: 0, visitasOfTotal: 0, ventaTotal: 0, cantidadTotal: 0, cdp: 0,
-                        efectSavSum: 0, efectSavCount: 0
+                        clientesDisponible: 0, visitasOfTotal: 0, ventaTotal: 0, cantidadTotal: 0, cdp: 0
                     });
                 }
                 const e = map.get(r.supervisor);
@@ -3074,7 +3063,6 @@
                 e.ventaTotal += r.ventaTotal;
                 e.cantidadTotal += r.cantidadTotal;
                 e.cdp += (r.cdp || 0);
-                if (r.efectSavPct > 0) { e.efectSavSum += r.efectSavPct; e.efectSavCount += 1; }
             }
             return Array.from(map.values()).map(item => ({
                 supervisor: item.supervisor,
@@ -3084,13 +3072,13 @@
                 aceptacionPct: item.ofertasTR > 0 ? (item.aceptadasTR / item.ofertasTR) * 100 : 0,
                 // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                 efectividadTRPct: item.aceptadasTR > 0 ? (item.activadasTR / item.aceptadasTR) * 100 : 0,
-                efectSavPct: item.efectSavCount > 0 ? (item.efectSavSum / item.efectSavCount) : 0,
+                // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+                efectSavPct: item.visitasOfTotal > 0 ? (item.cantidadTotal / item.visitasOfTotal) * 100 : 0,
                 clientesDisponible: item.clientesDisponible,
                 visitasOfTotal: item.visitasOfTotal,
                 ventaTotal: item.ventaTotal,
                 cantidadTotal: item.cantidadTotal,
-                cdp: item.cdp,
-                tasaPct: computeTasaPct(item.cantidadTotal, item.visitasOfTotal)
+                cdp: item.cdp
             }));
         }
 
@@ -3195,7 +3183,7 @@
             list.sort((a, b) => typeof a[key] === 'string' ? (dir === 'asc' ? a[key].localeCompare(b[key]) : b[key].localeCompare(a[key])) : (dir === 'asc' ? a[key] - b[key] : b[key] - a[key]));
 
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">No hay supervisores que coincidan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">No hay supervisores que coincidan.</td></tr>`;
                 tfoot.innerHTML = '';
                 return;
             }
@@ -3213,7 +3201,6 @@
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatInt(s.cantidadTotal)}</td>
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatCLP(s.ventaTotal)}</td>
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatPct(s.efectSavPct)}</td>
-                    <td class="py-3 px-3 text-center font-bold text-sky-700 dark:text-sky-400 tabular-nums">${formatPct(s.tasaPct)}</td>
                 </tr>
             `).join('');
 
@@ -3221,9 +3208,10 @@
             const totalAceptadas = list.reduce((s, v) => s + v.aceptadasTR, 0);
             const totalActivadas = list.reduce((s, v) => s + v.activadasTR, 0);
             const totalVisitasOf = list.reduce((s, v) => s + v.visitasOfTotal, 0);
-            const totalTrx = list.reduce((s, v) => s + v.cantidadTotal, 0);
+            const totalCantidad = list.reduce((s, v) => s + v.cantidadTotal, 0);
             const totalEfectividadTRPct = totalAceptadas > 0 ? (totalActivadas / totalAceptadas) * 100 : 0;
-            const totalTasaPct = computeTasaPct(totalTrx, totalVisitasOf);
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+            const totalEfectSavPct = totalVisitasOf > 0 ? (totalCantidad / totalVisitasOf) * 100 : 0;
             const branchRate = resolveBranchTotalRates(AppState.filters.zona, AppState.filters.sucursal, AppState.records);
 
             tfoot.innerHTML = `
@@ -3236,10 +3224,9 @@
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalEfectividadTRPct)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.cdp, 0))}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalVisitasOf)}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalTrx)}</td>
+                    <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalCantidad)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatCLP(list.reduce((s, v) => s + v.ventaTotal, 0))}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(branchRate.efectSavPct)}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalTasaPct)}</td>
+                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalEfectSavPct)}</td>
                 </tr>
             `;
         }
@@ -3254,7 +3241,7 @@
 
             const total = list.length;
             if (total === 0) {
-                tbody.innerHTML = `<tr><td colspan="13" class="py-10 text-center text-slate-400">No hay asesores que coincidan.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="py-10 text-center text-slate-400">No hay asesores que coincidan.</td></tr>`;
                 tfoot.innerHTML = '';
                 document.getElementById('avi-pagination-info').textContent = 'Mostrando 0 asesores';
                 document.getElementById('avi-pagination-controls').innerHTML = '';
@@ -3284,7 +3271,6 @@
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatInt(v.cantidadTotal)}</td>
                     <td class="py-3 px-3 text-center font-bold tabular-nums">${formatCLP(v.ventaTotal)}</td>
                     <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatPct(v.efectSavPct)}</td>
-                    <td class="py-3 px-3 text-center font-bold text-sky-700 dark:text-sky-400 tabular-nums">${formatPct(v.tasaPct)}</td>
                 </tr>
             `).join('');
 
@@ -3292,9 +3278,10 @@
             const totalAceptadas = list.reduce((s, v) => s + v.aceptadasTR, 0);
             const totalActivadas = list.reduce((s, v) => s + v.activadasTR, 0);
             const totalVisitasOf = list.reduce((s, v) => s + v.visitasOfTotal, 0);
-            const totalTrx = list.reduce((s, v) => s + v.cantidadTotal, 0);
+            const totalCantidad = list.reduce((s, v) => s + v.cantidadTotal, 0);
             const totalEfectividadTRPct = totalAceptadas > 0 ? (totalActivadas / totalAceptadas) * 100 : 0;
-            const totalTasaPct = computeTasaPct(totalTrx, totalVisitasOf);
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
+            const totalEfectSavPct = totalVisitasOf > 0 ? (totalCantidad / totalVisitasOf) * 100 : 0;
             const branchRate = resolveBranchTotalRates(AppState.filters.zona, AppState.filters.sucursal, AppState.filteredRecords);
 
             tfoot.innerHTML = `
@@ -3308,10 +3295,9 @@
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalEfectividadTRPct)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.cdp, 0))}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalVisitasOf)}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalTrx)}</td>
+                    <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(totalCantidad)}</td>
                     <td class="py-3.5 px-3 text-center tabular-nums">${formatCLP(list.reduce((s, v) => s + v.ventaTotal, 0))}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(branchRate.efectSavPct)}</td>
-                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalTasaPct)}</td>
+                    <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(totalEfectSavPct)}</td>
                 </tr>
             `;
 
@@ -3487,22 +3473,22 @@
 
             document.getElementById('cero-kpi3-nombre').textContent = topSucEntry ? topSucEntry[0] : '-';
             document.getElementById('cero-kpi3-sup').textContent = `Zona: ${topSucEntry ? resolveZonaForSucursal(topSucEntry[0]) : '-'}`;
-            document.getElementById('cero-kpi3-detail').textContent = `Asesores en 0: ${topSucEntry ? formatInt(topSucEntry[1]) : '0'}`;
+            document.getElementById('cero-kpi3-detail').textContent = `Asesores en 0: ${topSucEntry ? formatInt(topSucEntry[1]) : 0}`;
 
             document.getElementById('cero-kpi4-nombre').textContent = topSupEntry ? topSupEntry[0] : '-';
-            document.getElementById('cero-kpi4-sup').textContent = 'Equipo en 0';
-            document.getElementById('cero-kpi4-detail').textContent = `Asesores en 0: ${topSupEntry ? formatInt(topSupEntry[1]) : '0'}`;
+            document.getElementById('cero-kpi4-sup').textContent = 'Supervisor con mayor nómina en 0';
+            document.getElementById('cero-kpi4-detail').textContent = `Asesores en 0: ${topSupEntry ? formatInt(topSupEntry[1]) : 0}`;
 
             document.getElementById('cero-table-tbody').innerHTML = list.map(v => `
-                <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70 transition-colors">
+                <tr class="hover:bg-rose-50/30 dark:hover:bg-slate-800/70 transition-colors">
                     <td class="py-3 px-3 text-center font-bold text-slate-900 dark:text-white">${v.nombre}</td>
                     <td class="py-3 px-3 text-center font-medium text-slate-600 dark:text-slate-300 text-[11px]">${v.supervisorText}</td>
                     <td class="py-3 px-3 text-center font-semibold text-slate-700 dark:text-slate-300">${v.sucursal}</td>
                     <td class="py-3 px-3 text-center font-extrabold text-blue-700 dark:text-blue-400 tabular-nums">${formatInt(v.ofertasTR)}</td>
                     <td class="py-3 px-3 text-center font-bold text-rose-700 dark:text-rose-400 tabular-nums">${formatInt(v.activadasTR)}</td>
-                    <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-200 tabular-nums">${formatInt(v.visitasOfTotal)}</td>
-                    <td class="py-3 px-3 text-center font-bold tabular-nums">${formatCLP(v.ventaTotal)}</td>
-                    <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatInt(v.cantidadTotal)}</td>
+                    <td class="py-3 px-3 text-center font-bold text-amber-700 dark:text-amber-400 tabular-nums">${formatInt(v.visitasOfTotal)}</td>
+                    <td class="py-3 px-3 text-center font-bold text-rose-700 dark:text-rose-400 tabular-nums">${formatCLP(v.ventaTotal)}</td>
+                    <td class="py-3 px-3 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">${formatInt(v.cantidadTotal)}</td>
                 </tr>
             `).join('');
 
@@ -3528,7 +3514,7 @@
                         <span class="font-bold text-slate-900 dark:text-white">${idx + 1}. ${v.nombre}</span>
                         <span class="block text-[11px] text-slate-500 dark:text-slate-400">Sup: ${v.supervisorText} • ${v.sucursal}</span>
                     </div>
-                    <span class="font-extrabold text-blue-700 dark:text-blue-400 tabular-nums whitespace-nowrap">${formatInt(v.ofertasTR)}</span>
+                    <span class="font-extrabold text-rose-700 dark:text-rose-400 tabular-nums whitespace-nowrap">${formatInt(v.ofertasTR)} Of. TR</span>
                 </div>
             `).join('');
 
@@ -3538,193 +3524,308 @@
                         <span class="font-bold text-slate-900 dark:text-white">${idx + 1}. ${v.nombre}</span>
                         <span class="block text-[11px] text-slate-500 dark:text-slate-400">Sup: ${v.supervisorText} • ${v.sucursal}</span>
                     </div>
-                    <span class="font-extrabold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">${formatInt(v.visitasOfTotal)}</span>
+                    <span class="font-extrabold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">${formatInt(v.visitasOfTotal)} Visitas of</span>
                 </div>
             `).join('');
         }
 
         /* =========================================================================
-           EXPORTACIÓN A PNG CON HTML2CANVAS
+           EXPORTACIÓN A PNG
            ========================================================================= */
-        async function exportElementToPNG(elementId, filenameBase) {
-            const el = document.getElementById(elementId);
-            if (!el) return;
-            notifyUser('Generando imagen PNG...', 'info');
-            const isDark = document.documentElement.classList.contains('dark');
-            const bgColor = isDark ? '#020617' : '#f4f6f9';
-            const hiddenPag = el.querySelectorAll('.pg-btn, #avi-pagination-controls, #avi-pagination-info');
-            hiddenPag.forEach(node => { node.dataset.prevDisplay = node.style.display; node.style.display = 'none'; });
-            const scrollContainers = el.querySelectorAll('.overflow-x-auto');
-            const prevStyles = [];
-            scrollContainers.forEach(sc => {
-                prevStyles.push({ el: sc, overflow: sc.style.overflow, maxWidth: sc.style.maxWidth, width: sc.style.width });
-                sc.style.overflow = 'visible';
-                sc.style.maxWidth = 'none';
-                sc.style.width = 'max-content';
-            });
-            const prevElWidth = el.style.width;
-            const prevElMinWidth = el.style.minWidth;
-            const neededWidth = Math.max(el.scrollWidth, el.offsetWidth, 1200);
-            el.style.minWidth = `${neededWidth}px`;
-            el.style.width = `${neededWidth}px`;
+        async function exportSectionAsPNG(elementId, filenamePrefix) {
+            const target = document.getElementById(elementId);
+            if (!target) return;
+            notifyUser('Generando imagen PNG de alta calidad...', 'info');
             try {
-                const canvas = await html2canvas(el, { scale: 2, backgroundColor: bgColor, useCORS: true, logging: false, width: neededWidth, windowWidth: neededWidth + 80 });
+                const isDark = document.documentElement.classList.contains('dark');
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: isDark ? '#020617' : '#f4f6f9',
+                    logging: false
+                });
                 const link = document.createElement('a');
-                const stamp = new Date().toISOString().slice(0, 10);
-                link.download = `${filenameBase}_${stamp}.png`;
-                link.href = canvas.toDataURL('image/png', 1.0);
+                link.download = `${filenamePrefix}_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
                 link.click();
-                notifyUser(`PNG exportado: ${link.download}`, 'success');
+                notifyUser('Imagen PNG descargada correctamente.', 'success');
             } catch (err) {
-                notifyUser('Error al exportar a PNG.', 'error');
-            } finally {
-                el.style.width = prevElWidth;
-                el.style.minWidth = prevElMinWidth;
-                scrollContainers.forEach((s, idx) => { s.style.overflow = prevStyles[idx].overflow; s.style.maxWidth = prevStyles[idx].maxWidth; s.style.width = prevStyles[idx].width; });
-                hiddenPag.forEach(node => { node.style.display = node.dataset.prevDisplay || ''; });
+                console.error(err);
+                notifyUser('Error al generar la imagen PNG.', 'error');
             }
-        }
-
-        function getActiveTabContainerId() {
-            if (AppState.activeTab === 'av-sav') return 'tab-panel-av-sav';
-            if (AppState.activeTab === 'captacion') return 'tab-panel-captacion';
-            if (AppState.activeTab === 'vendedores-cero') return 'tab-panel-vendedores-cero';
-            return 'dashboard-main-container';
         }
 
         /* =========================================================================
            INICIALIZACIÓN Y EVENTOS
            ========================================================================= */
-        function setupEventListeners() {
-            document.querySelectorAll('.tab-switch-btn').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        document.addEventListener('DOMContentLoaded', () => {
+            const fileInput = document.getElementById('excel-file-input');
+            const dropzone = document.getElementById('dropzone-card');
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) processExcelFile(e.target.files[0]);
             });
 
+            ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-emerald-600', 'bg-emerald-50/40');
+            }));
+            ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-emerald-600', 'bg-emerald-50/40');
+            }));
+            dropzone.addEventListener('drop', (e) => {
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) processExcelFile(e.dataTransfer.files[0]);
+            });
+
+            document.querySelectorAll('.tab-switch-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Eventos Pestaña AV/SAV
+            document.getElementById('av-filter-zona').addEventListener('change', (e) => {
+                AppState.avZonaFilter = e.target.value;
+                renderAvSavTab();
+            });
+            document.getElementById('av-btn-clear-filter').addEventListener('click', () => {
+                AppState.avZonaFilter = 'ALL';
+                document.getElementById('av-filter-zona').value = 'ALL';
+                renderAvSavTab();
+            });
+
+            // Eventos Pestaña Captación
+            document.getElementById('cap-filter-zona').addEventListener('change', (e) => {
+                AppState.capZonaFilter = e.target.value;
+                renderCaptacionTab();
+            });
+            document.getElementById('cap-btn-clear-filter').addEventListener('click', () => {
+                AppState.capZonaFilter = 'ALL';
+                document.getElementById('cap-filter-zona').value = 'ALL';
+                renderCaptacionTab();
+            });
+
+            // Eventos Pestaña Vendedores en 0
+            document.getElementById('cero-filter-zona').addEventListener('change', (e) => {
+                AppState.ceroFilters.zona = e.target.value;
+                populateCeroFilters();
+                renderVendedoresCeroTab();
+            });
+            document.getElementById('cero-filter-sucursal').addEventListener('change', (e) => {
+                AppState.ceroFilters.sucursal = e.target.value;
+                populateCeroFilters();
+                renderVendedoresCeroTab();
+            });
+            document.getElementById('cero-filter-supervisor').addEventListener('change', (e) => {
+                AppState.ceroFilters.supervisor = e.target.value;
+                renderVendedoresCeroTab();
+            });
+            document.getElementById('cero-criterio').addEventListener('change', (e) => {
+                AppState.ceroFilters.criterio = e.target.value;
+                renderVendedoresCeroTab();
+            });
+            document.getElementById('cero-search-input').addEventListener('input', (e) => {
+                AppState.ceroFilters.search = e.target.value;
+                renderVendedoresCeroTab();
+            });
+            document.getElementById('cero-btn-clear-filter').addEventListener('click', () => {
+                AppState.ceroFilters = { zona: 'ALL', sucursal: 'ALL', supervisor: 'ALL', criterio: 'BOTH', search: '' };
+                document.getElementById('cero-search-input').value = '';
+                document.getElementById('cero-criterio').value = 'BOTH';
+                populateCeroFilters();
+                renderVendedoresCeroTab();
+            });
+
+            // Eventos Pestaña Detalle Supervisor/Vendedor
+            document.getElementById('filter-zona').addEventListener('change', (e) => {
+                AppState.filters.zona = e.target.value;
+                populateFilters();
+                refreshDashboard();
+            });
+            document.getElementById('filter-sucursal').addEventListener('change', (e) => {
+                AppState.filters.sucursal = e.target.value;
+                populateFilters();
+                refreshDashboard();
+            });
+            document.getElementById('filter-fecha').addEventListener('change', (e) => {
+                AppState.filters.fecha = e.target.value;
+                refreshDashboard();
+            });
+
+            const supDropdownBtn = document.getElementById('btn-supervisor-dropdown');
+            const supDropdownMenu = document.getElementById('supervisor-dropdown-menu');
+            const supWrapper = document.getElementById('supervisor-multiselect-wrapper');
+
+            function getAvailableSupervisorsInScope() {
+                const bySuc = AppState.records.filter(r =>
+                    (AppState.filters.zona === 'ALL' || r.zona === AppState.filters.zona) &&
+                    (AppState.filters.sucursal === 'ALL' || r.sucursal === AppState.filters.sucursal)
+                );
+                return sortSupervisorList([...new Set(bySuc.map(r => r.supervisor).filter(Boolean))]);
+            }
+
+            supDropdownBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                supDropdownMenu.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (supWrapper && !supWrapper.contains(e.target)) {
+                    supDropdownMenu.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('supervisor-dropdown-search').addEventListener('input', () => {
+                renderSupervisorOptions(getAvailableSupervisorsInScope());
+            });
+
+            document.getElementById('supervisor-options-list').addEventListener('change', (e) => {
+                const available = getAvailableSupervisorsInScope();
+
+                if (e.target && e.target.id === 'sup-option-all-checkbox') {
+                    AppState.filters.supervisores = e.target.checked ? [] : ['__NONE__'];
+                    renderSupervisorOptions(available);
+                    updateSupervisorDropdownLabel(available);
+                    refreshDashboard();
+                    return;
+                }
+
+                if (!e.target || !e.target.classList.contains('sup-option-checkbox')) return;
+                const val = e.target.value;
+                const isChecked = e.target.checked;
+
+                const wasNone = AppState.filters.supervisores.includes('__NONE__');
+                const wasAll = !wasNone && (AppState.filters.supervisores.length === 0 || AppState.filters.supervisores.length === available.length);
+
+                let nextSelection;
+                if (wasAll) {
+                    nextSelection = isChecked ? [] : available.filter(sp => sp !== val);
+                } else if (wasNone) {
+                    nextSelection = isChecked ? [val] : ['__NONE__'];
+                } else {
+                    const currentSet = new Set(AppState.filters.supervisores);
+                    if (isChecked) currentSet.add(val);
+                    else currentSet.delete(val);
+                    nextSelection = Array.from(currentSet);
+                }
+
+                if (nextSelection.length === 0) {
+                    AppState.filters.supervisores = ['__NONE__'];
+                } else if (!nextSelection.includes('__NONE__') && nextSelection.length >= available.length) {
+                    AppState.filters.supervisores = [];
+                } else {
+                    AppState.filters.supervisores = nextSelection;
+                }
+
+                renderSupervisorOptions(available);
+                updateSupervisorDropdownLabel(available);
+                refreshDashboard();
+            });
+
+            document.getElementById('btn-sup-select-all').addEventListener('click', () => {
+                const available = getAvailableSupervisorsInScope();
+                AppState.filters.supervisores = [];
+                renderSupervisorOptions(available);
+                updateSupervisorDropdownLabel(available);
+                refreshDashboard();
+            });
+
+            document.getElementById('btn-sup-clear-all').addEventListener('click', () => {
+                const available = getAvailableSupervisorsInScope();
+                AppState.filters.supervisores = ['__NONE__'];
+                renderSupervisorOptions(available);
+                updateSupervisorDropdownLabel(available);
+                refreshDashboard();
+            });
+
+            document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
+
+            document.getElementById('sup-table-search-input').addEventListener('input', (e) => {
+                AppState.filters.supSearch = e.target.value;
+                renderSupervisorTable();
+            });
+            document.getElementById('avi-search-input').addEventListener('input', (e) => {
+                AppState.filters.aviSearch = e.target.value;
+                AppState.aviPagination.currentPage = 1;
+                renderDetalleAVITable();
+            });
+            document.getElementById('avi-page-size').addEventListener('change', (e) => {
+                AppState.aviPagination.pageSize = e.target.value;
+                AppState.aviPagination.currentPage = 1;
+                renderDetalleAVITable();
+            });
+
+            document.querySelectorAll('.sup-sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const key = th.dataset.supSort;
+                    AppState.supSort.dir = (AppState.supSort.key === key && AppState.supSort.dir === 'desc') ? 'asc' : 'desc';
+                    AppState.supSort.key = key;
+                    renderSupervisorTable();
+                });
+            });
+
+            document.querySelectorAll('.avi-sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const key = th.dataset.aviSort;
+                    AppState.aviSort.dir = (AppState.aviSort.key === key && AppState.aviSort.dir === 'desc') ? 'asc' : 'desc';
+                    AppState.aviSort.key = key;
+                    AppState.aviPagination.currentPage = 1;
+                    renderDetalleAVITable();
+                });
+            });
+
+            document.getElementById('avi-pagination-controls').addEventListener('click', (e) => {
+                const btn = e.target.closest('.pg-btn');
+                if (btn && !btn.disabled) {
+                    AppState.aviPagination.currentPage = Number(btn.dataset.page);
+                    renderDetalleAVITable();
+                }
+            });
+
+            // Botones sincronización y refresco
             document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
             document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
             document.getElementById('btn-refresh-report').addEventListener('click', handleRefreshReportClick);
 
-            const autoSelect = document.getElementById('auto-refresh-select');
-            if (autoSelect) {
-                autoSelect.addEventListener('change', (e) => {
-                    GoogleSheetConfig.autoRefreshMinutes = Number(e.target.value);
-                    startAutoRefreshTimer();
-                    notifyUser(GoogleSheetConfig.autoRefreshMinutes > 0 ? `Actualización automática cada ${GoogleSheetConfig.autoRefreshMinutes} min.` : 'Actualización automática desactivada.', 'info');
-                });
-            }
-
-            document.getElementById('excel-file-input').addEventListener('change', (e) => { if (e.target.files?.[0]) processExcelFile(e.target.files[0]); e.target.value = ''; });
-
-            const dropzone = document.getElementById('dropzone-card');
-            if (dropzone) {
-                ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('border-blue-600', 'bg-blue-50/40'); }));
-                ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('border-blue-600', 'bg-blue-50/40'); }));
-                dropzone.addEventListener('drop', (e) => {
-                    const file = e.dataTransfer?.files?.[0];
-                    if (file) {
-                        GoogleSheetConfig.lastSourceMode = 'local';
-                        const reader = new FileReader();
-                        reader.onload = (ev) => { AppState.lastLocalBuffer = ev.target.result; AppState.lastLocalFileName = file.name; processExcelArrayBuffer(ev.target.result, file.name, false, file.name.toLowerCase().endsWith('.csv')); };
-                        reader.readAsArrayBuffer(file);
-                    }
-                });
-            }
-
-            document.getElementById('av-filter-zona').addEventListener('change', (e) => { AppState.avZonaFilter = e.target.value; renderAvSavTab(); });
-            document.getElementById('av-btn-clear-filter').addEventListener('click', () => { AppState.avZonaFilter = 'ALL'; document.getElementById('av-filter-zona').value = 'ALL'; renderAvSavTab(); });
-
-            document.getElementById('cap-filter-zona').addEventListener('change', (e) => { AppState.capZonaFilter = e.target.value; renderCaptacionTab(); });
-            document.getElementById('cap-btn-clear-filter').addEventListener('click', () => { AppState.capZonaFilter = 'ALL'; document.getElementById('cap-filter-zona').value = 'ALL'; renderCaptacionTab(); });
-
-            document.getElementById('filter-zona').addEventListener('change', (e) => { AppState.filters.zona = e.target.value; AppState.filters.sucursal = 'ALL'; AppState.filters.supervisores = []; populateFilters(); refreshDashboard(); });
-            document.getElementById('filter-sucursal').addEventListener('change', (e) => { AppState.filters.sucursal = e.target.value; AppState.filters.supervisores = []; populateFilters(); refreshDashboard(); });
-
-            const supBtn = document.getElementById('btn-supervisor-dropdown');
-            const supMenu = document.getElementById('supervisor-dropdown-menu');
-            const supSearch = document.getElementById('supervisor-dropdown-search');
-            const supList = document.getElementById('supervisor-options-list');
-            const getAvailableSupervisorsForCurrentFilter = () => {
-                const { zona, sucursal } = AppState.filters;
-                return sortSupervisorList([...new Set(AppState.records.filter(r => (zona === 'ALL' || r.zona === zona) && (sucursal === 'ALL' || r.sucursal === sucursal)).map(r => r.supervisor).filter(Boolean))]);
-            };
-            supBtn.addEventListener('click', (e) => { e.stopPropagation(); const isOpen = !supMenu.classList.contains('hidden'); supMenu.classList.toggle('hidden', isOpen); supBtn.setAttribute('aria-expanded', String(!isOpen)); if (!isOpen && supSearch) supSearch.focus(); });
-            document.addEventListener('click', (e) => { if (!document.getElementById('supervisor-multiselect-wrapper')?.contains(e.target)) { supMenu.classList.add('hidden'); supBtn.setAttribute('aria-expanded', 'false'); } });
-            supSearch.addEventListener('input', () => renderSupervisorOptions(getAvailableSupervisorsForCurrentFilter()));
-            supList.addEventListener('change', (e) => {
-                const cb = e.target; if (!cb || cb.type !== 'checkbox') return;
-                const avail = getAvailableSupervisorsForCurrentFilter();
-                if (cb.value === '__ALL__') { AppState.filters.supervisores = cb.checked ? [] : ['__NONE__']; renderSupervisorOptions(avail); updateSupervisorDropdownLabel(avail); refreshDashboard(); return; }
-                let current = AppState.filters.supervisores.includes('__NONE__') ? [] : (AppState.filters.supervisores.length === 0 ? [...avail] : [...AppState.filters.supervisores]);
-                if (cb.checked) { if (!current.includes(cb.value)) current.push(cb.value); } else { current = current.filter(v => v !== cb.value); }
-                if (current.length === avail.length) AppState.filters.supervisores = []; else if (current.length === 0) AppState.filters.supervisores = ['__NONE__']; else AppState.filters.supervisores = current;
-                renderSupervisorOptions(avail); updateSupervisorDropdownLabel(avail); refreshDashboard();
-            });
-            document.getElementById('btn-sup-select-all').addEventListener('click', () => { const avail = getAvailableSupervisorsForCurrentFilter(); AppState.filters.supervisores = []; renderSupervisorOptions(avail); updateSupervisorDropdownLabel(avail); refreshDashboard(); });
-            document.getElementById('btn-sup-clear-all').addEventListener('click', () => { const avail = getAvailableSupervisorsForCurrentFilter(); AppState.filters.supervisores = ['__NONE__']; renderSupervisorOptions(avail); updateSupervisorDropdownLabel(avail); refreshDashboard(); });
-
-            document.getElementById('filter-fecha').addEventListener('change', (e) => { AppState.filters.fecha = e.target.value; refreshDashboard(); });
-            document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
-
-            document.getElementById('sup-table-search-input').addEventListener('input', (e) => { AppState.filters.supSearch = e.target.value; renderSupervisorTable(); });
-            document.querySelectorAll('.sup-sortable').forEach(th => th.addEventListener('click', () => {
-                const sortKey = th.getAttribute('data-sup-sort');
-                AppState.supSort = AppState.supSort.key === sortKey ? { key: sortKey, dir: AppState.supSort.dir === 'desc' ? 'asc' : 'desc' } : { key: sortKey, dir: 'desc' };
-                document.querySelectorAll('.sup-sortable .sort-indicator').forEach(el => { el.textContent = '↕'; el.classList.add('text-blue-200'); });
-                const ind = th.querySelector('.sort-indicator'); if (ind) { ind.textContent = AppState.supSort.dir === 'desc' ? '↓' : '↑'; ind.classList.remove('text-blue-200'); }
-                renderSupervisorTable();
-            }));
-
-            document.getElementById('avi-search-input').addEventListener('input', (e) => { AppState.filters.aviSearch = e.target.value; AppState.aviPagination.currentPage = 1; renderDetalleAVITable(); });
-            document.getElementById('avi-page-size').addEventListener('change', (e) => { AppState.aviPagination.pageSize = e.target.value; AppState.aviPagination.currentPage = 1; renderDetalleAVITable(); });
-            document.querySelectorAll('.avi-sortable').forEach(th => th.addEventListener('click', () => {
-                const sortKey = th.getAttribute('data-avi-sort');
-                AppState.aviSort = AppState.aviSort.key === sortKey ? { key: sortKey, dir: AppState.aviSort.dir === 'desc' ? 'asc' : 'desc' } : { key: sortKey, dir: 'desc' };
-                document.querySelectorAll('.avi-sortable .sort-indicator').forEach(el => { el.textContent = '↕'; el.classList.add('text-blue-200'); });
-                const ind = th.querySelector('.sort-indicator'); if (ind) { ind.textContent = AppState.aviSort.dir === 'desc' ? '↓' : '↑'; ind.classList.remove('text-blue-200'); }
-                renderDetalleAVITable();
-            }));
-            document.getElementById('avi-pagination-controls').addEventListener('click', (e) => { const btn = e.target.closest('.pg-btn'); if (!btn || btn.disabled) return; AppState.aviPagination.currentPage = Number(btn.getAttribute('data-page')); renderDetalleAVITable(); });
-
-            document.getElementById('cero-filter-zona').addEventListener('change', (e) => { AppState.ceroFilters.zona = e.target.value; AppState.ceroFilters.sucursal = 'ALL'; AppState.ceroFilters.supervisor = 'ALL'; populateCeroFilters(); renderVendedoresCeroTab(); });
-            document.getElementById('cero-filter-sucursal').addEventListener('change', (e) => { AppState.ceroFilters.sucursal = e.target.value; AppState.ceroFilters.supervisor = 'ALL'; populateCeroFilters(); renderVendedoresCeroTab(); });
-            document.getElementById('cero-filter-supervisor').addEventListener('change', (e) => { AppState.ceroFilters.supervisor = e.target.value; renderVendedoresCeroTab(); });
-            document.getElementById('cero-criterio').addEventListener('change', (e) => { AppState.ceroFilters.criterio = e.target.value; renderVendedoresCeroTab(); });
-            document.getElementById('cero-search-input').addEventListener('input', (e) => { AppState.ceroFilters.search = e.target.value; renderVendedoresCeroTab(); });
-            document.getElementById('cero-btn-clear-filter').addEventListener('click', () => {
-                AppState.ceroFilters = { zona: 'ALL', sucursal: 'ALL', supervisor: 'ALL', criterio: 'BOTH', search: '' };
-                const sInput = document.getElementById('cero-search-input'); if (sInput) sInput.value = '';
-                const cSel = document.getElementById('cero-criterio'); if (cSel) cSel.value = 'BOTH';
-                populateCeroFilters(); renderVendedoresCeroTab();
+            document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
+                GoogleSheetConfig.autoRefreshMinutes = Number(e.target.value);
+                startAutoRefreshTimer();
+                if (GoogleSheetConfig.autoRefreshMinutes > 0) {
+                    notifyUser(`Actualización automática configurada cada ${GoogleSheetConfig.autoRefreshMinutes} min.`, 'info');
+                } else {
+                    notifyUser('Actualización automática en modo manual.', 'info');
+                }
             });
 
-            document.getElementById('btn-export-full-png').addEventListener('click', () => exportElementToPNG(getActiveTabContainerId(), `Pulso_Diario_${AppState.activeTab}`));
-            document.getElementById('btn-export-av-zonas-png').addEventListener('click', () => exportElementToPNG('section-av-zonas', 'Detalle_AV_SAV_Zonas'));
-            document.getElementById('btn-export-av-suc-png').addEventListener('click', () => exportElementToPNG('section-av-sucursal', 'Detalle_AV_SAV_Sucursal'));
-            document.getElementById('btn-export-cap-zonas-png').addEventListener('click', () => exportElementToPNG('section-cap-zonas', 'Detalle_CAPTAS_Zonas'));
-            document.getElementById('btn-export-cap-suc-png').addEventListener('click', () => exportElementToPNG('section-cap-sucursal', 'Detalle_CAPTAS_Sucursal'));
-            document.getElementById('btn-export-sup-png').addEventListener('click', () => exportElementToPNG('section-detalle-supervisores', 'Resumen_Supervisores'));
-            document.getElementById('btn-export-avi-png').addEventListener('click', () => exportElementToPNG('section-detalle-avi', 'Detalle_AVI_Asesores'));
-            document.getElementById('btn-export-cero-png').addEventListener('click', () => exportElementToPNG('section-vendedores-cero', 'Detalle_Vendedores_en_0'));
+            // Exportaciones PNG
+            document.getElementById('btn-export-full-png').addEventListener('click', () => {
+                const activeMap = {
+                    'av-sav': ['tab-panel-av-sav', 'Pulso_Diario_AV_SAV'],
+                    'captacion': ['tab-panel-captacion', 'Pulso_Diario_Captacion'],
+                    'supervisor': ['dashboard-main-container', 'Pulso_Diario_Supervisor'],
+                    'vendedores-cero': ['tab-panel-vendedores-cero', 'Pulso_Diario_Vendedores_En_0']
+                };
+                const target = activeMap[AppState.activeTab] || activeMap['av-sav'];
+                exportSectionAsPNG(target[0], target[1]);
+            });
+            document.getElementById('btn-export-av-zonas-png').addEventListener('click', () => exportSectionAsPNG('section-av-zonas', 'Detalle_AV_SAV_Zonas'));
+            document.getElementById('btn-export-av-suc-png').addEventListener('click', () => exportSectionAsPNG('section-av-sucursal', 'Detalle_AV_SAV_Sucursal'));
+            document.getElementById('btn-export-cap-zonas-png').addEventListener('click', () => exportSectionAsPNG('section-cap-zonas', 'Detalle_CAPTAS_Zonas'));
+            document.getElementById('btn-export-cap-suc-png').addEventListener('click', () => exportSectionAsPNG('section-cap-sucursal', 'Detalle_CAPTAS_Sucursal'));
+            document.getElementById('btn-export-sup-png').addEventListener('click', () => exportSectionAsPNG('section-detalle-supervisores', 'Resumen_Supervisores'));
+            document.getElementById('btn-export-avi-png').addEventListener('click', () => exportSectionAsPNG('section-detalle-avi', 'Detalle_Asesores'));
+            document.getElementById('btn-export-cero-png').addEventListener('click', () => exportSectionAsPNG('section-vendedores-cero', 'Nomina_Vendedores_En_0'));
 
+            // Modo claro / oscuro
             document.getElementById('btn-theme-toggle').addEventListener('click', () => {
-                const html = document.documentElement;
-                const isDark = html.classList.contains('dark');
-                html.classList.toggle('dark', !isDark);
-                html.classList.toggle('light', isDark);
-                localStorage.setItem('pulso_diario_theme', !isDark ? 'dark' : 'light');
+                const htmlEl = document.documentElement;
+                htmlEl.classList.toggle('dark');
+                htmlEl.classList.toggle('light', !htmlEl.classList.contains('dark'));
             });
-        }
 
-        (function initApp() {
-            const savedTheme = localStorage.getItem('pulso_diario_theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.remove('light');
-                document.documentElement.classList.add('dark');
-            }
-            setupEventListeners();
+            // Conexión automática inicial a Google Sheets
             startAutoRefreshTimer();
             syncFromGoogleSheet({ silentToast: true });
-        })();
-</script>
+        });
+    </script>
 </body>
 </html>
