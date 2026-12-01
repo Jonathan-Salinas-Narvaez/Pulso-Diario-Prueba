@@ -3096,7 +3096,7 @@
                 const avMasSavSinDerivados = item.montoDerivados > 0
                     ? (item.montoAvances + item.montoSAV)
                     : (item.ventaTotal - savDerivados);
-                const comision = ((item.cdp + item.activadasTR) * 3750) + ((avMasSavSinDerivados * 0.08) + (savDerivados * 0.03));
+                const comision = ((item.cdp + item.activadasTR) * 3750) + (((avMasSavSinDerivados) * 0.08) + (savDerivados * 0.03));
 
                 return {
                     nombre: item.nombre,
