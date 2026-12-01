@@ -2489,7 +2489,7 @@
                     : (e.count > 0 ? e.cumpSum / e.count : 0);
                 // Fórmula %Tasa: (Trx Totales / Con Oferta Av + Sav) * 100
                 const tasa = e.conOfertaAvSav > 0
-                    ? (e.trxTotalesBS / e.conOfertaAvSav) * 100
+                    ? (e.trxTotales / e.conOfertaAvSav) * 100
                     : 0;
                 const pctEnCero = e.count > 0 ? (e.ceroSum / e.count) : 0;
                 return { ...e, cumpl, tasa, pctEnCero };
@@ -2507,7 +2507,7 @@
                 const trxTotalesBS = fromBranches.reduce((s, b) => s + b.trxTotalesBS, 0);
                 const conOfertaAvSav = fromBranches.reduce((s, b) => s + b.conOfertaAvSav, 0);
                 // Fórmula %Tasa: (Trx Totales / Con Oferta Av + Sav) * 100
-                const tasa = conOfertaAvSav > 0 ? (trxTotalesBS / conOfertaAvSav) * 100 : 0;
+                const tasa = conOfertaAvSav > 0 ? (trxTotales / conOfertaAvSav) * 100 : 0;
                 const pctEnCero = fromBranches.length
                     ? fromBranches.reduce((s, b) => s + b.pctEnCero, 0) / fromBranches.length
                     : 0;
