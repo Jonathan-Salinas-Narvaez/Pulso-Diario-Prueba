@@ -3089,7 +3089,7 @@
                 e.cdp += (r.cdp || 0);
             }
             return Array.from(map.values()).map(item => {
-                // Fórmula Comisión: ((CDP + TR Activadas) * 3750) + ((Av + Sav - Derivados * 0.8%) + (Derivados * 0.3%))
+                // Fórmula Comisión: ((CDP + TR Activadas) * 3750) + (((Av + Sav - Derivados) * 0.8%) + (Derivados * 0.3%))
                 const savDerivados = item.montoDerivados > 0
                     ? item.montoDerivados
                     : Math.max(0, item.ventaTotal - (item.montoAvances + item.montoSAV));
