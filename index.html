@@ -2161,8 +2161,8 @@
             const idxNumSAV = hasAviLayout ? 28 : findColIndex(['# sav', 'q sav', 'n sav', 'trx sav'], -1);
             const idxMontoAvances = hasAviLayout ? 24 : findColIndex(['$ avances', 'monto avances', 'venta avances', 'av'], -1);
             const idxMontoSAV = hasAviLayout ? 29 : findColIndex(['$ sav', 'monto sav', 'venta sav', 'sav'], -1);
-            const idxMontoDerivados = findColIndex(['$ derivados', 'monto derivados', 'derivados', 'sav derivados', 'sav-derivados'], -1);
-            const idxVentaAvSavDirect = hasAviLayout ? 19 : findColIndex(['av + sav'], -1);
+            const idxMontoDerivados = hasAviLayout ? 33 : findColIndex(['$ derivados', 'monto derivados', 'derivados', 'sav derivados', 'sav-derivados'], 33);
+            const idxVentaAvSavDirect = hasAviLayout ? 19 : findColIndex(['av + sav'], 19);
 
             const idxEfectSav = findColIndex(['% efect sav', 'efect sav'], -1);
             const idxOfertasTR = hasAviLayout ? 42 : findColIndex(['visitas con oferta', 'total ofertas tr', 'ofertas tr', 'q ofertas tr'], -1);
@@ -2175,7 +2175,7 @@
                 -1
             );
             const idxVisitasOfTotal = findColIndex(['visitas of total', 'visitas of', 'total visitas of', 'visitas con oferta'], -1);
-            const idxCdp = findColIndex(['cdp'], -1);
+            const idxCdp = hasAviLayout ? 47 : findColIndex(['cdp'], 47);
 
             let hasDateCol = false;
             const dateSet = new Set();
@@ -3089,14 +3089,13 @@
                 e.cdp += (r.cdp || 0);
             }
             return Array.from(map.values()).map(item => {
-                // Fórmula Comisión: ((CDP + TR Activadas) * 3750) + (((Av + Sav - Derivados) * 0.8%) + (Derivados * 0.3%))
-                const savDerivados = item.montoDerivados > 0
-                    ? item.montoDerivados
-                    : Math.max(0, item.ventaTotal - (item.montoAvances + item.montoSAV));
-                const avMasSavSinDerivados = item.montoDerivados > 0
-                    ? (item.montoAvances + item.montoSAV)
-                    : (item.ventaTotal - savDerivados);
-                const comision = ((item.cdp + item.activadasTR) * 3750) + (((avMasSavSinDerivados) * 0.08) + (savDerivados * 0.03));
+                // Fórmula Comisión: ((AV + AO) * 3750) + ((T - AH) * 0,8%) + (AH * 0,3%)
+                // AV = CDP (col 47), AO = Activadas TR (col 40), T = AV+SAV (col 19), AH = Derivados (col 33)
+                const avCdp = item.cdp;
+                const aoActivadas = item.activadasTR;
+                const tVentaTotal = item.ventaTotal;
+                const ahDerivados = item.montoDerivados;
+                const comision = ((avCdp + aoActivadas) * 3750) + ((tVentaTotal - ahDerivados) * 0.008) + (ahDerivados * 0.003);
 
                 return {
                     nombre: item.nombre,
