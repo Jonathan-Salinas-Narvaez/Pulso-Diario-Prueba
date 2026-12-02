@@ -28,14 +28,11 @@
         };
     </script>
 
-    <!-- SheetJS (xlsx.full.min.js) para lectura de Google Sheets -->
+    <!-- SheetJS (xlsx.full.min.js) para lectura de Google Sheets / Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-    <!-- html2canvas para exportación a imagen PNG y PDF -->
+    <!-- html2canvas para exportación a imagen PNG -->
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-
-    <!-- jsPDF para exportación del informe en formato PDF -->
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
     <style>
         body {
@@ -132,12 +129,13 @@
                     <span id="refresh-report-text">Actualizar</span>
                 </button>
 
-                <button id="btn-export-full-pdf" type="button" disabled title="Exportar la pestaña actual en formato PDF" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-all active:scale-95">
+                <label for="excel-file-input" title="Cargar archivo Excel local como respaldo" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm transition-all active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
-                    <span>PDF Reporte</span>
-                </button>
+                    <span id="upload-btn-text" class="hidden md:inline">Excel Local</span>
+                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden">
+                </label>
 
                 <button id="btn-export-full-png" type="button" disabled class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-all active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -161,7 +159,7 @@
 
     <!-- ESTADO INICIAL -->
     <section id="empty-state-panel" class="flex-1 flex items-center justify-center px-4 py-10">
-        <div class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-11 text-center shadow-sm transition-all">
+        <div id="dropzone-card" class="max-w-2xl w-full bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-11 text-center shadow-sm transition-all">
             <div class="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5">
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
@@ -180,7 +178,7 @@
             </p>
 
             <p id="initial-gs-msg" class="text-sm text-slate-600 dark:text-slate-400 mt-3 max-w-lg mx-auto leading-relaxed">
-                Conectando automáticamente con la planilla de <strong class="font-semibold text-slate-800 dark:text-slate-200">Google Sheets</strong> configurada.
+                Conectando automáticamente con la planilla de <strong class="font-semibold text-slate-800 dark:text-slate-200">Google Sheets</strong> configurada, o arrastra un archivo local aquí.
             </p>
 
             <div id="upload-error-box" class="hidden mt-5 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-left">
@@ -194,6 +192,13 @@
                     </svg>
                     <span>Cargar desde Google Sheets</span>
                 </button>
+
+                <label for="excel-file-input" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Cargar Archivo Local</span>
+                </label>
             </div>
         </div>
     </section>
@@ -256,9 +261,6 @@
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span id="av-header-sync-text">Sincronizado</span>
-                            </span>
-                            <span id="av-header-c3-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-sky-400/20 border border-sky-300/40 text-[11px] font-semibold text-sky-100">
-                                -
                             </span>
                             <span id="av-header-c4-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
                                 -
@@ -482,9 +484,6 @@
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span id="cap-header-sync-text">Sincronizado</span>
                             </span>
-                            <span id="cap-header-c3-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-sky-400/20 border border-sky-300/40 text-[11px] font-semibold text-sky-100">
-                                -
-                            </span>
                             <span id="cap-header-c4-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
                                 -
                             </span>
@@ -705,9 +704,6 @@
                             <span id="header-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200">
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span id="header-sync-text">Sincronizado</span>
-                            </span>
-                            <span id="header-c3-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-sky-400/20 border border-sky-300/40 text-[11px] font-semibold text-sky-100">
-                                -
                             </span>
                             <span id="header-c4-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
                                 -
@@ -1061,9 +1057,6 @@
                                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                 <span id="cero-header-sync-text">Sincronizado</span>
                             </span>
-                            <span id="cero-header-c3-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-sky-400/20 border border-sky-300/40 text-[11px] font-semibold text-sky-100">
-                                -
-                            </span>
                             <span id="cero-header-c4-badge" class="hidden inline-flex items-center px-2.5 py-1 rounded bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
                                 -
                             </span>
@@ -1123,9 +1116,6 @@
                     <div>
                         <label for="cero-criterio" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">CRITERIO EN 0</label>
                         <select id="cero-criterio" class="w-full min-h-[42px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-2 leading-normal focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
-                            <option value="BOTH">Sin Activadas TR y Sin Venta AV+SAV</option>
-                            <option value="OFERTAS_TR_POS">Ofertas TR &gt; 0 (En 0 Activadas TR y Venta)</option>
-                            <option value="VISITAS_OF_POS">Visitas of Total &gt; 0 (En 0 Activadas TR y Venta)</option>
                             <option value="OFERTAS_TR_POS_ACT_ZERO">Ofertas TR &gt; 0 (Activadas TR = 0)</option>
                             <option value="VISITAS_OF_POS_VENTA_ZERO">Visitas of Total &gt; 0 (Venta AV+SAV = $ 0)</option>
                         </select>
@@ -1400,7 +1390,8 @@
             activeTab: 'av-sav',
             hasAnyData: false,
             fileName: '',
-            celdaC3GestionAvSav: '',
+            lastLocalBuffer: null,
+            lastLocalFileName: '',
             celdaC4Resumen: '',
 
             avSavWorksheet: null,
@@ -1585,52 +1576,33 @@
             return '';
         }
 
-        function extractCellByRef(worksheet, cellRef, rowIdx0, colIdx0) {
+        function extractCellC4Value(worksheet) {
             if (!worksheet) return '';
-            if (worksheet[cellRef]) {
-                const rawVal = worksheet[cellRef].w !== undefined ? worksheet[cellRef].w : worksheet[cellRef].v;
-                const formatted = formatCorteB4Value(rawVal);
+            if (worksheet['C4']) {
+                const rawC4 = worksheet['C4'].w !== undefined ? worksheet['C4'].w : worksheet['C4'].v;
+                const formatted = formatCorteB4Value(rawC4);
                 if (formatted) return formatted;
             }
             const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: true });
-            if (matrix && matrix[rowIdx0] && matrix[rowIdx0][colIdx0] !== undefined && matrix[rowIdx0][colIdx0] !== '') {
-                return formatCorteB4Value(matrix[rowIdx0][colIdx0]);
+            if (matrix && matrix[3] && matrix[3][2] !== undefined && matrix[3][2] !== '') {
+                return formatCorteB4Value(matrix[3][2]);
             }
             return '';
         }
 
-        function renderHeaderMetadataBadges() {
-            const textC3 = String(AppState.celdaC3GestionAvSav || '').trim();
-            const badgeIdsC3 = [
-                'av-header-c3-badge',
-                'cap-header-c3-badge',
-                'header-c3-badge',
-                'cero-header-c3-badge'
-            ];
-            badgeIdsC3.forEach(id => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (textC3) {
-                    el.textContent = textC3;
-                    el.classList.remove('hidden');
-                } else {
-                    el.textContent = '-';
-                    el.classList.add('hidden');
-                }
-            });
-
-            const textC4 = String(AppState.celdaC4Resumen || '').trim();
-            const badgeIdsC4 = [
+        function renderCellC4Badges() {
+            const text = String(AppState.celdaC4Resumen || '').trim();
+            const badgeIds = [
                 'av-header-c4-badge',
                 'cap-header-c4-badge',
                 'header-c4-badge',
                 'cero-header-c4-badge'
             ];
-            badgeIdsC4.forEach(id => {
+            badgeIds.forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                if (textC4) {
-                    el.textContent = textC4;
+                if (text) {
+                    el.textContent = text;
                     el.classList.remove('hidden');
                 } else {
                     el.textContent = '-';
@@ -1700,7 +1672,7 @@
         }
 
         /* =========================================================================
-           LECTURA DE WORKBOOK SIN CACHÉ (GOOGLE SHEETS MULTI-HOJA)
+           LECTURA DE WORKBOOK SIN CACHÉ (GOOGLE SHEETS MULTI-HOJA O EXCEL LOCAL)
            ========================================================================= */
         function findSheetByCandidates(workbook, candidates) {
             if (!workbook || !workbook.SheetNames) return null;
@@ -1901,12 +1873,66 @@
 
             GoogleSheetConfig.timerId = setInterval(async () => {
                 if (document.hidden) return;
+                if (GoogleSheetConfig.lastSourceMode !== 'gsheet') return;
                 await syncFromGoogleSheet({ silentToast: true });
             }, minutes * 60 * 1000);
         }
 
         async function handleRefreshReportClick() {
-            await syncFromGoogleSheet({ silentToast: false });
+            if (GoogleSheetConfig.lastSourceMode === 'gsheet' || !AppState.lastLocalBuffer) {
+                const ok = await syncFromGoogleSheet({ silentToast: false });
+                if (ok) return;
+            }
+
+            if (AppState.lastLocalBuffer) {
+                const stamp = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                processExcelArrayBuffer(
+                    AppState.lastLocalBuffer,
+                    `${AppState.lastLocalFileName || 'Archivo Excel'} (Actualizado ${stamp})`,
+                    false,
+                    (AppState.lastLocalFileName || '').toLowerCase().endsWith('.csv')
+                );
+            } else {
+                const fileInput = document.getElementById('excel-file-input');
+                if (fileInput) fileInput.click();
+            }
+        }
+
+        function processExcelArrayBuffer(arrayBuffer, sourceLabel, isFromGoogleSheet = false, forceCsv = false) {
+            const errorBox = document.getElementById('upload-error-box');
+            const errorText = document.getElementById('upload-error-text');
+            if (errorBox) errorBox.classList.add('hidden');
+
+            try {
+                let workbook;
+                if (forceCsv) {
+                    const csvText = new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer));
+                    workbook = XLSX.read(csvText, { type: 'string' });
+                } else {
+                    workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+                }
+                processWorkbook(workbook, sourceLabel, isFromGoogleSheet, forceCsv);
+            } catch (err) {
+                console.error('Error crítico al leer archivo:', err);
+                const msg = `Error al procesar el archivo: ${err.message || 'formato no válido'}.`;
+                if (errorText && errorBox) {
+                    errorText.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+                notifyUser(msg, 'error');
+            }
+        }
+
+        function processExcelFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                GoogleSheetConfig.lastSourceMode = 'local';
+                AppState.lastLocalBuffer = evt.target.result;
+                AppState.lastLocalFileName = file.name;
+                processExcelArrayBuffer(evt.target.result, file.name, false, file.name.toLowerCase().endsWith('.csv'));
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         /* =========================================================================
@@ -1981,6 +2007,8 @@
                 ['% en cero', 'en cero'],
                 17
             );
+            // Columna 71 en Excel (BS -> índice 0-based 70)
+            const idxTrxTotalesBS = 70;
             const idxConOfertaAvSav = resolveColumnIndex(
                 headerRow,
                 ['con oferta av + sav', 'con oferta av+sav', 'con oferta av + sav + derivados'],
@@ -2017,6 +2045,7 @@
                     trxTotales: parseNumberFlexible(row[idxTrxTotales]),
                     derivados: parseNumberFlexible(row[idxDerivados]),
                     pctEnCero: parsePctCell(row[idxPctEnCero]),
+                    trxTotalesBS: parseNumberFlexible(row[idxTrxTotalesBS]),
                     conOfertaAvSav: parseNumberFlexible(row[idxConOfertaAvSav])
                 });
             }
@@ -2260,7 +2289,9 @@
                 const ventaTotal = ventaDirecta > 0 ? ventaDirecta : (montoAvances + montoSAV);
                 const cantidadTotal = numSAV + numAvances;
                 const computedRowAceptPct = ofertasTR > 0 ? (aceptadasTR > 0 ? (aceptadasTR / ofertasTR) * 100 : rowAceptPct) : 0;
+                // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                 const computedRowEfectTRPct = aceptadasTR > 0 ? (activadasTR / aceptadasTR) * 100 : 0;
+                // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
                 const computedRowEfectSavPct = visitasOfTotal > 0 ? (cantidadTotal / visitasOfTotal) * 100 : 0;
 
                 parsedRecords.push({
@@ -2334,8 +2365,7 @@
             const supSheetKey = findSheetByCandidates(workbook, [GoogleSheetConfig.sheetNames.vendedores, 'avi-vi-cajero', 'vendedores salon', 'vendedores']);
 
             const c4SheetKey = gestionAvSavKey || avSheetKey;
-            AppState.celdaC3GestionAvSav = gestionAvSavKey ? extractCellByRef(workbook.Sheets[gestionAvSavKey], 'C3', 2, 2) : '';
-            AppState.celdaC4Resumen = c4SheetKey ? extractCellByRef(workbook.Sheets[c4SheetKey], 'C4', 3, 2) : '';
+            AppState.celdaC4Resumen = c4SheetKey ? extractCellC4Value(workbook.Sheets[c4SheetKey]) : '';
 
             AppState.avSavWorksheet = avSheetKey ? workbook.Sheets[avSheetKey] : null;
             const avRows = avSheetKey ? parseAvSavSheet(workbook.Sheets[avSheetKey]) : [];
@@ -2367,13 +2397,17 @@
             }
 
             activateDashboard(sourceLabel, isFromGoogleSheet);
-            renderHeaderMetadataBadges();
+            renderCellC4Badges();
             renderAvSavTab();
             renderCaptacionTab();
             populateFilters();
             refreshDashboard();
             populateCeroFilters();
             renderVendedoresCeroTab();
+
+            if (!isFromGoogleSheet) {
+                notifyUser(`Archivo cargado: ${avRows.length} filas Gestión PFIN, ${capRows.length} filas Gestión Tarjetas, ${AppState.records.length} filas Vendedores.`, 'success');
+            }
         }
 
         function activateDashboard(sourceLabel, isFromGoogleSheet = false) {
@@ -2382,12 +2416,16 @@
             switchTab(AppState.activeTab || 'av-sav');
 
             const badge = document.getElementById('status-badge');
-            badge.textContent = 'Google Sheets • Conectado';
-            badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            if (isFromGoogleSheet) {
+                badge.textContent = 'Google Sheets • Conectado';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            } else {
+                badge.textContent = 'Excel Local Cargado';
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+            }
 
             document.getElementById('file-info-text').innerHTML =
                 `Origen: <strong class="font-semibold text-slate-800 dark:text-slate-200">${sourceLabel}</strong> • Hojas: <strong class="font-semibold text-blue-700 dark:text-blue-400">Gestión PFIN (Salón) (F15), Gestión Tarjetas (Salón) (F14), Vendedores Salón (F7)</strong>`;
-            document.getElementById('btn-export-full-pdf').disabled = false;
             document.getElementById('btn-export-full-png').disabled = false;
             document.getElementById('footer-file-name').textContent = `${sourceLabel}`;
 
@@ -2420,6 +2458,7 @@
                         metaAcum: 0,
                         trxTotales: 0,
                         derivados: 0,
+                        trxTotalesBS: 0,
                         conOfertaAvSav: 0,
                         cumpSum: 0,
                         ceroSum: 0,
@@ -2434,6 +2473,7 @@
                 e.metaAcum += r.metaAcum;
                 e.trxTotales += r.trxTotales;
                 e.derivados += r.derivados;
+                e.trxTotalesBS += r.trxTotalesBS;
                 e.conOfertaAvSav += r.conOfertaAvSav;
                 e.cumpSum += r.cumpMes;
                 e.ceroSum += r.pctEnCero;
@@ -2444,7 +2484,7 @@
                 const cumpl = e.metaAcum > 0
                     ? (e.ventaTotal / e.metaAcum) * 100
                     : (e.count > 0 ? e.cumpSum / e.count : 0);
-                // Fórmula %Tasa unificada: (Trx Totales / Con Oferta Av + Sav) * 100
+                // Fórmula %Tasa: (Trx Totales / Con Oferta Av + Sav) * 100
                 const tasa = e.conOfertaAvSav > 0
                     ? (e.trxTotales / e.conOfertaAvSav) * 100
                     : 0;
@@ -2461,7 +2501,9 @@
                 const metaAcum = fromBranches.reduce((s, b) => s + b.metaAcum, 0);
                 const trxTotales = fromBranches.reduce((s, b) => s + b.trxTotales, 0);
                 const derivados = fromBranches.reduce((s, b) => s + b.derivados, 0);
+                const trxTotalesBS = fromBranches.reduce((s, b) => s + b.trxTotalesBS, 0);
                 const conOfertaAvSav = fromBranches.reduce((s, b) => s + b.conOfertaAvSav, 0);
+                // Fórmula %Tasa: (Trx Totales / Con Oferta Av + Sav) * 100
                 const tasa = conOfertaAvSav > 0 ? (trxTotales / conOfertaAvSav) * 100 : 0;
                 const pctEnCero = fromBranches.length
                     ? fromBranches.reduce((s, b) => s + b.pctEnCero, 0) / fromBranches.length
@@ -2479,6 +2521,7 @@
             const sumMeta = zoneRows.reduce((s, z) => s + z.metaAcum, 0);
             const sumTrx = zoneRows.reduce((s, z) => s + z.trxTotales, 0);
             const sumDerivados = zoneRows.reduce((s, z) => s + z.derivados, 0);
+            const sumTrxBS = sucListForZonas.reduce((s, b) => s + b.trxTotalesBS, 0);
             const sumConOferta = sucListForZonas.reduce((s, b) => s + b.conOfertaAvSav, 0);
             const totalTasa = sumConOferta > 0 ? (sumTrx / sumConOferta) * 100 : 0;
             const totalCumpl = sumMeta > 0
@@ -2507,13 +2550,13 @@
             const sumMeta = filteredBranches.reduce((s, b) => s + b.metaAcum, 0);
             const sumTrx = filteredBranches.reduce((s, b) => s + b.trxTotales, 0);
             const sumDerivados = filteredBranches.reduce((s, b) => s + b.derivados, 0);
+            const sumTrxBS = filteredBranches.reduce((s, b) => s + b.trxTotalesBS, 0);
             const sumConOferta = filteredBranches.reduce((s, b) => s + b.conOfertaAvSav, 0);
             const hdrCumpl = sumMeta > 0
                 ? (sumVenta / sumMeta) * 100
                 : (filteredBranches.length ? filteredBranches.reduce((s, b) => s + b.cumpl, 0) / filteredBranches.length : 0);
-            // Misma fórmula que las tablas: (sumTrx / sumConOferta) * 100
             const hdrTasa = sumConOferta > 0
-                ? (sumTrx / sumConOferta) * 100
+                ? (sumTrxBS / sumConOferta) * 100
                 : 0;
 
             document.getElementById('av-hdr-actual-salon').textContent = formatCLP(sumVenta);
@@ -2602,8 +2645,9 @@
                 const sMeta = sucList.reduce((s, b) => s + b.metaAcum, 0);
                 const sTrx = sucList.reduce((s, b) => s + b.trxTotales, 0);
                 const sDerivados = sucList.reduce((s, b) => s + b.derivados, 0);
+                const sTrxBS = sucList.reduce((s, b) => s + b.trxTotalesBS, 0);
                 const sConOferta = sucList.reduce((s, b) => s + b.conOfertaAvSav, 0);
-                const sTasa = sConOferta > 0 ? (sTrx / sConOferta) * 100 : 0;
+                const sTasa = sConOferta > 0 ? (sTrxBS / sConOferta) * 100 : 0;
                 const sCumpl = sMeta > 0 ? (sVenta / sMeta) * 100 : (sucList.reduce((s, b) => s + b.cumpl, 0) / sucList.length);
                 const sCero = sucList.reduce((s, b) => s + b.pctEnCero, 0) / sucList.length;
 
@@ -2893,7 +2937,9 @@
             const sumVisitasOfTotal = safeRows.reduce((s, r) => s + (Number(r.visitasOfTotal) || 0), 0);
 
             const computedAceptPct = sumOfertas > 0 ? (sumAceptadas / sumOfertas) * 100 : 0;
+            // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
             const computedEfectTRPct = sumAceptadas > 0 ? (sumActivadas / sumAceptadas) * 100 : 0;
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
             const computedEfectSavPct = sumVisitasOfTotal > 0 ? (sumCantidadTotal / sumVisitasOfTotal) * 100 : 0;
 
             let explicitTotal = null;
@@ -3040,6 +3086,8 @@
                 e.cdp += (r.cdp || 0);
             }
             return Array.from(map.values()).map(item => {
+                // Fórmula Comisión: ((AV + AO) * 3750) + ((T - AH) * 0,8%) + (AH * 0,3%)
+                // AV = CDP (col 47), AO = Activadas TR (col 40), T = AV+SAV (col 19), AH = Derivados (col 33)
                 const avCdp = item.cdp;
                 const aoActivadas = item.activadasTR;
                 const tVentaTotal = item.ventaTotal;
@@ -3055,7 +3103,9 @@
                     aceptadasTR: item.aceptadasTR,
                     activadasTR: item.activadasTR,
                     aceptacionPct: item.ofertasTR > 0 ? (item.aceptadasTR / item.ofertasTR) * 100 : 0,
+                    // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                     efectividadTRPct: item.aceptadasTR > 0 ? (item.activadasTR / item.aceptadasTR) * 100 : 0,
+                    // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
                     efectSavPct: item.visitasOfTotal > 0 ? (item.cantidadTotal / item.visitasOfTotal) * 100 : 0,
                     clientesDisponible: item.clientesDisponible,
                     visitasOfTotal: item.visitasOfTotal,
@@ -3093,7 +3143,9 @@
                 aceptadasTR: item.aceptadasTR,
                 activadasTR: item.activadasTR,
                 aceptacionPct: item.ofertasTR > 0 ? (item.aceptadasTR / item.ofertasTR) * 100 : 0,
+                // Fórmula % efectividad TR: (Activadas TR / Of. Aceptadas TR) * 100
                 efectividadTRPct: item.aceptadasTR > 0 ? (item.activadasTR / item.aceptadasTR) * 100 : 0,
+                // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
                 efectSavPct: item.visitasOfTotal > 0 ? (item.cantidadTotal / item.visitasOfTotal) * 100 : 0,
                 clientesDisponible: item.clientesDisponible,
                 visitasOfTotal: item.visitasOfTotal,
@@ -3230,6 +3282,7 @@
             const totalVisitasOf = list.reduce((s, v) => s + v.visitasOfTotal, 0);
             const totalCantidad = list.reduce((s, v) => s + v.cantidadTotal, 0);
             const totalEfectividadTRPct = totalAceptadas > 0 ? (totalActivadas / totalAceptadas) * 100 : 0;
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
             const totalEfectSavPct = totalVisitasOf > 0 ? (totalCantidad / totalVisitasOf) * 100 : 0;
             const branchRate = resolveBranchTotalRates(AppState.filters.zona, AppState.filters.sucursal, AppState.records);
 
@@ -3301,6 +3354,7 @@
             const totalCantidad = list.reduce((s, v) => s + v.cantidadTotal, 0);
             const totalComision = list.reduce((s, v) => s + v.comision, 0);
             const totalEfectividadTRPct = totalAceptadas > 0 ? (totalActivadas / totalAceptadas) * 100 : 0;
+            // Fórmula % Efect SAV: (Trx Totales / Visitas of Total) * 100
             const totalEfectSavPct = totalVisitasOf > 0 ? (totalCantidad / totalVisitasOf) * 100 : 0;
             const branchRate = resolveBranchTotalRates(AppState.filters.zona, AppState.filters.sucursal, AppState.filteredRecords);
 
@@ -3504,32 +3558,32 @@
             const tfoot = document.getElementById('cero-table-tfoot');
 
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay vendedores en 0 para los filtros seleccionados.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No hay asesores en 0 para los filtros seleccionados.</td></tr>`;
                 tfoot.innerHTML = '';
             } else {
                 tbody.innerHTML = list.map(v => `
                     <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70 transition-colors">
-                        <td class="py-2.5 px-3 text-center font-bold text-slate-900 dark:text-white">${v.nombre}</td>
-                        <td class="py-2.5 px-3 text-center font-medium text-slate-600 dark:text-slate-300 text-[11px]">${v.supervisorText}</td>
-                        <td class="py-2.5 px-3 text-center font-semibold text-slate-700 dark:text-slate-300">${v.sucursal}</td>
-                        <td class="py-2.5 px-3 text-center font-extrabold text-blue-700 dark:text-blue-400 tabular-nums">${formatInt(v.ofertasTR)}</td>
-                        <td class="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 tabular-nums">${formatInt(v.activadasTR)}</td>
-                        <td class="py-2.5 px-3 text-center font-bold tabular-nums">${formatInt(v.visitasOfTotal)}</td>
-                        <td class="py-2.5 px-3 text-center font-bold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">${formatCLP(v.ventaTotal)}</td>
-                        <td class="py-2.5 px-3 text-center font-semibold tabular-nums">${formatInt(v.cantidadTotal)}</td>
+                        <td class="py-3 px-3 text-center font-bold text-slate-900 dark:text-white">${v.nombre}</td>
+                        <td class="py-3 px-3 text-center font-medium text-slate-600 dark:text-slate-300 text-[11px]">${v.supervisorText}</td>
+                        <td class="py-3 px-3 text-center font-semibold text-slate-700 dark:text-slate-300">${v.sucursal}</td>
+                        <td class="py-3 px-3 text-center font-extrabold text-blue-700 dark:text-blue-400 tabular-nums">${formatInt(v.ofertasTR)}</td>
+                        <td class="py-3 px-3 text-center font-bold text-rose-600 tabular-nums">${formatInt(v.activadasTR)}</td>
+                        <td class="py-3 px-3 text-center font-bold tabular-nums">${formatInt(v.visitasOfTotal)}</td>
+                        <td class="py-3 px-3 text-center font-bold tabular-nums">${formatCLP(v.ventaTotal)}</td>
+                        <td class="py-3 px-3 text-center font-semibold tabular-nums">${formatInt(v.cantidadTotal)}</td>
                     </tr>
                 `).join('');
 
                 tfoot.innerHTML = `
                     <tr>
-                        <td class="py-3 px-3 text-center uppercase">TOTAL (${list.length})</td>
-                        <td class="py-3 px-3 text-center text-slate-400">-</td>
-                        <td class="py-3 px-3 text-center text-slate-400">-</td>
-                        <td class="py-3 px-3 text-center tabular-nums">${formatInt(sumOfertas)}</td>
-                        <td class="py-3 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.activadasTR, 0))}</td>
-                        <td class="py-3 px-3 text-center tabular-nums">${formatInt(sumVisitasOf)}</td>
-                        <td class="py-3 px-3 text-center tabular-nums whitespace-nowrap">${formatCLP(list.reduce((s, v) => s + v.ventaTotal, 0))}</td>
-                        <td class="py-3 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.cantidadTotal, 0))}</td>
+                        <td class="py-3.5 px-3 text-center uppercase">TOTAL (${list.length})</td>
+                        <td class="py-3.5 px-3 text-center text-slate-400">-</td>
+                        <td class="py-3.5 px-3 text-center text-slate-400">-</td>
+                        <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(sumOfertas)}</td>
+                        <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.activadasTR, 0))}</td>
+                        <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(sumVisitasOf)}</td>
+                        <td class="py-3.5 px-3 text-center tabular-nums">${formatCLP(list.reduce((s, v) => s + v.ventaTotal, 0))}</td>
+                        <td class="py-3.5 px-3 text-center tabular-nums">${formatInt(list.reduce((s, v) => s + v.cantidadTotal, 0))}</td>
                     </tr>
                 `;
             }
@@ -3542,9 +3596,9 @@
                     <div class="flex items-center justify-between gap-3 py-2.5 px-2 text-xs">
                         <div class="min-w-0">
                             <span class="font-bold text-slate-900 dark:text-white">${idx + 1}. ${v.nombre}</span>
-                            <span class="block text-[11px] text-slate-500 dark:text-slate-400">${v.sucursal} • Sup: ${v.supervisorText}</span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Sup: ${v.supervisorText} • ${v.sucursal}</span>
                         </div>
-                        <span class="font-extrabold text-rose-600 dark:text-rose-400 tabular-nums whitespace-nowrap">Ofertas TR: ${formatInt(v.ofertasTR)}</span>
+                        <span class="font-extrabold text-rose-700 dark:text-rose-400 tabular-nums whitespace-nowrap">Ofertas TR: ${formatInt(v.ofertasTR)}</span>
                     </div>
                 `).join('')
                 : `<div class="py-5 text-center text-xs text-slate-400">Sin datos disponibles</div>`;
@@ -3554,7 +3608,7 @@
                     <div class="flex items-center justify-between gap-3 py-2.5 px-2 text-xs">
                         <div class="min-w-0">
                             <span class="font-bold text-slate-900 dark:text-white">${idx + 1}. ${v.nombre}</span>
-                            <span class="block text-[11px] text-slate-500 dark:text-slate-400">${v.sucursal} • Sup: ${v.supervisorText}</span>
+                            <span class="block text-[11px] text-slate-500 dark:text-slate-400">Sup: ${v.supervisorText} • ${v.sucursal}</span>
                         </div>
                         <span class="font-extrabold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">Visitas of: ${formatInt(v.visitasOfTotal)}</span>
                     </div>
@@ -3563,129 +3617,89 @@
         }
 
         /* =========================================================================
-           EXPORTACIÓN PNG Y PDF
+           EXPORTACIÓN A IMAGEN PNG
            ========================================================================= */
-        function getActiveTabElementAndPrefix() {
-            let targetEl = document.getElementById('tab-panel-av-sav');
-            let prefix = 'av_sav';
-            if (AppState.activeTab === 'captacion') {
-                targetEl = document.getElementById('tab-panel-captacion');
-                prefix = 'captacion';
-            } else if (AppState.activeTab === 'supervisor') {
-                targetEl = document.getElementById('dashboard-main-container');
-                prefix = 'detalle_supervisor';
-            } else if (AppState.activeTab === 'vendedores-cero') {
-                targetEl = document.getElementById('tab-panel-vendedores-cero');
-                prefix = 'vendedores_en_0';
-            }
-            return { targetEl, prefix };
-        }
-
-        async function captureElementCanvas(element) {
-            if (!element || typeof html2canvas === 'undefined') return null;
+        async function exportElementToPNG(elementId, fileNamePrefix) {
+            const target = document.getElementById(elementId);
+            if (!target || typeof html2canvas !== 'function') return;
+            notifyUser('Generando captura PNG...', 'info');
             const isDark = document.documentElement.classList.contains('dark');
-            return await html2canvas(element, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: isDark ? '#020617' : '#f4f6f9',
-                logging: false,
-                windowWidth: 1360
-            });
-        }
-
-        async function exportElementAsPNG(element, filenamePrefix) {
-            if (!element || typeof html2canvas === 'undefined') return;
             try {
-                notifyUser('Generando captura PNG...', 'info');
-                const canvas = await captureElementCanvas(element);
-                if (!canvas) return;
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: isDark ? '#020617' : '#f4f6f9',
+                    logging: false
+                });
                 const link = document.createElement('a');
-                link.download = `${filenamePrefix}_${new Date().toISOString().slice(0, 10)}.png`;
+                link.download = `${fileNamePrefix}_${new Date().toISOString().slice(0, 10)}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 notifyUser('Imagen PNG descargada.', 'success');
             } catch (err) {
-                console.error(err);
                 notifyUser('Error al generar PNG.', 'error');
             }
         }
 
-        async function exportActiveTabAsPDF() {
-            const { targetEl, prefix } = getActiveTabElementAndPrefix();
-            if (!targetEl || typeof html2canvas === 'undefined' || !window.jspdf) {
-                notifyUser('No se pudo inicializar el generador PDF.', 'error');
-                return;
-            }
-            try {
-                notifyUser('Generando informe en PDF...', 'info');
-                const canvas = await captureElementCanvas(targetEl);
-                if (!canvas) return;
-
-                const imgData = canvas.toDataURL('image/png');
-                const { jsPDF } = window.jspdf;
-                const pdf = new jsPDF({
-                    orientation: 'landscape',
-                    unit: 'mm',
-                    format: 'a4'
-                });
-
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-                const margin = 8;
-                const usableWidth = pageWidth - margin * 2;
-                const usableHeight = pageHeight - margin * 2;
-
-                const imgWidth = usableWidth;
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                let heightLeft = imgHeight;
-                let position = margin;
-
-                pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight, undefined, 'FAST');
-                heightLeft -= usableHeight;
-
-                while (heightLeft > 0) {
-                    position = margin - (imgHeight - heightLeft);
-                    pdf.addPage();
-                    pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight, undefined, 'FAST');
-                    heightLeft -= usableHeight;
-                }
-
-                pdf.save(`pulso_diario_${prefix}_${new Date().toISOString().slice(0, 10)}.pdf`);
-                notifyUser('Informe PDF descargado.', 'success');
-            } catch (err) {
-                console.error(err);
-                notifyUser('Error al generar PDF.', 'error');
-            }
+        function exportActiveTabPNG() {
+            const map = {
+                'av-sav': ['tab-panel-av-sav', 'PulsoDiario_AV_SAV'],
+                'captacion': ['tab-panel-captacion', 'PulsoDiario_Captacion'],
+                'supervisor': ['dashboard-main-container', 'PulsoDiario_Supervisor'],
+                'vendedores-cero': ['tab-panel-vendedores-cero', 'PulsoDiario_VendedoresEn0']
+            };
+            const target = map[AppState.activeTab] || map['av-sav'];
+            exportElementToPNG(target[0], target[1]);
         }
 
         /* =========================================================================
-           INICIALIZACIÓN Y LISTENERS DE EVENTOS
+           INICIALIZACIÓN DE EVENTOS Y ARRANQUE AUTOMÁTICO GOOGLE SHEETS
            ========================================================================= */
-        document.addEventListener('DOMContentLoaded', () => {
-            const themeBtn = document.getElementById('btn-theme-toggle');
-            if (localStorage.getItem('pulso_theme') === 'dark') document.documentElement.classList.add('dark');
-            themeBtn.addEventListener('click', () => {
-                document.documentElement.classList.toggle('dark');
-                localStorage.setItem('pulso_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        function initEventListeners() {
+            document.getElementById('excel-file-input').addEventListener('change', (e) => {
+                if (e.target.files?.[0]) processExcelFile(e.target.files[0]);
+                e.target.value = '';
             });
 
-            document.querySelectorAll('.tab-switch-btn').forEach(btn => {
-                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            document.getElementById('btn-sync-gsheet').addEventListener('click', () => {
+                syncFromGoogleSheet({ silentToast: false });
             });
 
-            document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
-            document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
-            document.getElementById('btn-refresh-report').addEventListener('click', handleRefreshReportClick);
+            document.getElementById('btn-hero-connect-gs').addEventListener('click', () => {
+                syncFromGoogleSheet({ silentToast: false });
+            });
 
             document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
                 GoogleSheetConfig.autoRefreshMinutes = Number(e.target.value);
                 startAutoRefreshTimer();
                 const mins = GoogleSheetConfig.autoRefreshMinutes;
-                notifyUser(mins > 0 ? `Actualización automática cada ${mins} min.` : 'Actualización automática desactivada.', 'info');
+                notifyUser(
+                    mins > 0
+                        ? `Actualización automática cada ${mins} minuto(s).`
+                        : 'Actualización automática desactivada (modo manual).',
+                    'info'
+                );
             });
 
-            // Filtros Pestaña AV/SAV
+            document.getElementById('btn-refresh-report').addEventListener('click', handleRefreshReportClick);
+
+            document.querySelectorAll('.tab-switch-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            const dropzone = document.getElementById('dropzone-card');
+            ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => {
+                e.preventDefault();
+                dropzone.classList.add('border-blue-600');
+            }));
+            ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+                e.preventDefault();
+                dropzone.classList.remove('border-blue-600');
+            }));
+            dropzone.addEventListener('drop', e => {
+                if (e.dataTransfer?.files?.[0]) processExcelFile(e.dataTransfer.files[0]);
+            });
+
             document.getElementById('av-filter-zona').addEventListener('change', (e) => {
                 AppState.avZonaFilter = e.target.value;
                 renderAvSavTab();
@@ -3695,8 +3709,9 @@
                 document.getElementById('av-filter-zona').value = 'ALL';
                 renderAvSavTab();
             });
+            document.getElementById('btn-export-av-zonas-png').addEventListener('click', () => exportElementToPNG('section-av-zonas', 'Detalle_AV_SAV_Zonas'));
+            document.getElementById('btn-export-av-suc-png').addEventListener('click', () => exportElementToPNG('section-av-sucursal', 'Detalle_AV_SAV_Sucursal'));
 
-            // Filtros Pestaña Captación
             document.getElementById('cap-filter-zona').addEventListener('change', (e) => {
                 AppState.capZonaFilter = e.target.value;
                 renderCaptacionTab();
@@ -3706,8 +3721,9 @@
                 document.getElementById('cap-filter-zona').value = 'ALL';
                 renderCaptacionTab();
             });
+            document.getElementById('btn-export-cap-zonas-png').addEventListener('click', () => exportElementToPNG('section-cap-zonas', 'Detalle_CAPTAS_Zonas'));
+            document.getElementById('btn-export-cap-suc-png').addEventListener('click', () => exportElementToPNG('section-cap-sucursal', 'Detalle_CAPTAS_Sucursal'));
 
-            // Filtros Pestaña Detalle Supervisor/Vendedor
             document.getElementById('filter-zona').addEventListener('change', (e) => {
                 AppState.filters.zona = e.target.value;
                 AppState.filters.sucursal = 'ALL';
@@ -3715,33 +3731,27 @@
                 populateFilters();
                 refreshDashboard();
             });
-
             document.getElementById('filter-sucursal').addEventListener('change', (e) => {
                 AppState.filters.sucursal = e.target.value;
                 AppState.filters.supervisores = [];
                 populateFilters();
                 refreshDashboard();
             });
-
             document.getElementById('filter-fecha').addEventListener('change', (e) => {
                 AppState.filters.fecha = e.target.value;
                 refreshDashboard();
             });
+            document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
 
             const supDropdownBtn = document.getElementById('btn-supervisor-dropdown');
             const supDropdownMenu = document.getElementById('supervisor-dropdown-menu');
-            const supWrapper = document.getElementById('supervisor-multiselect-wrapper');
-
-            supDropdownBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                supDropdownMenu.classList.toggle('hidden');
-            });
-
+            const supDropdownWrapper = document.getElementById('supervisor-multiselect-wrapper');
+            supDropdownBtn.addEventListener('click', () => supDropdownMenu.classList.toggle('hidden'));
             document.addEventListener('click', (e) => {
-                if (supWrapper && !supWrapper.contains(e.target)) supDropdownMenu.classList.add('hidden');
+                if (supDropdownWrapper && !supDropdownWrapper.contains(e.target)) supDropdownMenu.classList.add('hidden');
             });
 
-            const getCurrentAvailableSupervisors = () => {
+            const getScopedSupervisors = () => {
                 const { zona, sucursal } = AppState.filters;
                 const scoped = AppState.records.filter(r =>
                     (zona === 'ALL' || r.zona === zona) && (sucursal === 'ALL' || r.sucursal === sucursal)
@@ -3749,102 +3759,87 @@
                 return sortSupervisorList([...new Set(scoped.map(r => r.supervisor).filter(Boolean))]);
             };
 
+            document.getElementById('supervisor-dropdown-search').addEventListener('input', () => {
+                renderSupervisorOptions(getScopedSupervisors());
+            });
             document.getElementById('supervisor-options-list').addEventListener('change', (e) => {
-                const available = getCurrentAvailableSupervisors();
                 if (e.target.id === 'sup-option-all-checkbox') {
+                    const available = getScopedSupervisors();
                     AppState.filters.supervisores = e.target.checked ? [] : ['__NONE__'];
                     renderSupervisorOptions(available);
                     updateSupervisorDropdownLabel(available);
                     refreshDashboard();
                     return;
                 }
-                if (!e.target.classList.contains('sup-option-checkbox')) return;
+                if (e.target.classList.contains('sup-option-checkbox')) {
+                    const available = getScopedSupervisors();
+                    const val = e.target.value;
+                    let current = AppState.filters.supervisores.includes('__NONE__')
+                        ? []
+                        : (AppState.filters.supervisores.length === 0 ? [...available] : [...AppState.filters.supervisores]);
 
-                const val = e.target.value;
-                const isAllMode = !AppState.filters.supervisores.includes('__NONE__') &&
-                    (AppState.filters.supervisores.length === 0 || AppState.filters.supervisores.length === available.length);
+                    if (e.target.checked) {
+                        if (!current.includes(val)) current.push(val);
+                    } else {
+                        current = current.filter(item => item !== val);
+                    }
 
-                let currentSet = isAllMode
-                    ? new Set(available)
-                    : new Set(AppState.filters.supervisores.filter(s => s !== '__NONE__'));
+                    if (current.length === 0) AppState.filters.supervisores = ['__NONE__'];
+                    else if (current.length === available.length) AppState.filters.supervisores = [];
+                    else AppState.filters.supervisores = current;
 
-                if (e.target.checked) currentSet.add(val);
-                else currentSet.delete(val);
-
-                if (currentSet.size === 0) AppState.filters.supervisores = ['__NONE__'];
-                else if (currentSet.size === available.length) AppState.filters.supervisores = [];
-                else AppState.filters.supervisores = Array.from(currentSet);
-
-                renderSupervisorOptions(available);
-                updateSupervisorDropdownLabel(available);
-                refreshDashboard();
+                    renderSupervisorOptions(available);
+                    updateSupervisorDropdownLabel(available);
+                    refreshDashboard();
+                }
             });
-
             document.getElementById('btn-sup-select-all').addEventListener('click', () => {
-                const available = getCurrentAvailableSupervisors();
+                const available = getScopedSupervisors();
                 AppState.filters.supervisores = [];
                 renderSupervisorOptions(available);
                 updateSupervisorDropdownLabel(available);
                 refreshDashboard();
             });
-
             document.getElementById('btn-sup-clear-all').addEventListener('click', () => {
-                const available = getCurrentAvailableSupervisors();
+                const available = getScopedSupervisors();
                 AppState.filters.supervisores = ['__NONE__'];
                 renderSupervisorOptions(available);
                 updateSupervisorDropdownLabel(available);
                 refreshDashboard();
             });
 
-            document.getElementById('supervisor-dropdown-search').addEventListener('input', () => {
-                renderSupervisorOptions(getCurrentAvailableSupervisors());
-            });
-
-            document.getElementById('btn-clear-filters').addEventListener('click', resetAllFilters);
-
             document.getElementById('sup-table-search-input').addEventListener('input', (e) => {
                 AppState.filters.supSearch = e.target.value;
                 renderSupervisorTable();
             });
-
             document.getElementById('avi-search-input').addEventListener('input', (e) => {
                 AppState.filters.aviSearch = e.target.value;
                 AppState.aviPagination.currentPage = 1;
                 renderDetalleAVITable();
             });
-
             document.getElementById('avi-page-size').addEventListener('change', (e) => {
-                AppState.aviPagination.pageSize = e.target.value;
+                AppState.aviPagination.pageSize = e.target.value === 'ALL' ? 'ALL' : Number(e.target.value);
                 AppState.aviPagination.currentPage = 1;
                 renderDetalleAVITable();
             });
-
             document.getElementById('avi-pagination-controls').addEventListener('click', (e) => {
                 const btn = e.target.closest('.pg-btn');
-                if (!btn || btn.disabled) return;
-                AppState.aviPagination.currentPage = Number(btn.dataset.page);
-                renderDetalleAVITable();
-            });
-
-            document.querySelectorAll('.sup-sortable').forEach(th => {
-                th.addEventListener('click', () => {
-                    const key = th.dataset.supSort;
-                    AppState.supSort.dir = (AppState.supSort.key === key && AppState.supSort.dir === 'desc') ? 'asc' : 'desc';
-                    AppState.supSort.key = key;
-                    renderSupervisorTable();
-                });
-            });
-
-            document.querySelectorAll('.avi-sortable').forEach(th => {
-                th.addEventListener('click', () => {
-                    const key = th.dataset.aviSort;
-                    AppState.aviSort.dir = (AppState.aviSort.key === key && AppState.aviSort.dir === 'desc') ? 'asc' : 'desc';
-                    AppState.aviSort.key = key;
+                if (btn && !btn.disabled) {
+                    AppState.aviPagination.currentPage = Number(btn.dataset.page);
                     renderDetalleAVITable();
-                });
+                }
             });
+            document.querySelectorAll('.sup-sortable').forEach(th => th.addEventListener('click', () => {
+                const key = th.dataset.supSort;
+                AppState.supSort = { key, dir: AppState.supSort.key === key && AppState.supSort.dir === 'desc' ? 'asc' : 'desc' };
+                renderSupervisorTable();
+            }));
+            document.querySelectorAll('.avi-sortable').forEach(th => th.addEventListener('click', () => {
+                const key = th.dataset.aviSort;
+                AppState.aviSort = { key, dir: AppState.aviSort.key === key && AppState.aviSort.dir === 'desc' ? 'asc' : 'desc' };
+                renderDetalleAVITable();
+            }));
 
-            // Filtros Pestaña Detalle Vendedores en 0
             document.getElementById('cero-filter-zona').addEventListener('change', (e) => {
                 AppState.ceroFilters.zona = e.target.value;
                 AppState.ceroFilters.sucursal = 'ALL';
@@ -3852,29 +3847,24 @@
                 populateCeroFilters();
                 renderVendedoresCeroTab();
             });
-
             document.getElementById('cero-filter-sucursal').addEventListener('change', (e) => {
                 AppState.ceroFilters.sucursal = e.target.value;
                 AppState.ceroFilters.supervisor = 'ALL';
                 populateCeroFilters();
                 renderVendedoresCeroTab();
             });
-
             document.getElementById('cero-filter-supervisor').addEventListener('change', (e) => {
                 AppState.ceroFilters.supervisor = e.target.value;
                 renderVendedoresCeroTab();
             });
-
             document.getElementById('cero-criterio').addEventListener('change', (e) => {
                 AppState.ceroFilters.criterio = e.target.value;
                 renderVendedoresCeroTab();
             });
-
             document.getElementById('cero-search-input').addEventListener('input', (e) => {
                 AppState.ceroFilters.search = e.target.value;
                 renderVendedoresCeroTab();
             });
-
             document.getElementById('cero-btn-clear-filter').addEventListener('click', () => {
                 AppState.ceroFilters = { zona: 'ALL', sucursal: 'ALL', supervisor: 'ALL', criterio: 'BOTH', search: '' };
                 document.getElementById('cero-criterio').value = 'BOTH';
@@ -3882,26 +3872,23 @@
                 populateCeroFilters();
                 renderVendedoresCeroTab();
             });
+            document.getElementById('btn-export-cero-png').addEventListener('click', () => exportElementToPNG('section-vendedores-cero', 'Nomina_Vendedores_en_0'));
 
-            // Botones Exportación PNG y PDF
-            document.getElementById('btn-export-av-zonas-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-av-zonas'), 'av_sav_zonas'));
-            document.getElementById('btn-export-av-suc-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-av-sucursal'), 'av_sav_sucursal'));
-            document.getElementById('btn-export-cap-zonas-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-cap-zonas'), 'captacion_zonas'));
-            document.getElementById('btn-export-cap-suc-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-cap-sucursal'), 'captacion_sucursal'));
-            document.getElementById('btn-export-sup-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-detalle-supervisores'), 'resumen_supervisores'));
-            document.getElementById('btn-export-avi-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-detalle-avi'), 'detalle_avi'));
-            document.getElementById('btn-export-cero-png').addEventListener('click', () => exportElementAsPNG(document.getElementById('section-vendedores-cero'), 'vendedores_en_0'));
+            document.getElementById('btn-export-sup-png').addEventListener('click', () => exportElementToPNG('section-detalle-supervisores', 'Resumen_Supervisores'));
+            document.getElementById('btn-export-avi-png').addEventListener('click', () => exportElementToPNG('section-detalle-avi', 'Detalle_AVI_Asesores'));
+            document.getElementById('btn-export-full-png').addEventListener('click', exportActiveTabPNG);
 
-            document.getElementById('btn-export-full-pdf').addEventListener('click', exportActiveTabAsPDF);
-
-            document.getElementById('btn-export-full-png').addEventListener('click', () => {
-                const { targetEl, prefix } = getActiveTabElementAndPrefix();
-                exportElementAsPNG(targetEl, `pulso_diario_${prefix}`);
+            document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                document.documentElement.classList.toggle('light');
             });
+        }
 
+        document.addEventListener('DOMContentLoaded', () => {
+            initEventListeners();
             startAutoRefreshTimer();
             syncFromGoogleSheet({ silentToast: true });
         });
-</script>
+    </script>
 </body>
 </html>
