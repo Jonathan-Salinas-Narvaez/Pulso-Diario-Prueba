@@ -3145,7 +3145,6 @@
             const zonaTxt = AppState.filters.zona !== 'ALL' ? AppState.filters.zona : 'TODAS';
             const sucTxt = AppState.filters.sucursal !== 'ALL' ? AppState.filters.sucursal : 'TODAS';
             document.getElementById('header-zona-sucursal').textContent = `Zona: ${zonaTxt} | Sucursal: ${sucTxt}`;
-            document.getElementById('header-corte-badge').textContent = AppState.filters.fecha !== 'ALL' ? `Corte: ${AppState.filters.fecha}` : (AppState.corteLabel ? `Corte: ${AppState.corteLabel}` : 'Corte: Actual');
             document.getElementById('header-rows-count').textContent = `${formatInt(rows.length)} filas`;
 
             const activadasTR = rows.reduce((s, r) => s + r.activadasTR, 0);
