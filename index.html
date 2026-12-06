@@ -68,10 +68,36 @@
             background-color: rgba(30, 64, 175, 0.45) !important;
             box-shadow: inset 4px 0 0 #60a5fa;
         }
-        /* Ajuste de columnas en 1 fila para Detalle Supervisor/Vendedor */
+        /* Ajuste de columnas en 1 fila para valores numéricos en Detalle Supervisor/Vendedor y Detalle AVI/Asesores */
         .single-line-table th,
         .single-line-table td {
             white-space: nowrap;
+        }
+        /* Permitir hasta doble línea en columnas de Vendedor y Supervisor */
+        .single-line-table th.col-wrap-2line,
+        .single-line-table td.col-wrap-2line {
+            white-space: normal;
+            min-width: 110px;
+            max-width: 155px;
+            line-height: 1.2;
+        }
+        .single-line-table td.col-wrap-2line .two-line-clamp {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        /* Ajuste compacto de fuente para que las 13 columnas de Detalle AVI/Asesores quepan cómodamente en 1 fila */
+        #avi-detail-table th {
+            font-size: 9.5px;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+        #avi-detail-table td {
+            font-size: 10px;
+            padding-left: 4px;
+            padding-right: 4px;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -1040,7 +1066,7 @@
                         <table class="dash-table single-line-table w-full border-collapse">
                             <thead>
                                 <tr class="bg-[#0b2545] text-white text-[11px] font-semibold select-none">
-                                    <th data-sup-sort="supervisor" class="sup-sortable py-2 px-2 text-center cursor-pointer hover:bg-[#133863]">
+                                    <th data-sup-sort="supervisor" class="sup-sortable col-wrap-2line py-2 px-2 text-center cursor-pointer hover:bg-[#133863]">
                                         Supervisor <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
                                     <th data-sup-sort="ofertasTR" class="sup-sortable py-2 px-2 text-center cursor-pointer hover:bg-[#133863]">
@@ -1131,13 +1157,13 @@
 
                 <div class="bg-white dark:bg-slate-900 rounded-lg border-2 border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="dash-table single-line-table w-full border-collapse">
+                        <table id="avi-detail-table" class="dash-table single-line-table w-full border-collapse">
                             <thead>
-                                <tr class="bg-[#0b2545] text-white text-[10px] font-semibold select-none">
-                                    <th data-avi-sort="nombre" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]">
+                                <tr class="bg-[#0b2545] text-white text-[9.5px] font-semibold select-none">
+                                    <th data-avi-sort="nombre" class="avi-sortable col-wrap-2line py-2 px-1 text-center cursor-pointer hover:bg-[#133863]">
                                         Vendedor <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
-                                    <th data-avi-sort="supervisorText" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]">
+                                    <th data-avi-sort="supervisorText" class="avi-sortable col-wrap-2line py-2 px-1 text-center cursor-pointer hover:bg-[#133863]">
                                         Supervisor <span class="sort-indicator text-blue-200">↕</span>
                                     </th>
                                     <th data-avi-sort="ofertasTR" class="avi-sortable py-2 px-1.5 text-center cursor-pointer hover:bg-[#133863]">
@@ -4135,7 +4161,7 @@
                 const isHighlighted = selectedSups.includes(s.supervisor) || AppState.supSelectedRow === s.supervisor;
                 return `
                     <tr data-sup-row="${s.supervisor.replace(/"/g, '&quot;')}" class="sup-detail-row cursor-pointer hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors ${isHighlighted ? 'selected-row' : ''}">
-                        <td class="py-2 px-2 text-center font-bold text-slate-900 dark:text-white uppercase">${s.supervisor}</td>
+                        <td class="col-wrap-2line py-2 px-2 text-center font-bold text-slate-900 dark:text-white uppercase"><span class="two-line-clamp">${s.supervisor}</span></td>
                         <td class="py-2 px-2 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">${formatInt(s.ofertasTR)}</td>
                         <td class="py-2 px-2 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">${formatInt(s.aceptadasTR)}</td>
                         <td class="py-2 px-2 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatPct(s.aceptacionPct)}</td>
@@ -4168,7 +4194,7 @@
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-2.5 px-2 text-center font-extrabold text-[#0b2545] dark:text-blue-400">TOTAL</td>
+                    <td class="col-wrap-2line py-2.5 px-2 text-center font-extrabold text-[#0b2545] dark:text-blue-400">TOTAL</td>
                     <td class="py-2.5 px-2 text-center tabular-nums">${formatInt(tot.ofertasTR)}</td>
                     <td class="py-2.5 px-2 text-center tabular-nums">${formatInt(tot.aceptadasTR)}</td>
                     <td class="py-2.5 px-2 text-center tabular-nums">${formatPct(totAcept)}</td>
@@ -4223,8 +4249,8 @@
                     const isSelected = AppState.aviSelectedRow === rowKey;
                     return `
                     <tr data-avi-row="${rowKey.replace(/"/g, '&quot;')}" class="avi-detail-row cursor-pointer hover:bg-blue-50/70 dark:hover:bg-slate-800/70 transition-colors ${isSelected ? 'selected-row' : ''}">
-                        <td class="py-1.5 px-1.5 text-center font-bold text-slate-900 dark:text-white uppercase">${v.nombre}</td>
-                        <td class="py-1.5 px-1.5 text-center text-slate-600 dark:text-slate-300 font-medium">${v.supervisorText}</td>
+                        <td class="col-wrap-2line py-1.5 px-1 text-center font-bold text-slate-900 dark:text-white uppercase"><span class="two-line-clamp">${v.nombre}</span></td>
+                        <td class="col-wrap-2line py-1.5 px-1 text-center text-slate-600 dark:text-slate-300 font-medium"><span class="two-line-clamp">${v.supervisorText}</span></td>
                         <td class="py-1.5 px-1.5 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">${formatInt(v.ofertasTR)}</td>
                         <td class="py-1.5 px-1.5 text-center font-semibold text-slate-700 dark:text-slate-300 tabular-nums">${formatInt(v.aceptadasTR)}</td>
                         <td class="py-1.5 px-1.5 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatPct(v.aceptacionPct)}</td>
@@ -4259,8 +4285,8 @@
 
                 tfoot.innerHTML = `
                     <tr>
-                        <td class="py-2 px-1.5 text-center font-extrabold text-[#0b2545] dark:text-blue-400">TOTAL</td>
-                        <td class="py-2 px-1.5 text-center text-slate-500">-</td>
+                        <td class="col-wrap-2line py-2 px-1 text-center font-extrabold text-[#0b2545] dark:text-blue-400">TOTAL</td>
+                        <td class="col-wrap-2line py-2 px-1 text-center text-slate-500">-</td>
                         <td class="py-2 px-1.5 text-center tabular-nums">${formatInt(tot.ofertasTR)}</td>
                         <td class="py-2 px-1.5 text-center tabular-nums">${formatInt(tot.aceptadasTR)}</td>
                         <td class="py-2 px-1.5 text-center tabular-nums">${formatPct(totAcept)}</td>
