@@ -18,6 +18,13 @@
                         sans: ['"Segoe UI"', 'SegoeUI', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'Arial', 'sans-serif'],
                     },
                     colors: {
+                        navyexec: {
+                            950: '#05162b',
+                            900: '#08203e',
+                            800: '#0c2d57',
+                            700: '#133863',
+                            600: '#1b497d'
+                        },
                         ripley: {
                             950: '#240b29',
                             900: '#38123f',
@@ -48,8 +55,19 @@
         .card-surface {
             background-color: #ffffff;
             border-radius: 14px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(8, 32, 62, 0.05);
+        }
+        .exec-hero {
+            background: linear-gradient(135deg, #08203e 0%, #0b294f 55%, #0e3463 100%);
+            border-radius: 18px;
+            border: 1px solid #163e6e;
+            box-shadow: 0 10px 25px rgba(5, 22, 43, 0.18);
+        }
+        .exec-stat-card {
+            background-color: rgba(19, 56, 99, 0.72);
+            border: 1px solid rgba(148, 197, 255, 0.22);
+            border-radius: 12px;
         }
         .dash-table th, .dash-table td {
             border-right: 1px solid #e2e8f0;
@@ -62,11 +80,11 @@
             cursor: pointer;
         }
         .dash-table tbody tr.row-selected {
-            background-color: #f5ebf7 !important;
-            box-shadow: inset 4px 0 0 #4b1d52;
+            background-color: #eef4fb !important;
+            box-shadow: inset 4px 0 0 #08203e;
         }
         .dash-table tbody tr.row-selected td:first-child {
-            color: #4b1d52;
+            color: #08203e;
             font-weight: 800;
         }
         .tabular-nums {
@@ -88,7 +106,7 @@
         }
     </style>
 </head>
-<body class="bg-[#f4f5f8] text-slate-800 min-h-screen antialiased selection:bg-[#4b1d52] selection:text-white flex flex-col">
+<body class="bg-[#f4f5f8] text-slate-800 min-h-screen antialiased selection:bg-[#08203e] selection:text-white flex flex-col">
 
     <!-- Contenedor de Notificaciones Toast -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -100,28 +118,28 @@
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-[#4b1d52] text-white p-2.5 rounded-xl shadow-sm">
+                <div class="bg-[#08203e] text-white p-2.5 rounded-xl shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-bold text-sm sm:text-base tracking-tight text-slate-900">
+                        <span class="font-bold text-sm sm:text-base tracking-tight text-[#08203e]">
                             Experiencia Clientes
                         </span>
-                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-[#4b1d52] border border-purple-200">
+                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-[#08203e] border border-sky-200">
                             Google Sheets • Conectando...
                         </span>
                     </div>
                     <p id="file-info-text" class="text-xs text-slate-500">
-                        Origen: <strong class="font-semibold text-[#4b1d52]">Google Sheets</strong> • Hojas: <strong class="font-semibold text-slate-700">Seguimiento Experiencia Cliente, BD_NPS_ISN</strong> • Interacción: <strong class="font-semibold text-[#4b1d52]">TTP</strong>
+                        Origen: <strong class="font-semibold text-[#08203e]">Google Sheets</strong> • Hojas: <strong class="font-semibold text-slate-700">Seguimiento Experiencia Cliente, BD_NPS_ISN</strong> • Interacción: <strong class="font-semibold text-[#08203e]">TTP</strong>
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white shadow-sm transition-all active:scale-95">
+                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#08203e] hover:bg-[#133863] text-white shadow-sm transition-all active:scale-95">
                     <svg id="icon-sync-gs" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
                     </svg>
@@ -129,7 +147,7 @@
                 </button>
 
                 <button id="btn-upload-local" type="button" title="Cargar archivo Excel o CSV desde tu equipo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4 text-[#4b1d52]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#08203e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
                     <span>Cargar Archivo</span>
@@ -137,7 +155,7 @@
 
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
                     <span class="font-semibold text-slate-600 hidden sm:inline">Auto:</span>
-                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#4b1d52] focus:outline-none cursor-pointer">
+                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#08203e] focus:outline-none cursor-pointer">
                         <option value="1">1 min</option>
                         <option value="3">3 min</option>
                         <option value="5" selected>5 min</option>
@@ -161,21 +179,21 @@
     <!-- ESTADO INICIAL -->
     <section id="empty-state-panel" class="flex-1 flex items-center justify-center px-4 py-10">
         <div class="max-w-2xl w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 sm:p-11 text-center shadow-sm transition-all">
-            <div class="mx-auto w-16 h-16 rounded-2xl bg-purple-50 text-[#4b1d52] flex items-center justify-center mb-5">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-[#08203e]/10 text-[#08203e] flex items-center justify-center mb-5">
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
 
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-50 text-[#4b1d52] border border-purple-200 mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#08203e]/10 text-[#08203e] border border-[#08203e]/20 mb-3">
                 Google Sheets Live • Seguimiento Experiencia Cliente &amp; BD_NPS_ISN (TTP)
             </span>
 
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#08203e] tracking-tight">
                 Experiencia Clientes
             </h1>
             <p class="text-sm font-semibold text-slate-600 mt-1">
-                Análisis Experiencia de Clientes • Comentarios, experiencia y nps
+                Análisis Experiencia de Clientes • Comentarios, experiencia y NPS
             </p>
 
             <p id="initial-gs-msg" class="text-sm text-slate-500 mt-3 max-w-lg mx-auto leading-relaxed">
@@ -187,7 +205,7 @@
             </div>
 
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-[#4b1d52] hover:bg-[#6a2875] text-white shadow-sm transition-all active:scale-95">
+                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-[#08203e] hover:bg-[#133863] text-white shadow-sm transition-all active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
                     </svg>
@@ -195,7 +213,7 @@
                 </button>
 
                 <button id="btn-hero-upload-local" type="button" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4 text-[#4b1d52]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#08203e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
                     <span>Cargar Archivo Local</span>
@@ -207,63 +225,63 @@
     <!-- CONTENIDO PRINCIPAL DEL INFORME -->
     <main id="dashboard-wrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-5 bg-[#f4f5f8]">
 
-        <!-- 1. ENCABEZADO EJECUTIVO (COLORES CORPORATIVOS BANCO RIPLEY) -->
-        <section class="rounded-2xl bg-gradient-to-r from-[#240b29] via-[#4b1d52] to-[#7c2785] text-white p-5 sm:p-7 shadow-md border border-[#38123f]">
+        <!-- 1. ENCABEZADO EJECUTIVO ESTILO IMAGEN DE REFERENCIA -->
+        <section class="exec-hero text-white p-5 sm:p-7">
             <div class="flex flex-col gap-5">
-                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                     <div class="space-y-1 min-w-0">
-                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
-                            Análisis Experiencia de Clientes
+                        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                            Experiencia Clientes Sucursal/Zona
                         </h1>
-                        <p id="header-context-badge" class="text-xs sm:text-sm text-purple-100/90 font-medium">
+                        <p id="header-context-badge" class="text-sm sm:text-base text-slate-300 font-medium">
                             Zona: TODAS • Interacción: TTP
                         </p>
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap shrink-0">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/40 text-xs font-semibold text-emerald-200">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0d3b36] border border-emerald-400/35 text-xs font-semibold text-emerald-200 shadow-sm">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                             <span id="header-sync-text">Google Sheets Live</span>
                         </span>
-                        <span id="header-period-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-white/15 border border-white/25 text-xs font-semibold text-white">
+                        <span id="header-period-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#163861] border border-sky-300/25 text-xs font-semibold text-slate-100 shadow-sm">
                             Período: -
                         </span>
-                        <span id="header-offices-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-[#240b29]/75 border border-purple-300/30 text-xs font-semibold uppercase tracking-wider text-purple-100">
+                        <span id="header-offices-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#273c56] border border-slate-400/30 text-xs font-bold uppercase tracking-wider text-slate-100 shadow-sm">
                             0 SUCURSALES
                         </span>
                     </div>
                 </div>
 
-                <!-- 5 Tarjetas de Resumen Zonal y Total País -->
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <div id="hdr-card-total-pais" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
-                        <span id="hdr-label-total-pais" class="block text-xs font-medium text-purple-100">NPS Total País</span>
-                        <span id="hdr-nps-total-pais" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
-                        <span id="hdr-sub-total-pais" class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">Meta: 46.0%</span>
+                <!-- 5 Tarjetas de Resumen Zonal y Total País Estilo Oscuro de Referencia -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                    <div id="hdr-card-total-pais" class="exec-stat-card p-4 text-center transition-all">
+                        <span id="hdr-label-total-pais" class="block text-xs sm:text-sm font-medium text-slate-300">NPS Total País</span>
+                        <span id="hdr-nps-total-pais" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-white leading-none">0.0%</span>
+                        <span id="hdr-sub-total-pais" class="block text-[11px] font-semibold text-sky-300 mt-1.5 tabular-nums">Meta: 46.0%</span>
                     </div>
 
-                    <div id="hdr-card-norte" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
-                        <span class="block text-xs font-medium text-purple-100">NPS Zona Norte</span>
-                        <span id="hdr-nps-norte" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
-                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">NORTE</span>
+                    <div id="hdr-card-norte" class="exec-stat-card p-4 text-center transition-all">
+                        <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Norte</span>
+                        <span id="hdr-nps-norte" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-emerald-400 leading-none">0.0%</span>
+                        <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">NORTE</span>
                     </div>
 
-                    <div id="hdr-card-centro" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
-                        <span class="block text-xs font-medium text-purple-100">NPS Zona Centro</span>
-                        <span id="hdr-nps-centro" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
-                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">CENTRO</span>
+                    <div id="hdr-card-centro" class="exec-stat-card p-4 text-center transition-all">
+                        <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Centro</span>
+                        <span id="hdr-nps-centro" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                        <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">CENTRO</span>
                     </div>
 
-                    <div id="hdr-card-santiago" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
-                        <span class="block text-xs font-medium text-purple-100">NPS Zona Santiago</span>
-                        <span id="hdr-nps-santiago" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
-                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">SANTIAGO</span>
+                    <div id="hdr-card-santiago" class="exec-stat-card p-4 text-center transition-all">
+                        <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Santiago</span>
+                        <span id="hdr-nps-santiago" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                        <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">SANTIAGO</span>
                     </div>
 
-                    <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
-                        <span class="block text-xs font-medium text-purple-100">NPS Zona Sur</span>
-                        <span id="hdr-nps-sur" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
-                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">SUR</span>
+                    <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 exec-stat-card p-4 text-center transition-all">
+                        <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Sur</span>
+                        <span id="hdr-nps-sur" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                        <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">SUR</span>
                     </div>
                 </div>
             </div>
@@ -276,7 +294,7 @@
                     <label for="filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Zona
                     </label>
-                    <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
                         <option value="ALL">Todas las Zonas</option>
                     </select>
                 </div>
@@ -285,7 +303,7 @@
                     <label for="filter-oficina" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Oficina / Sucursal
                     </label>
-                    <select id="filter-oficina" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <select id="filter-oficina" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
                         <option value="ALL">Todas las Oficinas</option>
                     </select>
                 </div>
@@ -294,7 +312,7 @@
                     <label for="filter-mes" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Mes (Fecha_Interacción)
                     </label>
-                    <select id="filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <select id="filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
                         <option value="ALL">Todos los Meses</option>
                     </select>
                 </div>
@@ -303,7 +321,7 @@
                     <label for="filter-anio" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Año (Fecha_Interacción)
                     </label>
-                    <select id="filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <select id="filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
                         <option value="ALL">Todos los Años</option>
                     </select>
                 </div>
@@ -322,9 +340,9 @@
         <!-- 2. TARJETAS KPI -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
             <!-- KPI 1: NPS Atención -->
-            <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#4b1d52] flex flex-col justify-between">
+            <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#08203e] flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#4b1d52]">NPS Atención</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#08203e]">NPS Atención</span>
                     <span id="kpi1-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 46%</span>
                 </div>
                 <div class="my-2">
@@ -337,7 +355,7 @@
             <article class="card-surface p-4 border-t-4 border-t-slate-700 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Encuestas</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-[#4b1d52] border border-purple-200">TTP</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-[#08203e] border border-sky-200">TTP</span>
                 </div>
                 <div class="my-2">
                     <span id="kpi2-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
@@ -386,10 +404,10 @@
         <section class="card-surface p-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Distribución de Satisfacción</h2>
+                    <h2 class="text-base font-bold text-[#08203e]">Distribución de Satisfacción</h2>
                     <p class="text-xs text-slate-500">Proporción y volumen de encuestas TTP según clasificación NPS</p>
                 </div>
-                <span id="dist-total-label" class="text-xs font-bold text-[#4b1d52] bg-purple-50 border border-purple-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
+                <span id="dist-total-label" class="text-xs font-bold text-[#08203e] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
                     Total: 0 encuestas
                 </span>
             </div>
@@ -442,16 +460,16 @@
             </div>
         </section>
 
-        <!-- 4. TABLA POR OFICINA ("NPS por Sucursal" - TODAS LAS SUCURSALES, AFECTADA SOLO POR "ZONA") -->
+        <!-- 4. TABLA POR OFICINA ("NPS por Sucursal" - AFECTADA POR ZONA, MES Y AÑO) -->
         <section id="section-nps-sucursal" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">NPS por Sucursal</h2>
-                    <p class="text-xs text-slate-500">Todas las sucursales • Filtrada por Zona • Haz clic en cualquier fila para destacarla</p>
+                    <h2 class="text-base font-bold text-[#08203e]">NPS por Sucursal</h2>
+                    <p id="sucursal-filter-subtitle" class="text-xs text-slate-500">Todas las sucursales • Filtrada por Zona, Mes y Año • Haz clic en cualquier fila para destacarla</p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <input type="text" id="sucursal-search-input" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
-                    <button id="btn-export-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white transition">
+                    <input type="text" id="sucursal-search-input" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                    <button id="btn-export-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
                         <span>PNG Tabla</span>
                     </button>
                 </div>
@@ -461,7 +479,7 @@
                 <div class="overflow-x-auto">
                     <table id="table-nps-sucursal" class="dash-table w-full border-collapse">
                         <thead class="sticky top-0 z-10">
-                            <tr class="bg-[#4b1d52] text-white text-xs font-semibold">
+                            <tr class="bg-[#08203e] text-white text-xs font-semibold">
                                 <th class="py-3 px-3 text-center">Oficina / Sucursal</th>
                                 <th class="py-3 px-3 text-center">Zona</th>
                                 <th class="py-3 px-3 text-center">Promotores TTP</th>
@@ -483,7 +501,7 @@
             <div class="card-surface p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
-                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <h2 class="text-base font-bold text-[#08203e] flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                             Comentarios Promotores (Top 5)
                         </h2>
@@ -499,7 +517,7 @@
             <div class="card-surface p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
-                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <h2 class="text-base font-bold text-[#08203e] flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                             Comentarios Detractores (Top 5)
                         </h2>
@@ -517,8 +535,8 @@
         <section id="section-asistentes" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Asistentes Comerciales</h2>
-                    <p class="text-xs text-slate-500">Detalle individual por Asistente/Ejecutivo desde BD_NPS_ISN (Interacción: TTP) • Haz clic en una fila para destacarla</p>
+                    <h2 class="text-base font-bold text-[#08203e]">Asistentes Comerciales</h2>
+                    <p class="text-xs text-slate-500">Detalle individual por Asistente/Ejecutivo desde BD_NPS_ISN (TTP) • % NPS = (Promotores - Detractores) / Total Encuestas (Meta 46%)</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
@@ -528,11 +546,12 @@
                             <option value="detractores">Detractores (Mayor a menor)</option>
                             <option value="pasivos">Pasivos (Mayor a menor)</option>
                             <option value="total">Total Encuestas</option>
+                            <option value="npsPct">% NPS (Mayor a menor)</option>
                             <option value="nombre">Nombre (A-Z)</option>
                         </select>
                     </div>
-                    <input type="text" id="asistentes-search-input" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
-                    <button id="btn-export-asistentes-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white transition">
+                    <input type="text" id="asistentes-search-input" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                    <button id="btn-export-asistentes-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
                         <span>PNG Tabla</span>
                     </button>
                 </div>
@@ -542,13 +561,14 @@
                 <div class="overflow-x-auto">
                     <table id="table-asistentes" class="dash-table w-full border-collapse">
                         <thead>
-                            <tr class="bg-[#4b1d52] text-white text-xs font-semibold">
+                            <tr class="bg-[#08203e] text-white text-xs font-semibold">
                                 <th class="py-2.5 px-3 text-left">Asistente / Ejecutivo</th>
                                 <th class="py-2.5 px-3 text-center">Oficina</th>
                                 <th class="py-2.5 px-3 text-center">Promotores</th>
                                 <th class="py-2.5 px-3 text-center">Pasivos</th>
                                 <th class="py-2.5 px-3 text-center">Detractores</th>
                                 <th class="py-2.5 px-3 text-center">Total Encuestas</th>
+                                <th class="py-2.5 px-3 text-center">% NPS (Meta 46%)</th>
                             </tr>
                         </thead>
                         <tbody id="asistentes-tbody" class="text-xs"></tbody>
@@ -566,7 +586,7 @@
         <!-- TOP 5 ASISTENTES PROMOTORES Y TOP 5 ASISTENTES DETRACTORES -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="card-surface p-5">
-                <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-bold text-[#08203e] mb-3 flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     Asistentes Comerciales Mayor Número de Promotores (Top 5)
                 </h2>
@@ -574,7 +594,7 @@
             </div>
 
             <div class="card-surface p-5">
-                <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-bold text-[#08203e] mb-3 flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                     Asistentes Comerciales Mayor Número de Detractores (Top 5)
                 </h2>
@@ -657,6 +677,12 @@
             const num = Number(val);
             if (!Number.isFinite(num)) return '0.0%';
             return `${num.toFixed(1)}%`;
+        }
+
+        function calcNpsFormulaPct(promotores, detractores, totalEncuestas) {
+            const tot = Number(totalEncuestas) || 0;
+            if (tot <= 0) return 0;
+            return (((Number(promotores) || 0) - (Number(detractores) || 0)) / tot) * 100;
         }
 
         function parseNumberFlexible(val) {
@@ -766,20 +792,22 @@
             };
         }
 
-        function getNpsSemaphoreClasses(npsPct, isDarkHeader = false) {
-            if (npsPct >= Config.metaNpsAtencion) {
+        // Semáforo condicional Verde (>= 46%), Amarillo (35% a < 46%), Rojo (< 35%)
+        function getGoalSemaphoreClasses(pctVal, isDarkHeader = false) {
+            const val = Number(pctVal) || 0;
+            if (val >= Config.metaNpsAtencion) {
                 return isDarkHeader
-                    ? 'bg-emerald-950/75 border-emerald-400/50 text-emerald-300'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    ? 'bg-emerald-950/80 border-emerald-400/50 text-emerald-300'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
             }
-            if (npsPct >= 35.0) {
+            if (val >= 35.0) {
                 return isDarkHeader
-                    ? 'bg-amber-950/75 border-amber-400/50 text-amber-300'
-                    : 'bg-amber-50 text-amber-700 border-amber-200';
+                    ? 'bg-amber-950/80 border-amber-400/50 text-amber-300'
+                    : 'bg-amber-100 text-amber-800 border border-amber-300';
             }
             return isDarkHeader
-                ? 'bg-rose-950/75 border-rose-400/50 text-rose-300'
-                : 'bg-rose-50 text-rose-700 border-rose-200';
+                ? 'bg-rose-950/80 border-rose-400/50 text-rose-300'
+                : 'bg-rose-100 text-rose-800 border border-rose-300';
         }
 
         function getComplianceBadgeClasses(cumplPct) {
@@ -799,7 +827,7 @@
                 success: 'bg-emerald-700 text-white border-emerald-500',
                 error: 'bg-rose-700 text-white border-rose-500',
                 warning: 'bg-amber-700 text-white border-amber-500',
-                info: 'bg-slate-800 text-white border-slate-700'
+                info: 'bg-[#08203e] text-white border-[#1b497d]'
             };
 
             toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
@@ -1117,7 +1145,7 @@
                     const total = parseNumberFlexible(row[idxTotalEnc]) || (prom + pas + det);
                     let npsAtencion = parsePctCell(row[idxNpsAtencion]);
                     if (String(row[idxNpsAtencion] ?? '').trim() === '' && total > 0) {
-                        npsAtencion = ((prom - det) / total) * 100;
+                        npsAtencion = calcNpsFormulaPct(prom, det, total);
                     }
 
                     zonasSummary.set(key, {
@@ -1131,7 +1159,6 @@
                 }
             }
 
-            // Leer todas las filas de oficinas/sucursales sin cortar en fila 55
             const startIdx = Math.max(9, headerRowIdx + 1);
             for (let r = startIdx; r < matrix.length; r++) {
                 const row = matrix[r];
@@ -1151,7 +1178,7 @@
                 const rawNpsCell = String(row[idxNpsAtencion] ?? '').trim();
                 let npsAtencion = parsePctCell(row[idxNpsAtencion]);
                 if (rawNpsCell === '' && total > 0) {
-                    npsAtencion = ((prom - det) / total) * 100;
+                    npsAtencion = calcNpsFormulaPct(prom, det, total);
                 }
 
                 const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
@@ -1211,7 +1238,6 @@
                 const row = matrix[r];
                 if (!Array.isArray(row) || row.length === 0) continue;
 
-                // Contabilizar únicamente filas cuya columna "Interacción" sea "TTP"
                 if (idxInteraccion !== -1) {
                     const interaccionVal = normalizeText(row[idxInteraccion]);
                     if (interaccionVal !== 'ttp') {
@@ -1312,7 +1338,7 @@
             badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
 
             document.getElementById('file-info-text').innerHTML =
-                `Origen: <strong class="font-semibold text-[#4b1d52]">${sourceLabel}</strong> • Encuestas TTP: <strong class="font-semibold text-slate-700">${formatInt(bdRecords.length)}</strong>`;
+                `Origen: <strong class="font-semibold text-[#08203e]">${sourceLabel}</strong> • Encuestas TTP: <strong class="font-semibold text-slate-700">${formatInt(bdRecords.length)}</strong>`;
             document.getElementById('footer-file-name').textContent = sourceLabel;
 
             document.getElementById('header-period-badge').textContent = segParsed.periodoTexto || 'Período: Sin dato (B1:E1)';
@@ -1392,7 +1418,7 @@
             }
         }
 
-        // Filtro exclusivo para la tabla "NPS por Sucursal" (solo Zona)
+        // Filtro por Zona para la grilla base de sucursales
         function getZoneOnlyOficinas() {
             const { zona } = AppState.filters;
             return AppState.oficinasRows.filter(r => zona === 'ALL' || r.zona === zona);
@@ -1443,7 +1469,7 @@
                 const enc = filteredOficinas.reduce((s, r) => s + r.encuestas, 0);
                 const npsPct = filteredOficinas.length === 1
                     ? filteredOficinas[0].npsAtencion
-                    : (enc > 0 ? ((prom - det) / enc) * 100 : 0);
+                    : calcNpsFormulaPct(prom, det, enc);
 
                 return {
                     promotores: prom,
@@ -1459,7 +1485,7 @@
             const pas = filteredBd.reduce((s, r) => s + r.pasivo, 0);
             const det = filteredBd.reduce((s, r) => s + r.detractor, 0);
             const enc = prom + pas + det;
-            const npsPct = enc > 0 ? ((prom - det) / enc) * 100 : 0;
+            const npsPct = calcNpsFormulaPct(prom, det, enc);
 
             return {
                 promotores: prom,
@@ -1504,12 +1530,16 @@
             document.getElementById('header-offices-badge').textContent = `${countForBadge} SUCURSALES`;
 
             const getZoneNpsFromTtp = (zoneName) => {
-                const zBd = AppState.encuestasDetalle.filter(r => r.zona === zoneName);
+                const zBd = AppState.encuestasDetalle.filter(r =>
+                    r.zona === zoneName &&
+                    (mes === 'ALL' || r.mes === mes) &&
+                    (anio === 'ALL' || r.anio === anio)
+                );
                 if (zBd.length > 0) {
                     const prom = zBd.reduce((s, r) => s + r.promotor, 0);
                     const det = zBd.reduce((s, r) => s + r.detractor, 0);
                     const enc = zBd.reduce((s, r) => s + r.promotor + r.pasivo + r.detractor, 0);
-                    return enc > 0 ? ((prom - det) / enc) * 100 : 0;
+                    return calcNpsFormulaPct(prom, det, enc);
                 }
                 const entry = AppState.zonasSummary.get(zoneName);
                 return entry ? entry.npsAtencion : 0;
@@ -1521,20 +1551,25 @@
             const npsSur = getZoneNpsFromTtp('SUR');
 
             let npsTotalContext = metrics.npsPct;
-            let totalLabel = 'NPS Total País (TTP)';
+            let totalLabel = 'NPS Total País';
             if (oficina !== 'ALL') {
-                totalLabel = 'NPS Selección (TTP)';
+                totalLabel = 'NPS Selección';
             } else if (zona !== 'ALL') {
-                totalLabel = `NPS ${zona} (TTP)`;
+                totalLabel = `NPS ${zona}`;
             }
 
             const applyHeaderCard = (cardId, valId, npsVal, activeHighlight = false) => {
                 const card = document.getElementById(cardId);
                 const valEl = document.getElementById(valId);
                 valEl.textContent = formatPct(npsVal);
-                const semClasses = getNpsSemaphoreClasses(npsVal, true);
-                const ringClass = activeHighlight ? ' ring-2 ring-white shadow-lg scale-[1.01]' : '';
-                card.className = `rounded-xl p-3.5 text-center border transition-all ${semClasses}${ringClass}`;
+
+                let colorClass = 'text-sky-300';
+                if (npsVal >= Config.metaNpsAtencion) colorClass = 'text-emerald-400';
+                else if (npsVal >= 35.0) colorClass = 'text-amber-300';
+                else if (npsVal > 0 || npsVal < 0) colorClass = 'text-rose-300';
+
+                valEl.className = `block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums leading-none ${colorClass}`;
+                card.className = `exec-stat-card p-4 text-center transition-all${activeHighlight ? ' ring-2 ring-sky-300/80 bg-[#184375]' : ''}`;
             };
 
             document.getElementById('hdr-label-total-pais').textContent = totalLabel;
@@ -1562,17 +1597,17 @@
 
             if (npsPct >= Config.metaNpsAtencion) {
                 kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums';
-                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
                 kpi1Badge.textContent = 'Cumple Meta';
                 kpi1Card.className = 'card-surface p-4 border-t-4 border-t-emerald-500 flex flex-col justify-between';
             } else if (npsPct >= 35) {
                 kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums';
-                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
                 kpi1Badge.textContent = 'Alerta';
                 kpi1Card.className = 'card-surface p-4 border-t-4 border-t-amber-500 flex flex-col justify-between';
             } else {
                 kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums';
-                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
                 kpi1Badge.textContent = 'Bajo Meta';
                 kpi1Card.className = 'card-surface p-4 border-t-4 border-t-rose-500 flex flex-col justify-between';
             }
@@ -1617,11 +1652,16 @@
             ensureContinuousVideoLoop();
         }
 
+        // Calcula filas de sucursal afectadas por Zona, Mes y Año
         function computeSucursalTtpRows(zoneOficinas) {
-            // Agrupa registros TTP por oficina
+            const { zona, mes, anio } = AppState.filters;
             const ttpByOffice = new Map();
+
             for (const rec of AppState.encuestasDetalle) {
-                if (AppState.filters.zona !== 'ALL' && rec.zona !== AppState.filters.zona) continue;
+                if (zona !== 'ALL' && rec.zona !== zona) continue;
+                if (mes !== 'ALL' && rec.mes !== mes) continue;
+                if (anio !== 'ALL' && rec.anio !== anio) continue;
+
                 const key = rec.canalKey || normalizeText(rec.canal);
                 if (!key) continue;
                 if (!ttpByOffice.has(key)) {
@@ -1650,7 +1690,7 @@
                 const pas = ttp ? ttp.pasivos : 0;
                 const det = ttp ? ttp.detractores : 0;
                 const enc = prom + pas + det;
-                const npsAtencion = enc > 0 ? ((prom - det) / enc) * 100 : 0;
+                const npsAtencion = calcNpsFormulaPct(prom, det, enc);
                 const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
 
                 merged.push({
@@ -1665,11 +1705,10 @@
                 });
             }
 
-            // Incluye también sucursales presentes solo en BD_NPS_ISN (TTP)
             for (const [key, ttp] of ttpByOffice.entries()) {
                 if (seenKeys.has(key)) continue;
                 const enc = ttp.promotores + ttp.pasivos + ttp.detractores;
-                const npsAtencion = enc > 0 ? ((ttp.promotores - ttp.detractores) / enc) * 100 : 0;
+                const npsAtencion = calcNpsFormulaPct(ttp.promotores, ttp.detractores, enc);
                 const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
                 merged.push({
                     oficina: ttp.oficina,
@@ -1687,7 +1726,17 @@
         }
 
         function renderSucursalTable(zoneOficinas) {
-            const searchQuery = normalizeText(AppState.filters.sucursalSearch);
+            const { zona, mes, anio, sucursalSearch } = AppState.filters;
+            const subtitleParts = [
+                'Todas las sucursales',
+                `Zona: ${zona === 'ALL' ? 'Todas' : zona}`,
+                `Mes: ${mes === 'ALL' ? 'Todos' : mes}`,
+                `Año: ${anio === 'ALL' ? 'Todos' : anio}`
+            ];
+            document.getElementById('sucursal-filter-subtitle').textContent =
+                `${subtitleParts.join(' • ')} • Haz clic en cualquier fila para destacarla`;
+
+            const searchQuery = normalizeText(sucursalSearch);
             const allRows = computeSucursalTtpRows(zoneOficinas);
 
             const rows = allRows
@@ -1701,7 +1750,7 @@
             const tfoot = document.getElementById('nps-sucursal-tfoot');
 
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No hay sucursales para la zona seleccionada.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No hay sucursales para los filtros de Zona, Mes y Año seleccionados.</td></tr>`;
                 tfoot.innerHTML = '';
                 return;
             }
@@ -1711,18 +1760,18 @@
             tbody.innerHTML = rows.map(r => {
                 const rowKey = `${r.zona}__${r.oficina}`;
                 const isSel = selectedKey === rowKey ? ' row-selected' : '';
-                const npsBadge = getNpsSemaphoreClasses(r.npsAtencion, false);
+                const npsBadge = getGoalSemaphoreClasses(r.npsAtencion, false);
                 const cumplMetaBadge = getComplianceBadgeClasses(r.cumpl_meta46);
 
                 return `
-                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-purple-50/50 transition-colors${isSel}">
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-sky-50/50 transition-colors${isSel}">
                         <td class="py-2.5 px-3 text-center font-bold text-slate-900">${r.oficina}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${r.zona}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-emerald-700 tabular-nums">${formatInt(r.promotores)}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-amber-700 tabular-nums">${formatInt(r.pasivos)}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-rose-700 tabular-nums">${formatInt(r.detractores)}</td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${npsBadge}">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${npsBadge}">
                                 ${formatPct(r.npsAtencion)}
                             </span>
                         </td>
@@ -1739,12 +1788,12 @@
             const totPas = rows.reduce((s, r) => s + r.pasivos, 0);
             const totDet = rows.reduce((s, r) => s + r.detractores, 0);
             const totEnc = rows.reduce((s, r) => s + r.encuestas, 0);
-            const totNps = totEnc > 0 ? ((totProm - totDet) / totEnc) * 100 : 0;
+            const totNps = calcNpsFormulaPct(totProm, totDet, totEnc);
             const totCumplMeta46 = (totNps / Config.metaNpsAtencion) * 100;
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-3 px-3 text-center font-extrabold text-[#4b1d52]">TOTAL (${rows.length})</td>
+                    <td class="py-3 px-3 text-center font-extrabold text-[#08203e]">TOTAL (${rows.length})</td>
                     <td class="py-3 px-3 text-center text-slate-500">-</td>
                     <td class="py-3 px-3 text-center text-emerald-700 tabular-nums">${formatInt(totProm)}</td>
                     <td class="py-3 px-3 text-center text-amber-700 tabular-nums">${formatInt(totPas)}</td>
@@ -1861,13 +1910,15 @@
 
             return Array.from(map.values()).map(a => {
                 const ofList = Array.from(a.oficinas);
+                const npsPct = calcNpsFormulaPct(a.promotores, a.detractores, a.total);
                 return {
                     nombre: a.nombre,
                     oficinaText: ofList.length === 0 ? '-' : (ofList.length === 1 ? ofList[0] : `${ofList[0]} (+${ofList.length - 1})`),
                     promotores: a.promotores,
                     pasivos: a.pasivos,
                     detractores: a.detractores,
-                    total: a.total
+                    total: a.total,
+                    npsPct
                 };
             });
         }
@@ -1877,45 +1928,57 @@
 
             const top5Prom = [...allAsistentes]
                 .filter(a => a.promotores > 0)
-                .sort((a, b) => b.promotores - a.promotores || a.detractores - b.detractores)
+                .sort((a, b) => b.promotores - a.promotores || b.npsPct - a.npsPct)
                 .slice(0, 5);
 
             document.getElementById('top5-asistentes-promotores').innerHTML = top5Prom.length === 0
                 ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de promotores TTP en el filtro actual.</p>`
-                : top5Prom.map((a, i) => `
-                    <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${a.oficinaText}</p>
+                : top5Prom.map((a, i) => {
+                    const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${a.oficinaText} • Total: ${formatInt(a.total)}</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-2 tabular-nums">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    ${formatInt(a.promotores)} Prom.
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold ${npsBadge}">
+                                    ${formatPct(a.npsPct)}
+                                </span>
+                            </div>
                         </div>
-                        <div class="shrink-0 text-right tabular-nums">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                ${formatInt(a.promotores)} Promotores
-                            </span>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
 
             const top5Det = [...allAsistentes]
                 .filter(a => a.detractores > 0)
-                .sort((a, b) => b.detractores - a.detractores || a.promotores - b.promotores)
+                .sort((a, b) => b.detractores - a.detractores || a.npsPct - b.npsPct)
                 .slice(0, 5);
 
             document.getElementById('top5-asistentes-detractores').innerHTML = top5Det.length === 0
                 ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de detractores TTP en el filtro actual.</p>`
-                : top5Det.map((a, i) => `
-                    <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
-                        <div class="min-w-0">
-                            <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${a.oficinaText}</p>
+                : top5Det.map((a, i) => {
+                    const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${a.oficinaText} • Total: ${formatInt(a.total)}</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-2 tabular-nums">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                    ${formatInt(a.detractores)} Det.
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold ${npsBadge}">
+                                    ${formatPct(a.npsPct)}
+                                </span>
+                            </div>
                         </div>
-                        <div class="shrink-0 text-right tabular-nums">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
-                                ${formatInt(a.detractores)} Detractores
-                            </span>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
 
             const searchQuery = normalizeText(AppState.filters.asistenteSearch);
             const sortKey = AppState.filters.asistenteSort;
@@ -1933,7 +1996,7 @@
             const controlsEl = document.getElementById('asistentes-pagination-controls');
 
             if (filteredTableRows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No hay asistentes comerciales TTP para el filtro seleccionado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No hay asistentes comerciales TTP para el filtro seleccionado.</td></tr>`;
                 tfoot.innerHTML = '';
                 infoEl.textContent = 'Mostrando 0 asistentes';
                 controlsEl.innerHTML = '';
@@ -1953,14 +2016,21 @@
             tbody.innerHTML = pageRows.map(a => {
                 const rowKey = `${a.nombre}__${a.oficinaText}`;
                 const isSel = selectedAsistKey === rowKey ? ' row-selected' : '';
+                const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+
                 return `
-                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-purple-50/50 transition-colors${isSel}">
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-sky-50/50 transition-colors${isSel}">
                         <td class="py-2.5 px-3 text-left font-bold text-slate-900">${a.nombre}</td>
                         <td class="py-2.5 px-3 text-center text-slate-600">${a.oficinaText}</td>
                         <td class="py-2.5 px-3 text-center font-bold text-emerald-700 tabular-nums">${formatInt(a.promotores)}</td>
                         <td class="py-2.5 px-3 text-center font-bold text-amber-700 tabular-nums">${formatInt(a.pasivos)}</td>
                         <td class="py-2.5 px-3 text-center font-bold text-rose-700 tabular-nums">${formatInt(a.detractores)}</td>
                         <td class="py-2.5 px-3 text-center font-bold text-slate-800 tabular-nums">${formatInt(a.total)}</td>
+                        <td class="py-2.5 px-3 text-center tabular-nums">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${npsBadge}">
+                                ${formatPct(a.npsPct)}
+                            </span>
+                        </td>
                     </tr>
                 `;
             }).join('');
@@ -1969,15 +2039,22 @@
             const sumPas = filteredTableRows.reduce((s, a) => s + a.pasivos, 0);
             const sumDet = filteredTableRows.reduce((s, a) => s + a.detractores, 0);
             const sumTot = filteredTableRows.reduce((s, a) => s + a.total, 0);
+            const sumNpsPct = calcNpsFormulaPct(sumProm, sumDet, sumTot);
+            const sumNpsBadge = getGoalSemaphoreClasses(sumNpsPct, false);
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-2.5 px-3 text-left font-extrabold text-[#4b1d52]">TOTAL (${totalItems} asistentes)</td>
+                    <td class="py-2.5 px-3 text-left font-extrabold text-[#08203e]">TOTAL (${totalItems} asistentes)</td>
                     <td class="py-2.5 px-3 text-center text-slate-500">-</td>
                     <td class="py-2.5 px-3 text-center text-emerald-700 tabular-nums">${formatInt(sumProm)}</td>
                     <td class="py-2.5 px-3 text-center text-amber-700 tabular-nums">${formatInt(sumPas)}</td>
                     <td class="py-2.5 px-3 text-center text-rose-700 tabular-nums">${formatInt(sumDet)}</td>
                     <td class="py-2.5 px-3 text-center text-slate-900 tabular-nums">${formatInt(sumTot)}</td>
+                    <td class="py-2.5 px-3 text-center tabular-nums">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${sumNpsBadge}">
+                            ${formatPct(sumNpsPct)}
+                        </span>
+                    </td>
                 </tr>
             `;
 
