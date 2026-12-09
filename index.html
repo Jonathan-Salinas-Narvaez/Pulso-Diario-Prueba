@@ -1035,7 +1035,7 @@
                     encuestas: total,
                     npsAtencion,
                     cumpl_col25,
-                    cumplimiento_meta46
+                    cumpl_meta46
                 });
             }
 
@@ -1414,7 +1414,7 @@
             tbody.innerHTML = rows.map(r => {
                 const npsBadge = getNpsSemaphoreClasses(r.npsAtencion, false);
                 const cumpl25Badge = getComplianceBadgeClasses(r.cumpl_col25);
-                const cumplMetaBadge = getComplianceBadgeClasses(r.cumplimiento_meta46);
+                const cumplMetaBadge = getComplianceBadgeClasses(r.cumpl_meta46);
 
                 return `
                     <tr class="hover:bg-purple-50/50 transition-colors">
@@ -1435,7 +1435,7 @@
                         </td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cumplMetaBadge}">
-                                ${formatPct(r.cumplimiento_meta46)}
+                                ${formatPct(r.cumpl_meta46)}
                             </span>
                         </td>
                     </tr>
