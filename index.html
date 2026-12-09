@@ -1,562 +1,3122 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Portal de Gestión y Seguimiento Comercial</title>
-<style>
-:root {
---color-primario: #4B286D; /* Morado Banco Ripley */
---color-secundario: #6D3B9E; /* Morado hover */
---color-acento: #E6007E; /* Magenta Ripley */
---color-fondo: #F4F5F8; /* Gris ejecutivo muy suave */
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Experiencia Clientes</title>
 
-*, *::before, *::after {
-box-sizing: border-box;
-margin: 0;
-padding: 0;
-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-}
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Segoe UI"', 'SegoeUI', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        navyexec: {
+                            950: '#05162b',
+                            900: '#08203e',
+                            800: '#0c2d57',
+                            700: '#133863',
+                            600: '#1b497d'
+                        },
+                        ripley: {
+                            950: '#240b29',
+                            900: '#38123f',
+                            800: '#4b1d52',
+                            700: '#6a2875',
+                            600: '#833291',
+                            100: '#f5ebf7',
+                            50: '#fbf6fc'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
 
-html, body {
-width: 100%;
-min-height: 100vh;
-background-color: var(--color-fondo);
-}
+    <!-- SheetJS (xlsx.full.min.js) para lectura de Google Sheets y archivos locales -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-.container {
-width: 100%;
-min-height: 100vh;
-background: linear-gradient(135deg, #F8F9FC 0%, var(--color-fondo) 55%, #ECEEF5 100%);
-padding: 28px 32px;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-position: relative;
-overflow: hidden;
-}
+    <!-- html2canvas para exportación a imagen PNG -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
-/* Fondo dinámico con un único gráfico de línea en movimiento */
-.bg-line-layer {
-position: absolute;
-inset: 0;
-z-index: 1;
-pointer-events: none;
-overflow: hidden;
-opacity: 0.25;
-}
+    <!-- Chart.js + Annotation Plugin para gráficos evolutivos y línea de meta 46% -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 
-.bg-line-svg {
-width: 200%;
-height: 100%;
-position: absolute;
-top: 110px;
-left: 0;
-animation: panLineBg 18s linear infinite;
-}
-
-.line-stroke-primary {
-stroke: var(--color-primario);
-stroke-width: 2.5;
-fill: none;
-animation: dashFlow 9s linear infinite;
-}
-
-@keyframes panLineBg {
-0% { transform: translateX(0%); }
-100% { transform: translateX(-50%); }
-}
-
-@keyframes dashFlow {
-0% { stroke-dashoffset: 0; }
-100% { stroke-dashoffset: -280; }
-}
-
-.content-layer {
-position: relative;
-z-index: 3;
-display: flex;
-flex-direction: column;
-justify-content: space-between;
-flex: 1;
-}
-
-/* Header Ejecutivo + Video recortado arriba a la derecha */
-.header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 20px;
-background: rgba(255, 255, 255, 0.92);
-backdrop-filter: blur(8px);
-padding: 20px 28px;
-border-radius: 16px;
-box-shadow: 0 4px 20px rgba(75, 40, 109, 0.08);
-border-left: 6px solid var(--color-primario);
-margin-bottom: 24px;
-position: relative;
-}
-
-.header-title h1 {
-font-size: 28px;
-font-weight: 700;
-color: #1E1E2F;
-letter-spacing: -0.4px;
-}
-
-.header-title p {
-font-size: 15px;
-color: #6B7280;
-margin-top: 5px;
-}
-
-/* Video recortado en esquina superior derecha */
-.brand-logo-cut {
-width: 250px;
-max-width: 100%;
-height: 60px;
-border-radius: 12px;
-overflow: hidden;
-border: 2px solid var(--color-primario);
-box-shadow: 0 4px 14px rgba(75, 40, 109, 0.22);
-background: #1E1E2F;
-flex-shrink: 0;
-}
-
-.brand-logo-cut video {
-width: 100%;
-height: 100%;
-object-fit: cover;
-object-position: center;
-display: block;
-transform: scale(1.12);
-}
-
-/* Grid Principal: 4 Tarjetas en una línea superior */
-.cards-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 18px;
-align-items: start;
-}
-
-/* Aparición de tarjetas al entrar al reporte */
-.card {
-background: rgba(255, 255, 255, 0.96);
-border-radius: 16px;
-padding: 22px 20px;
-box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
-border: 1px solid rgba(75, 40, 109, 0.09);
-transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
-position: relative;
-overflow: hidden;
-animation: cardEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-
-.cards-grid .card:nth-child(1) { animation-delay: 0.20s; }
-.cards-grid .card:nth-child(2) { animation-delay: 0.35s; }
-.cards-grid .card:nth-child(3) { animation-delay: 0.50s; }
-.cards-grid .card:nth-child(4) { animation-delay: 0.65s; }
-
-@keyframes cardEntrance {
-0% {
-opacity: 0;
-transform: translateY(22px) scale(0.97);
-}
-100% {
-opacity: 1;
-transform: translateY(0) scale(1);
-}
-}
-
-/* Efecto Zoom al pasar el cursor */
-.card:hover {
-transform: translateY(-6px) scale(1.03);
-box-shadow: 0 16px 32px rgba(75, 40, 109, 0.16);
-border-color: rgba(75, 40, 109, 0.3);
-z-index: 10;
-}
-
-.card-top-bar {
-position: absolute;
-top: 0;
-left: 0;
-width: 100%;
-height: 4px;
-background: linear-gradient(90deg, var(--color-primario), var(--color-acento));
-}
-
-.icon-box {
-width: 48px;
-height: 48px;
-border-radius: 14px;
-background: rgba(75, 40, 109, 0.08);
-color: var(--color-primario);
-display: flex;
-align-items: center;
-justify-content: center;
-margin-bottom: 16px;
-overflow: hidden;
-}
-
-.icon-box video {
-width: 100%;
-height: 100%;
-object-fit: cover;
-display: block;
-}
-
-.card h2 {
-font-size: 17px;
-font-weight: 700;
-color: #1F2937;
-margin-bottom: 8px;
-}
-
-.card p.desc {
-font-size: 12.5px;
-color: #6B7280;
-line-height: 1.48;
-margin-bottom: 20px;
-min-height: 54px;
-}
-
-/* Botón Directo (Seguimiento Online) */
-.btn-direct {
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
-padding: 11px 14px;
-background: var(--color-primario);
-color: #FFFFFF !important;
-text-decoration: none;
-border-radius: 10px;
-font-size: 13px;
-font-weight: 600;
-transition: background 0.2s ease;
-cursor: pointer;
-}
-
-.btn-direct:hover {
-background: var(--color-secundario);
-}
-
-/* Acordeón Desplegable de Meses (<details>) */
-details {
-width: 100%;
-}
-
-summary {
-list-style: none;
-display: flex;
-align-items: center;
-justify-content: space-between;
-width: 100%;
-padding: 11px 14px;
-background: #F3F0F7;
-color: var(--color-primario);
-border: 1px solid rgba(75, 40, 109, 0.2);
-border-radius: 10px;
-font-size: 13px;
-font-weight: 600;
-cursor: pointer;
-transition: all 0.2s ease;
-}
-
-summary::-webkit-details-marker {
-display: none;
-}
-
-summary:hover {
-background: var(--color-primario);
-color: #FFFFFF;
-}
-
-details[open] summary {
-background: var(--color-primario);
-color: #FFFFFF;
-border-bottom-left-radius: 4px;
-border-bottom-right-radius: 4px;
-}
-
-.arrow-icon {
-transition: transform 0.25s ease;
-}
-
-details[open] .arrow-icon {
-transform: rotate(180deg);
-}
-
-/* Cuadrícula de 12 Meses */
-.months-grid {
-display: grid;
-grid-template-columns: repeat(3, 1fr);
-gap: 6px;
-padding: 10px;
-background: #FAF9FC;
-border: 1px solid rgba(75, 40, 109, 0.15);
-border-top: none;
-border-bottom-left-radius: 12px;
-border-bottom-right-radius: 12px;
-animation: fadeIn 0.25s ease-in-out;
-}
-
-@keyframes fadeIn {
-from { opacity: 0; transform: translateY(-4px); }
-to { opacity: 1; transform: translateY(0); }
-}
-
-/* Mes Habilitado vs Mes Pendiente */
-.month-link {
-display: block;
-text-align: center;
-padding: 7px 2px;
-border-radius: 8px;
-font-size: 11.5px;
-font-weight: 600;
-text-decoration: none;
-transition: all 0.2s ease;
-cursor: pointer;
-}
-
-.month-active {
-background: #FFFFFF;
-color: var(--color-primario) !important;
-border: 1px solid rgba(75, 40, 109, 0.3);
-box-shadow: 0 2px 5px rgba(75, 40, 109, 0.08);
-}
-
-.month-active:hover {
-background: var(--color-acento);
-color: #FFFFFF !important;
-border-color: var(--color-acento);
-transform: scale(1.03);
-}
-
-.month-disabled {
-background: #EFEFF2;
-color: #9CA3AF;
-border: 1px solid transparent;
-cursor: not-allowed;
-pointer-events: none;
-}
-
-/* Footer */
-.footer {
-margin-top: 28px;
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 12px;
-flex-wrap: wrap;
-font-size: 12px;
-color: #6B7280;
-padding: 0 8px;
-}
-
-.legend {
-display: flex;
-align-items: center;
-gap: 14px;
-}
-
-.dot {
-display: inline-block;
-width: 8px;
-height: 8px;
-border-radius: 50%;
-margin-right: 5px;
-background: var(--color-primario);
-}
-
-.dot-disabled {
-background: #D1D5DB;
-}
-
-@media (max-width: 1200px) {
-.cards-grid {
-grid-template-columns: repeat(2, 1fr);
-}
-}
-
-@media (max-width: 1024px) {
-.header {
-flex-direction: column;
-align-items: flex-start;
-}
-}
-
-@media (max-width: 640px) {
-.cards-grid {
-grid-template-columns: 1fr;
-}
-.container {
-padding: 20px 16px;
-}
-.header-title h1 {
-font-size: 24px;
-}
-.header-title p {
-font-size: 14px;
-}
-}
-</style>
+    <style>
+        body {
+            font-family: 'Segoe UI', SegoeUI, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            background-color: #f4f5f8;
+            color: #1e293b;
+        }
+        .card-surface {
+            background-color: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(8, 32, 62, 0.05);
+        }
+        .exec-hero {
+            background: linear-gradient(135deg, #08203e 0%, #0b294f 55%, #0e3463 100%);
+            border-radius: 18px;
+            border: 1px solid #163e6e;
+            box-shadow: 0 10px 25px rgba(5, 22, 43, 0.18);
+        }
+        .exec-stat-card {
+            background-color: rgba(19, 56, 99, 0.72);
+            border: 1px solid rgba(148, 197, 255, 0.22);
+            border-radius: 12px;
+        }
+        .dash-table th, .dash-table td {
+            border-right: 1px solid #e2e8f0;
+        }
+        .dash-table th:last-child, .dash-table td:last-child {
+            border-right: none;
+        }
+        .dash-table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .dash-table tbody tr.row-selected {
+            background-color: #dbeafe !important;
+            box-shadow: inset 4px 0 0 #08203e;
+        }
+        .dash-table tbody tr.row-selected td {
+            background-color: #dbeafe !important;
+            color: #08203e;
+        }
+        .dash-table tbody tr.row-selected td:first-child {
+            font-weight: 800;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.55);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.8);
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-<!-- FONDO DINÁMICO CON UN ÚNICO GRÁFICO DE LÍNEA EN MOVIMIENTO -->
-<div class="bg-line-layer">
-<svg class="bg-line-svg" viewBox="0 0 2400 800" preserveAspectRatio="none">
-<polyline class="line-stroke-primary" points="0,560 150,480 300,520 450,360 600,410 750,260 900,310 1050,210 1200,560 1350,480 1500,520 1650,360 1800,410 1950,260 2100,310 2250,210 2400,560"></polyline>
-</svg>
-</div>
+<body class="bg-[#f4f5f8] text-slate-800 min-h-screen antialiased selection:bg-[#08203e] selection:text-white flex flex-col">
 
-<div class="content-layer">
-<div>
-<!-- ENCABEZADO -->
-<div class="header">
-<div class="header-title">
-<h1>Portal de Gestión y Seguimiento Comercial</h1>
-<p>Seleccione un módulo para acceder al tablero ejecutivo correspondiente</p>
-</div>
-<div class="brand-logo-cut" title="Logo animado">
-<video autoplay loop muted playsinline preload="auto">
-<source src="./Screen_Recording_20261206_135304_Instagram.mp4" type="video/mp4" />
-<source src="https://raw.githubusercontent.com/Jonathan-Salinas-Narvaez/Seguimiento-Prueba/main/Screen_Recording_20261206_135304_Instagram.mp4" type="video/mp4" />
-</video>
-</div>
-</div>
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-<!-- TARJETAS PRINCIPALES (4 EN UNA LÍNEA SUPERIOR) -->
-<div class="cards-grid">
+    <!-- Input oculto para carga local -->
+    <input type="file" id="local-file-input" accept=".xlsx,.xls,.xlsm,.xlsb,.csv" class="hidden" />
 
-<!-- TARJETA 1: SEGUIMIENTO ONLINE RETAIL -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/15576/15576143.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Seguimiento Online Retail</h2>
-<p class="desc">Monitoreo en tiempo real de indicadores comerciales, metas y avance diario de tiendas.</p>
-<a href="https://jonathan-salinas-narvaez.github.io/seguimiento-dashboard/" target="_blank" rel="noopener noreferrer" class="btn-direct">
-<span>Ingresar al Dashboard</span>
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-<polyline points="15 3 21 3 21 9"></polyline>
-<line x1="10" y1="14" x2="21" y2="3"></line>
-</svg>
-</a>
-</div>
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN Y CONTROL -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-[#08203e] text-white p-2.5 rounded-xl shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-sm sm:text-base tracking-tight text-[#08203e]">
+                            Experiencia Clientes
+                        </span>
+                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-[#08203e] border border-sky-200">
+                            Google Sheets • Conectando...
+                        </span>
+                    </div>
+                    <p id="file-info-text" class="text-xs text-slate-500">
+                        Origen: <strong class="font-semibold text-[#08203e]">Google Sheets</strong> • Hojas: <strong class="font-semibold text-slate-700">Seguimiento Experiencia Cliente, BD_NPS_ISN</strong> • Interacción: <strong class="font-semibold text-[#08203e]">TTP</strong>
+                    </p>
+                </div>
+            </div>
 
-<!-- TARJETA 2: PULSO DIARIO RETAIL -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/19013/19013045.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Pulso Diario Retail</h2>
-<p class="desc">Consolidado mensual de productividad, captación y desempeño operativo Financiero/Retail.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Noviembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Noviembre</a>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#08203e] hover:bg-[#133863] text-white shadow-sm transition-all active:scale-95">
+                    <svg id="icon-sync-gs" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span id="sync-gs-text">Sincronizar Google Sheet</span>
+                </button>
 
-<!-- TARJETA 3: PULSO DIARIO BANCO -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/17204/17204093.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Pulso Diario Banco</h2>
-<p class="desc">Resultados financieros, colocaciones, avances y métricas clave de sucursal.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Banco-Noviembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Noviembre</a>
-<a href="https://jonathan-salinas-narvaez.github.io/Pulso-Banco-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <button id="btn-upload-local" type="button" title="Cargar archivo Excel o CSV desde tu equipo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-[#08203e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Cargar Archivo</span>
+                </button>
 
-<!-- TARJETA 4: EXPERIENCIA CLIENTES -->
-<div class="card">
-<div class="card-top-bar"></div>
-<div class="icon-box">
-<video src="https://cdn-icons-mp4.flaticon.com/512/19034/19034918.mp4" autoplay loop muted playsinline></video>
-</div>
-<h2>Experiencia Clientes</h2>
-<p class="desc">Seguimiento mensual de satisfacción, percepción y métricas de experiencia de clientes.</p>
-<details>
-<summary>
-<span>Seleccionar Mes</span>
-<svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-<polyline points="6 9 12 15 18 9"></polyline>
-</svg>
-</summary>
-<div class="months-grid">
-<span class="month-link month-disabled">Enero</span>
-<span class="month-link month-disabled">Febrero</span>
-<span class="month-link month-disabled">Marzo</span>
-<span class="month-link month-disabled">Abril</span>
-<span class="month-link month-disabled">Mayo</span>
-<span class="month-link month-disabled">Junio</span>
-<span class="month-link month-disabled">Julio</span>
-<span class="month-link month-disabled">Agosto</span>
-<span class="month-link month-disabled">Septiembre</span>
-<span class="month-link month-disabled">Octubre</span>
-<span class="month-link month-disabled">Noviembre</span>
-<a href="https://jonathan-salinas-narvaez.github.io/Experiencia-Diciembre/" target="_blank" rel="noopener noreferrer" class="month-link month-active">Diciembre</a>
-</div>
-</details>
-</div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
+                    <span class="font-semibold text-slate-600 hidden sm:inline">Auto:</span>
+                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#08203e] focus:outline-none cursor-pointer">
+                        <option value="1">1 min</option>
+                        <option value="3">3 min</option>
+                        <option value="5" selected>5 min</option>
+                        <option value="10">10 min</option>
+                        <option value="15">15 min</option>
+                        <option value="0">Manual</option>
+                    </select>
+                </div>
 
-</div>
-</div>
+                <button id="btn-export-full-png" type="button" disabled title="Exportar vista actual como imagen PNG" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Exportar PNG</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-<!-- PIE DE PÁGINA -->
-<div class="footer">
-<div class="legend">
-<span><span class="dot"></span>Período disponible</span>
-<span><span class="dot dot-disabled"></span>Próximamente</span>
-</div>
-<div>Uso Interno</div>
-</div>
-</div>
+    <!-- ESTADO INICIAL -->
+    <section id="empty-state-panel" class="flex-1 flex items-center justify-center px-4 py-10">
+        <div class="max-w-2xl w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 sm:p-11 text-center shadow-sm transition-all">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-[#08203e]/10 text-[#08203e] flex items-center justify-center mb-5">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#08203e]/10 text-[#08203e] border border-[#08203e]/20 mb-3">
+                Google Sheets Live • Seguimiento Experiencia Cliente &amp; BD_NPS_ISN (TTP)
+            </span>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#08203e] tracking-tight">
+                Experiencia Clientes
+            </h1>
+            <p class="text-sm font-semibold text-slate-600 mt-1">
+                Análisis Experiencia de Clientes • Comentarios, experiencia y NPS
+            </p>
+
+            <p id="initial-gs-msg" class="text-sm text-slate-500 mt-3 max-w-lg mx-auto leading-relaxed">
+                Conectando automáticamente con la planilla de <strong class="font-semibold text-slate-800">Google Sheets</strong> configurada. También puedes cargar un archivo Excel o CSV localmente.
+            </p>
+
+            <div id="upload-error-box" class="hidden mt-5 p-4 rounded-xl bg-rose-50 border border-rose-200 text-left">
+                <p id="upload-error-text" class="text-xs sm:text-sm font-semibold text-rose-700 break-words"></p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-[#08203e] hover:bg-[#133863] text-white shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                    </svg>
+                    <span>Conectar Google Sheets</span>
+                </button>
+
+                <button id="btn-hero-upload-local" type="button" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4 text-[#08203e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span>Cargar Archivo Local</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENIDO PRINCIPAL DEL INFORME -->
+    <main id="dashboard-wrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-5 bg-[#f4f5f8]">
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="card-surface p-2 flex flex-wrap items-center gap-2" aria-label="Pestañas del Informe">
+            <button id="tab-btn-resumen" type="button" class="tab-nav-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#08203e] text-white shadow-sm transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+                <span>Resumen Sucursal / Zona</span>
+            </button>
+
+            <button id="tab-btn-evolutivo" type="button" class="tab-nav-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                </svg>
+                <span>Evolutivo Mensual</span>
+            </button>
+        </nav>
+
+        <!-- =====================================================================
+             PESTAÑA 1: RESUMEN SUCURSAL / ZONA (VISTA ORIGINAL)
+             ===================================================================== -->
+        <div id="tab-panel-resumen" class="space-y-5">
+
+            <!-- 1. ENCABEZADO EJECUTIVO -->
+            <section class="exec-hero text-white p-5 sm:p-7">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                                Experiencia Clientes Sucursal/Zona
+                            </h1>
+                            <p id="header-context-badge" class="text-sm sm:text-base text-slate-300 font-medium">
+                                Zona: TODAS • Interacción: TTP
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap shrink-0">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0d3b36] border border-emerald-400/35 text-xs font-semibold text-emerald-200 shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span id="header-sync-text">Google Sheets Live</span>
+                            </span>
+                            <span id="header-period-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#163861] border border-sky-300/25 text-xs font-semibold text-slate-100 shadow-sm">
+                                Período: -
+                            </span>
+                            <span id="header-offices-badge" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#273c56] border border-slate-400/30 text-xs font-bold uppercase tracking-wider text-slate-100 shadow-sm">
+                                0 SUCURSALES
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 5 Tarjetas de Resumen Zonal y Total País -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                        <div id="hdr-card-total-pais" class="exec-stat-card p-4 text-center transition-all">
+                            <span id="hdr-label-total-pais" class="block text-xs sm:text-sm font-medium text-slate-300">NPS Total País</span>
+                            <span id="hdr-nps-total-pais" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-white leading-none">0.0%</span>
+                            <span id="hdr-sub-total-pais" class="block text-[11px] font-semibold text-sky-300 mt-1.5 tabular-nums">Meta: 46.0%</span>
+                        </div>
+
+                        <div id="hdr-card-norte" class="exec-stat-card p-4 text-center transition-all">
+                            <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Norte</span>
+                            <span id="hdr-nps-norte" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-emerald-400 leading-none">0.0%</span>
+                            <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">NORTE</span>
+                        </div>
+
+                        <div id="hdr-card-centro" class="exec-stat-card p-4 text-center transition-all">
+                            <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Centro</span>
+                            <span id="hdr-nps-centro" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                            <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">CENTRO</span>
+                        </div>
+
+                        <div id="hdr-card-santiago" class="exec-stat-card p-4 text-center transition-all">
+                            <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Santiago</span>
+                            <span id="hdr-nps-santiago" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                            <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">SANTIAGO</span>
+                        </div>
+
+                        <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 exec-stat-card p-4 text-center transition-all">
+                            <span class="block text-xs sm:text-sm font-medium text-slate-300">NPS Zona Sur</span>
+                            <span id="hdr-nps-sur" class="block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums text-sky-300 leading-none">0.0%</span>
+                            <span class="block text-[11px] font-semibold text-slate-300/85 mt-1.5 tabular-nums">SUR</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BARRA DE FILTROS INTERACTIVOS (ZONA, OFICINA, MES, AÑO) -->
+            <section class="card-surface p-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                    <div>
+                        <label for="filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Zona
+                        </label>
+                        <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todas las Zonas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-oficina" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Oficina / Sucursal
+                        </label>
+                        <select id="filter-oficina" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todas las Oficinas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-mes" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Mes (Fecha_Interacción)
+                        </label>
+                        <select id="filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Meses</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-anio" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Año (Fecha_Interacción)
+                        </label>
+                        <select id="filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Años</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button id="btn-clear-filters" type="button" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2 border border-slate-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span>Limpiar Filtros</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TARJETAS KPI -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
+                <!-- KPI 1: NPS Atención -->
+                <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#08203e] flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#08203e]">NPS Atención</span>
+                        <span id="kpi1-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 46%</span>
+                    </div>
+                    <div class="my-2">
+                        <span id="kpi1-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0.0%</span>
+                    </div>
+                    <p id="kpi1-sub" class="text-[11px] text-slate-500">Cumplimiento vs meta 46%: 0.0%</p>
+                </article>
+
+                <!-- KPI 2: Encuestas -->
+                <article class="card-surface p-4 border-t-4 border-t-slate-700 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Encuestas</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-[#08203e] border border-sky-200">TTP</span>
+                    </div>
+                    <div class="my-2">
+                        <span id="kpi2-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <p id="kpi2-sub" class="text-[11px] text-slate-500">Total encuestas TTP evaluadas</p>
+                </article>
+
+                <!-- KPI 3: Promotores -->
+                <article class="card-surface p-4 border-t-4 border-t-emerald-500 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Promotores</span>
+                        <span id="kpi3-pct-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0.0%</span>
+                    </div>
+                    <div class="my-2">
+                        <span id="kpi3-value" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Promotores TTP</p>
+                </article>
+
+                <!-- KPI 4: Pasivos -->
+                <article class="card-surface p-4 border-t-4 border-t-amber-500 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Pasivos</span>
+                        <span id="kpi4-pct-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">0.0%</span>
+                    </div>
+                    <div class="my-2">
+                        <span id="kpi4-value" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums">0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Pasivos TTP</p>
+                </article>
+
+                <!-- KPI 5: Detractores -->
+                <article class="card-surface p-4 border-t-4 border-t-rose-500 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Detractores</span>
+                        <span id="kpi5-pct-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">0.0%</span>
+                    </div>
+                    <div class="my-2">
+                        <span id="kpi5-value" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Detractores TTP</p>
+                </article>
+            </section>
+
+            <!-- 3. DISTRIBUCIÓN DE SATISFACCIÓN -->
+            <section class="card-surface p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">Distribución de Satisfacción</h2>
+                        <p class="text-xs text-slate-500">Proporción y volumen de encuestas TTP según clasificación NPS</p>
+                    </div>
+                    <span id="dist-total-label" class="text-xs font-bold text-[#08203e] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
+                        Total: 0 encuestas
+                    </span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                            <span class="font-bold text-emerald-800 flex items-center gap-2.5">
+                                <video data-loop-video src="https://cdn-icons-mp4.flaticon.com/512/11175/11175729.mp4" autoplay loop muted playsinline class="w-7 h-7 rounded-lg object-cover bg-emerald-50 border border-emerald-200 shrink-0"></video>
+                                <span>Promotor</span>
+                            </span>
+                            <span class="font-bold text-slate-800 tabular-nums">
+                                <span id="dist-prom-count">0</span> encuestas (<span id="dist-prom-pct" class="text-emerald-700">0.0%</span>)
+                            </span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="dist-prom-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                            <span class="font-bold text-amber-800 flex items-center gap-2.5">
+                                <video data-loop-video src="https://cdn-icons-mp4.flaticon.com/512/11175/11175745.mp4" autoplay loop muted playsinline class="w-7 h-7 rounded-lg object-cover bg-amber-50 border border-amber-200 shrink-0"></video>
+                                <span>Pasivo</span>
+                            </span>
+                            <span class="font-bold text-slate-800 tabular-nums">
+                                <span id="dist-pas-count">0</span> encuestas (<span id="dist-pas-pct" class="text-amber-700">0.0%</span>)
+                            </span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="dist-pas-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                            <span class="font-bold text-rose-800 flex items-center gap-2.5">
+                                <video data-loop-video src="https://cdn-icons-mp4.flaticon.com/512/11175/11175751.mp4" autoplay loop muted playsinline class="w-7 h-7 rounded-lg object-cover bg-rose-50 border border-rose-200 shrink-0"></video>
+                                <span>Detractor</span>
+                            </span>
+                            <span class="font-bold text-slate-800 tabular-nums">
+                                <span id="dist-det-count">0</span> encuestas (<span id="dist-det-pct" class="text-rose-700">0.0%</span>)
+                            </span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="dist-det-bar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. TABLA POR OFICINA ("NPS por Sucursal" - AFECTADA POR ZONA, MES Y AÑO) -->
+            <section id="section-nps-sucursal" class="card-surface p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">NPS por Sucursal</h2>
+                        <p id="sucursal-filter-subtitle" class="text-xs text-slate-500">Todas las sucursales • Filtrada por Zona, Mes y Año • Haz clic en cualquier fila para destacarla</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="sucursal-search-input" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                        <button id="btn-export-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
+                            <span>PNG Tabla</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table id="table-nps-sucursal" class="dash-table w-full border-collapse">
+                            <thead class="sticky top-0 z-10">
+                                <tr class="bg-[#08203e] text-white text-xs font-semibold">
+                                    <th class="py-3 px-3 text-center">Oficina / Sucursal</th>
+                                    <th class="py-3 px-3 text-center">Zona</th>
+                                    <th class="py-3 px-3 text-center">Promotores TTP</th>
+                                    <th class="py-3 px-3 text-center">Pasivos TTP</th>
+                                    <th class="py-3 px-3 text-center">Detractores TTP</th>
+                                    <th class="py-3 px-3 text-center">NPS Atención</th>
+                                    <th class="py-3 px-3 text-center">% Cumplimiento (Meta 46%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nps-sucursal-tbody" class="text-xs"></tbody>
+                            <tfoot id="nps-sucursal-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. COMENTARIOS PROMOTORES Y DETRACTORES (TOP 5 DINÁMICO DESDE BD_NPS_ISN) -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="card-surface p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h2 class="text-base font-bold text-[#08203e] flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                Comentarios Promotores (Top 5)
+                            </h2>
+                            <span id="prom-comments-total-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+                                0 comentarios
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Principales motivos en encuestas TTP promotoras</p>
+                        <div id="prom-topics-container" class="space-y-3.5"></div>
+                    </div>
+                </div>
+
+                <div class="card-surface p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h2 class="text-base font-bold text-[#08203e] flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                Comentarios Detractores (Top 5)
+                            </h2>
+                            <span id="det-comments-total-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 tabular-nums">
+                                0 comentarios
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Principales motivos en encuestas TTP detractoras</p>
+                        <div id="det-topics-container" class="space-y-3.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ASISTENTES COMERCIALES (BD_NPS_ISN - TTP) + TOP 5 PROMOTORES Y DETRACTORES -->
+            <section id="section-asistentes" class="card-surface p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">Asistentes Comerciales</h2>
+                        <p class="text-xs text-slate-500">Detalle individual por Asistente/Ejecutivo desde BD_NPS_ISN (TTP) • % NPS = (Promotores - Detractores) / Total Encuestas (Meta 46%)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
+                            <label for="asistentes-sort-select" class="text-[11px] font-semibold text-slate-500">Orden:</label>
+                            <select id="asistentes-sort-select" class="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer">
+                                <option value="promotores">Promotores (Mayor a menor)</option>
+                                <option value="detractores">Detractores (Mayor a menor)</option>
+                                <option value="pasivos">Pasivos (Mayor a menor)</option>
+                                <option value="total">Total Encuestas</option>
+                                <option value="npsPct">% NPS (Mayor a menor)</option>
+                                <option value="nombre">Nombre (A-Z)</option>
+                            </select>
+                        </div>
+                        <input type="text" id="asistentes-search-input" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                        <button id="btn-export-asistentes-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
+                            <span>PNG Tabla</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table id="table-asistentes" class="dash-table w-full border-collapse">
+                            <thead>
+                                <tr class="bg-[#08203e] text-white text-xs font-semibold">
+                                    <th class="py-2.5 px-3 text-left">Asistente / Ejecutivo</th>
+                                    <th class="py-2.5 px-3 text-center">Oficina</th>
+                                    <th class="py-2.5 px-3 text-center">Promotores</th>
+                                    <th class="py-2.5 px-3 text-center">Pasivos</th>
+                                    <th class="py-2.5 px-3 text-center">Detractores</th>
+                                    <th class="py-2.5 px-3 text-center">Total Encuestas</th>
+                                    <th class="py-2.5 px-3 text-center">% NPS (Meta 46%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="asistentes-tbody" class="text-xs"></tbody>
+                            <tfoot id="asistentes-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+                        </table>
+                    </div>
+
+                    <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+                        <div id="asistentes-pagination-info">Mostrando 0 - 0 de 0 asistentes</div>
+                        <div class="flex items-center gap-1.5" id="asistentes-pagination-controls"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TOP 5 ASISTENTES PROMOTORES Y TOP 5 ASISTENTES DETRACTORES -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="card-surface p-5">
+                    <h2 class="text-sm sm:text-base font-bold text-[#08203e] mb-3 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        Asistentes Comerciales Mayor Número de Promotores (Top 5)
+                    </h2>
+                    <div id="top5-asistentes-promotores" class="divide-y divide-slate-200"></div>
+                </div>
+
+                <div class="card-surface p-5">
+                    <h2 class="text-sm sm:text-base font-bold text-[#08203e] mb-3 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        Asistentes Comerciales Mayor Número de Detractores (Top 5)
+                    </h2>
+                    <div id="top5-asistentes-detractores" class="divide-y divide-slate-200"></div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- =====================================================================
+             PESTAÑA 2: EVOLUTIVO MENSUAL
+             ===================================================================== -->
+        <div id="tab-panel-evolutivo" class="hidden space-y-6">
+
+            <!-- 1. ENCABEZADO EJECUTIVO EVOLUTIVO MENSUAL (RESULTADO POR MES + PROMEDIO DE TODOS LOS MESES) -->
+            <section class="exec-hero text-white p-5 sm:p-7">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                                Evolutivo Mensual • NPS Atención
+                            </h1>
+                            <p id="evo-header-context" class="text-sm sm:text-base text-slate-300 font-medium">
+                                Zona: TODAS • Sucursal: TODAS • Asistente Comercial: TODOS • Meta: 46.0%
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap shrink-0">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#0d3b36] border border-emerald-400/35 text-xs font-semibold text-emerald-200 shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span>Interacción: TTP</span>
+                            </span>
+                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#163861] border border-sky-300/25 text-xs font-bold text-slate-100 shadow-sm">
+                                Meta NPS: 46.0%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cuadro Promedio de Todos los Meses + Tarjetas Mensuales (Afectados por todos los filtros) -->
+                    <div id="evo-header-months-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                        <!-- Renderizado dinámicamente -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. BARRA DE FILTROS EVOLUTIVO MENSUAL (ZONA, SUCURSAL, ASISTENTE COMERCIAL) -->
+            <section class="card-surface p-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="evo-filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Zona
+                        </label>
+                        <select id="evo-filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todas las Zonas</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evo-filter-sucursal" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Sucursal
+                        </label>
+                        <select id="evo-filter-sucursal" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todas las Sucursales</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evo-filter-asistente" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Asistente Comercial
+                        </label>
+                        <select id="evo-filter-asistente" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Asistentes Comerciales</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <button id="btn-evo-clear-filters" type="button" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2 border border-slate-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span>Limpiar Filtros</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. BLOQUE POR ZONA (SOLO AFECTADO POR FILTRO ZONA) -->
+            <section id="section-evo-zona" class="card-surface p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Zona</h2>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado únicamente por el filtro <strong class="text-slate-700">Zona</strong> • Haz clic en una fila para destacarla</p>
+                    </div>
+                    <button id="btn-export-evo-zona-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition self-start sm:self-auto">
+                        <span>PNG Zona</span>
+                    </button>
+                </div>
+
+                <!-- Tabla por Zona -->
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table id="table-evo-zona" class="dash-table w-full border-collapse">
+                            <thead id="evo-zona-thead"></thead>
+                            <tbody id="evo-zona-tbody" class="text-xs"></tbody>
+                            <tfoot id="evo-zona-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Línea por Zona (Meta 46%) -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-[#08203e]">Tendencia Mensual NPS Atención por Zona (Meta: 46.0%)</span>
+                        <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">Línea Roja Punteada: Meta 46%</span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="chart-evo-zona"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. BLOQUE POR SUCURSAL (AFECTADO POR FILTRO ZONA Y SUCURSAL) -->
+            <section id="section-evo-sucursal" class="card-surface p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Sucursal</h2>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para destacarla</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="evo-sucursal-search" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                        <button id="btn-export-evo-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
+                            <span>PNG Sucursal</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla por Sucursal -->
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto max-h-[420px]">
+                        <table id="table-evo-sucursal" class="dash-table w-full border-collapse">
+                            <thead id="evo-sucursal-thead" class="sticky top-0 z-10"></thead>
+                            <tbody id="evo-sucursal-tbody" class="text-xs"></tbody>
+                            <tfoot id="evo-sucursal-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Línea por Sucursal (Meta 46%) -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span id="chart-evo-sucursal-title" class="text-xs font-bold text-[#08203e]">Tendencia Mensual NPS Atención por Sucursal (Meta: 46.0%)</span>
+                        <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">Línea Roja Punteada: Meta 46%</span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="chart-evo-sucursal"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. BLOQUE POR ASISTENTE COMERCIAL (AFECTADO POR FILTRO ZONA, SUCURSAL Y ASISTENTE COMERCIAL) -->
+            <section id="section-evo-asistente" class="card-surface p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Asistente Comercial</h2>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona, Sucursal y Asistente Comercial</strong> • Haz clic en una fila para destacarla</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="text" id="evo-asistente-search" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                        <button id="btn-export-evo-asistente-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition">
+                            <span>PNG Asistente</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla por Asistente Comercial -->
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto max-h-[420px]">
+                        <table id="table-evo-asistente" class="dash-table w-full border-collapse">
+                            <thead id="evo-asistente-thead" class="sticky top-0 z-10"></thead>
+                            <tbody id="evo-asistente-tbody" class="text-xs"></tbody>
+                            <tfoot id="evo-asistente-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Línea por Asistente Comercial (Meta 46%) -->
+                <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span id="chart-evo-asistente-title" class="text-xs font-bold text-[#08203e]">Tendencia Mensual NPS Atención por Asistente Comercial (Meta: 46.0%)</span>
+                        <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">Línea Roja Punteada: Meta 46%</span>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="chart-evo-asistente"></canvas>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <footer class="text-center text-xs text-slate-400 pt-1 pb-3">
+            Experiencia Clientes • Fuente: <span id="footer-file-name">-</span>
+        </footer>
+    </main>
+
+    <script>
+        /* =========================================================================
+           CONFIGURACIÓN DE GOOGLE SHEETS Y PARÁMETROS DEL MODELO
+           ========================================================================= */
+        const Config = {
+            spreadsheetId: '1SJKiHxbnOpVu0eVRGbLMt92CHAjsG5GDqoCga1K57aY',
+            sheetSeguimiento: 'Seguimiento Experiencia Cliente',
+            sheetDetalle: 'BD_NPS_ISN',
+            metaNpsAtencion: 46.0,
+            autoRefreshMinutes: 5,
+            timerId: null,
+            isSyncing: false
+        };
+
+        /* =========================================================================
+           ESTADO GLOBAL DE LA APLICACIÓN
+           ========================================================================= */
+        const AppState = {
+            activeTab: 'resumen', // 'resumen' | 'evolutivo'
+            hasData: false,
+            sourceLabel: '',
+            periodoTexto: '',
+            zonasSummary: new Map(),
+            oficinasRows: [],
+            encuestasDetalle: [],
+            filters: {
+                zona: 'ALL',
+                oficina: 'ALL',
+                mes: 'ALL',
+                anio: 'ALL',
+                sucursalSearch: '',
+                asistenteSearch: '',
+                asistenteSort: 'promotores'
+            },
+            evoFilters: {
+                zona: 'ALL',
+                sucursal: 'ALL',
+                asistente: 'ALL',
+                sucursalSearch: '',
+                asistenteSearch: ''
+            },
+            selectedRowKeys: {
+                sucursal: null,
+                asistente: null,
+                evoZona: null,
+                evoSucursal: null,
+                evoAsistente: null
+            },
+            charts: {
+                evoZona: null,
+                evoSucursal: null,
+                evoAsistente: null
+            },
+            asistentesPage: 1,
+            asistentesPageSize: 15
+        };
+
+        /* =========================================================================
+           UTILIDADES DE TEXTO, NÚMEROS, FECHAS Y SEMÁFOROS CONDICIONALES
+           ========================================================================= */
+        function normalizeText(str) {
+            return String(str ?? '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function cleanOfficeKey(str) {
+            return normalizeText(str)
+                .replace(/^ripley\s+/i, '')
+                .replace(/^banco\s*-\s*/i, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function isInvalidAsistente(rawName) {
+            const normName = normalizeText(rawName);
+            return !rawName || ['(en blanco)', 'en blanco', 'nan', 'null', '-', 'sin ejecutivo', 'sin asistente'].includes(normName);
+        }
+
+        function formatInt(val) {
+            const num = Math.round(Number(val) || 0);
+            return new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 }).format(num);
+        }
+
+        function formatPct(val) {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return '0.0%';
+            return `${num.toFixed(1)}%`;
+        }
+
+        function calcNpsFormulaPct(promotores, detractores, totalEncuestas) {
+            const tot = Number(totalEncuestas) || 0;
+            if (tot <= 0) return 0;
+            return (((Number(promotores) || 0) - (Number(detractores) || 0)) / tot) * 100;
+        }
+
+        function parseNumberFlexible(val) {
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            if (val === null || val === undefined || val === '') return 0;
+
+            let str = String(val).trim();
+            if (!str || ['-', 'n/a', '#n/a', 'nan', '#div/0!', '#value!', '#ref!'].includes(str.toLowerCase())) {
+                return 0;
+            }
+
+            str = str.replace(/[$%\s\u00a0]/g, '');
+            if (!str) return 0;
+
+            const hasComma = str.includes(',');
+            const hasDot = str.includes('.');
+
+            if (hasComma && hasDot) {
+                if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+                    str = str.split('.').join('').replace(',', '.');
+                } else {
+                    str = str.split(',').join('');
+                }
+            } else if (hasComma) {
+                const parts = str.split(',');
+                if (parts.length === 2 && parts[1].length > 0 && parts[1].length <= 12) {
+                    str = parts[0] + '.' + parts[1];
+                } else {
+                    str = parts.join('');
+                }
+            } else if (hasDot) {
+                const parts = str.split('.');
+                if (parts.length > 2) {
+                    str = parts.join('');
+                }
+            }
+
+            const num = Number(str);
+            return Number.isFinite(num) ? num : 0;
+        }
+
+        function parsePctCell(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') {
+                if (!Number.isFinite(val)) return 0;
+                return (Math.abs(val) > 0 && Math.abs(val) <= 2.5) ? val * 100 : val;
+            }
+            const rawStr = String(val).trim();
+            if (!rawStr) return 0;
+            const hasPercent = rawStr.includes('%');
+            let parsed = parseNumberFlexible(rawStr);
+            if (!hasPercent && Math.abs(parsed) > 0 && Math.abs(parsed) <= 2.5) {
+                parsed = parsed * 100;
+            }
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function parseFechaInteraccion(val) {
+            if (val === null || val === undefined || val === '') return { mes: '', anio: '', periodo: '', sortKey: '' };
+
+            let day = 0, month = 0, year = 0;
+
+            if (val instanceof Date && !Number.isNaN(val.getTime())) {
+                day = val.getUTCDate();
+                month = val.getUTCMonth() + 1;
+                year = val.getUTCFullYear();
+            } else if (typeof val === 'number' && val > 20000 && val < 90000) {
+                const utcDays = Math.floor(val - 25569);
+                const dt = new Date(utcDays * 86400 * 1000);
+                day = dt.getUTCDate();
+                month = dt.getUTCMonth() + 1;
+                year = dt.getUTCFullYear();
+            } else {
+                const str = String(val).trim();
+                let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (m) {
+                    day = Number(m[1]);
+                    month = Number(m[2]);
+                    year = Number(m[3]);
+                } else {
+                    m = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                    if (m) {
+                        year = Number(m[1]);
+                        month = Number(m[2]);
+                        day = Number(m[3]);
+                    } else {
+                        m = str.match(/^(\d{1,2})[\/\-](\d{4})$/);
+                        if (m) {
+                            month = Number(m[1]);
+                            year = Number(m[2]);
+                        }
+                    }
+                }
+            }
+
+            if (month < 1 || month > 12 || year < 2000 || year > 2100) {
+                return { mes: '', anio: '', periodo: '', sortKey: '' };
+            }
+
+            const mesStr = String(month).padStart(2, '0');
+            const anioStr = String(year);
+            return {
+                mes: mesStr,
+                anio: anioStr,
+                periodo: `${mesStr}-${anioStr}`,
+                sortKey: `${anioStr}-${mesStr}`,
+                day
+            };
+        }
+
+        function formatPeriodShortLabel(sortKey) {
+            // sortKey = "YYYY-MM"
+            if (!sortKey || !sortKey.includes('-')) return sortKey;
+            const [y, m] = sortKey.split('-');
+            const shortMonths = {
+                '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr',
+                '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+                '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic'
+            };
+            return `${shortMonths[m] || m} ${y}`;
+        }
+
+        // Semáforo condicional Verde (>= 46%), Amarillo (35% a < 46%), Rojo (< 35%)
+        function getGoalSemaphoreClasses(pctVal, isDarkHeader = false) {
+            const val = Number(pctVal) || 0;
+            if (val >= Config.metaNpsAtencion) {
+                return isDarkHeader
+                    ? 'bg-emerald-950/80 border-emerald-400/50 text-emerald-300'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+            }
+            if (val >= 35.0) {
+                return isDarkHeader
+                    ? 'bg-amber-950/80 border-amber-400/50 text-amber-300'
+                    : 'bg-amber-100 text-amber-800 border border-amber-300';
+            }
+            return isDarkHeader
+                ? 'bg-rose-950/80 border-rose-400/50 text-rose-300'
+                : 'bg-rose-100 text-rose-800 border border-rose-300';
+        }
+
+        function getComplianceBadgeClasses(cumplPct) {
+            if (cumplPct >= 100) {
+                return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+            }
+            if (cumplPct >= 80) {
+                return 'bg-amber-100 text-amber-800 border border-amber-300';
+            }
+            return 'bg-rose-100 text-rose-800 border border-rose-300';
+        }
+
+        function notifyUser(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const palette = {
+                success: 'bg-emerald-700 text-white border-emerald-500',
+                error: 'bg-rose-700 text-white border-rose-500',
+                warning: 'bg-amber-700 text-white border-amber-500',
+                info: 'bg-[#08203e] text-white border-[#1b497d]'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+
+        function ensureContinuousVideoLoop() {
+            const videos = document.querySelectorAll('video[data-loop-video]');
+            videos.forEach(vid => {
+                vid.loop = true;
+                vid.muted = true;
+                vid.playsInline = true;
+                if (!vid.dataset.loopBound) {
+                    vid.dataset.loopBound = '1';
+                    vid.addEventListener('ended', () => {
+                        vid.currentTime = 0;
+                        vid.play().catch(() => {});
+                    });
+                }
+                if (vid.paused) {
+                    vid.play().catch(() => {});
+                }
+            });
+        }
+
+        function bindRowHighlighting(tableId, stateKey) {
+            const table = document.getElementById(tableId);
+            if (!table || table.dataset.highlightBound) return;
+            table.dataset.highlightBound = '1';
+
+            table.addEventListener('click', (e) => {
+                const tr = e.target.closest('tbody tr');
+                if (!tr) return;
+                const rowKey = tr.dataset.rowKey || tr.textContent.trim();
+                const alreadySelected = tr.classList.contains('row-selected');
+
+                table.querySelectorAll('tbody tr.row-selected').forEach(row => {
+                    row.classList.remove('row-selected');
+                });
+
+                if (alreadySelected) {
+                    AppState.selectedRowKeys[stateKey] = null;
+                } else {
+                    tr.classList.add('row-selected');
+                    AppState.selectedRowKeys[stateKey] = rowKey;
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            AppState.activeTab = tabName;
+            const btnResumen = document.getElementById('tab-btn-resumen');
+            const btnEvolutivo = document.getElementById('tab-btn-evolutivo');
+            const panelResumen = document.getElementById('tab-panel-resumen');
+            const panelEvolutivo = document.getElementById('tab-panel-evolutivo');
+
+            const activeCls = 'tab-nav-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#08203e] text-white shadow-sm transition-all';
+            const inactiveCls = 'tab-nav-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
+
+            if (tabName === 'evolutivo') {
+                btnEvolutivo.className = activeCls;
+                btnResumen.className = inactiveCls;
+                panelResumen.classList.add('hidden');
+                panelEvolutivo.classList.remove('hidden');
+                renderEvolutivoTab();
+            } else {
+                btnResumen.className = activeCls;
+                btnEvolutivo.className = inactiveCls;
+                panelEvolutivo.classList.add('hidden');
+                panelResumen.classList.remove('hidden');
+                renderAll();
+            }
+        }
+
+        /* =========================================================================
+           DESCARGA Y LECTURA DESDE GOOGLE SHEETS O ARCHIVO LOCAL
+           ========================================================================= */
+        function findSheetByCandidates(workbook, candidates) {
+            if (!workbook || !workbook.SheetNames) return null;
+            for (const cand of candidates) {
+                const normCand = normalizeText(cand);
+                const exact = workbook.SheetNames.find(name => normalizeText(name) === normCand);
+                if (exact) return exact;
+            }
+            for (const cand of candidates) {
+                const normCand = normalizeText(cand);
+                const partial = workbook.SheetNames.find(name => normalizeText(name).includes(normCand));
+                if (partial) return partial;
+            }
+            return null;
+        }
+
+        function fetchSingleSheetGviz(spreadsheetId, sheetName) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'gvizExpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                const script = document.createElement('script');
+                const timeout = setTimeout(() => {
+                    cleanup();
+                    reject(new Error(`Tiempo agotado al leer la hoja "${sheetName}".`));
+                }, 15000);
+
+                function cleanup() {
+                    clearTimeout(timeout);
+                    delete window[callbackName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[callbackName] = function(payload) {
+                    cleanup();
+                    if (!payload || payload.status === 'error' || !payload.table) {
+                        reject(new Error(`No se pudo leer la hoja "${sheetName}" desde Google Sheets.`));
+                        return;
+                    }
+                    const rows = (payload.table.rows || []).map(r =>
+                        (r.c || []).map(cell => {
+                            if (!cell) return '';
+                            if (cell.v !== undefined && cell.v !== null) return cell.v;
+                            return (cell.f !== undefined && cell.f !== null) ? cell.f : '';
+                        })
+                    );
+                    resolve(rows);
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    reject(new Error(`Error de red al conectar con "${sheetName}".`));
+                };
+
+                const encodedSheet = encodeURIComponent(sheetName);
+                const bust = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                script.src = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?sheet=${encodedSheet}&headers=0&tqx=responseHandler:${callbackName}&nocache=${bust}`;
+                document.body.appendChild(script);
+            });
+        }
+
+        async function downloadWorkbookFromGoogleSheet() {
+            const id = Config.spreadsheetId;
+            const cacheBuster = `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+
+            try {
+                const urlXlsx = `https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx&t=${cacheBuster}`;
+                const resp = await fetch(urlXlsx, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (resp.ok) {
+                    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+                    if (!ct.includes('text/html')) {
+                        const buf = await resp.arrayBuffer();
+                        if (buf && buf.byteLength > 0) {
+                            return XLSX.read(new Uint8Array(buf), { type: 'array', cellDates: true });
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            const wb = XLSX.utils.book_new();
+            const targetSheets = [Config.sheetSeguimiento, Config.sheetDetalle];
+            let loadedCount = 0;
+
+            for (const sName of targetSheets) {
+                try {
+                    const matrix = await fetchSingleSheetGviz(id, sName);
+                    if (Array.isArray(matrix) && matrix.length > 0) {
+                        const ws = XLSX.utils.aoa_to_sheet(matrix);
+                        XLSX.utils.book_append_sheet(wb, ws, sName);
+                        loadedCount++;
+                    }
+                } catch (_) {}
+            }
+
+            if (loadedCount === 0) {
+                throw new Error('No se pudo leer el archivo de Google Sheets. Verifica que esté compartido como "Cualquier persona con el enlace".');
+            }
+
+            return wb;
+        }
+
+        function setSyncLoading(loading) {
+            const btnGs = document.getElementById('btn-sync-gsheet');
+            const iconGs = document.getElementById('icon-sync-gs');
+            const textGs = document.getElementById('sync-gs-text');
+            const btnHero = document.getElementById('btn-hero-connect-gs');
+
+            if (btnGs) btnGs.disabled = loading;
+            if (btnHero) btnHero.disabled = loading;
+            if (iconGs) iconGs.classList.toggle('animate-spin', loading);
+            if (textGs) {
+                textGs.textContent = loading ? 'Sincronizando...' : 'Sincronizar Google Sheet';
+            }
+        }
+
+        async function syncFromGoogleSheet({ silentToast = false } = {}) {
+            if (Config.isSyncing) return;
+            Config.isSyncing = true;
+            setSyncLoading(true);
+
+            const errorBox = document.getElementById('upload-error-box');
+            const errorText = document.getElementById('upload-error-text');
+
+            try {
+                const workbook = await downloadWorkbookFromGoogleSheet();
+                const stamp = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                processWorkbook(workbook, `Google Sheets (${stamp})`);
+
+                const mins = Number(Config.autoRefreshMinutes);
+                document.getElementById('header-sync-text').textContent = mins > 0
+                    ? `Google Sheets Live (${stamp} • cada ${mins}m)`
+                    : `Google Sheets (${stamp})`;
+
+                if (!silentToast) {
+                    notifyUser(`Datos actualizados desde Google Sheets (${stamp}).`, 'success');
+                }
+            } catch (err) {
+                const msg = err?.message || 'Error al conectar con Google Sheets.';
+                if (!AppState.hasData && errorBox && errorText) {
+                    errorText.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+                const badge = document.getElementById('status-badge');
+                if (badge && !AppState.hasData) {
+                    badge.textContent = 'Google Sheets • Sin conexión';
+                    badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+                }
+                if (!silentToast) notifyUser(msg, 'error');
+            } finally {
+                Config.isSyncing = false;
+                setSyncLoading(false);
+            }
+        }
+
+        function handleLocalFileUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                    processWorkbook(workbook, `Archivo Local: ${file.name}`);
+                    document.getElementById('header-sync-text').textContent = `Archivo Local (${file.name})`;
+                    notifyUser(`Archivo "${file.name}" cargado correctamente.`, 'success');
+                } catch (err) {
+                    notifyUser(`Error al leer el archivo local: ${err.message}`, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function startAutoRefreshTimer() {
+            if (Config.timerId) {
+                clearInterval(Config.timerId);
+                Config.timerId = null;
+            }
+            const mins = Number(Config.autoRefreshMinutes);
+            if (!mins || mins <= 0) return;
+            Config.timerId = setInterval(() => {
+                if (!document.hidden) syncFromGoogleSheet({ silentToast: true });
+            }, mins * 60 * 1000);
+        }
+
+        /* =========================================================================
+           PARSER HOJA 1: "Seguimiento Experiencia Cliente" (B1:E1 EN PERÍODO)
+           ========================================================================= */
+        function formatCellForPeriod(val) {
+            if (val === null || val === undefined || val === '') return '';
+            if (val instanceof Date && !Number.isNaN(val.getTime())) {
+                const d = String(val.getUTCDate()).padStart(2, '0');
+                const m = String(val.getUTCMonth() + 1).padStart(2, '0');
+                const y = val.getUTCFullYear();
+                return `${d}-${m}-${y}`;
+            }
+            return String(val).trim();
+        }
+
+        function parseSeguimientoSheet(worksheet) {
+            const zonasSummary = new Map();
+            const oficinasRows = [];
+            let periodoTexto = '';
+
+            if (!worksheet) return { zonasSummary, oficinasRows, periodoTexto };
+
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: true });
+            if (!matrix || matrix.length === 0) return { zonasSummary, oficinasRows, periodoTexto };
+
+            if (matrix[0]) {
+                const b1ToE1 = [1, 2, 3, 4]
+                    .map(idx => formatCellForPeriod(matrix[0][idx]))
+                    .filter(Boolean);
+                if (b1ToE1.length > 0) {
+                    const joined = b1ToE1.join(' ').replace(/\s+/g, ' ').trim();
+                    periodoTexto = /^per[ií]odo/i.test(joined) ? joined : `Período: ${joined}`;
+                }
+            }
+
+            let headerRowIdx = 3;
+            for (let r = 0; r < Math.min(matrix.length, 10); r++) {
+                const normRow = (matrix[r] || []).map(c => normalizeText(c));
+                if (normRow.includes('oficina') && normRow.some(c => c.includes('nps atencion'))) {
+                    headerRowIdx = r;
+                    break;
+                }
+            }
+
+            const headers = (matrix[headerRowIdx] || []).map(c => normalizeText(c));
+            const findCol = (exactTokens, fallbackIdx) => {
+                for (const t of exactTokens) {
+                    const idx = headers.findIndex(h => h === t);
+                    if (idx !== -1) return idx;
+                }
+                return fallbackIdx;
+            };
+
+            const idxZona = findCol(['zona'], 2);
+            const idxOficina = findCol(['oficina'], 4);
+            const idxProm = findCol(['promotor atenc% fono', 'promotor atenc fono'], 19);
+            const idxPas = findCol(['pasivo atenc% fono', 'pasivo atenc fono'], 20);
+            const idxDet = findCol(['detractor atenc% fono', 'detractor atenc fono'], 21);
+            const idxTotalEnc = findCol(['total encuestas atenc% fono', 'total encuestas atenc fono'], 22);
+            const idxNpsAtencion = findCol(['nps atencion'], 23);
+
+            const summaryKeys = new Set(['CENTRO', 'NORTE', 'SANTIAGO', 'SUR', 'TOTAL PAIS']);
+
+            for (let r = headerRowIdx + 1; r < Math.min(matrix.length, 9); r++) {
+                const row = matrix[r] || [];
+                const rawOficina = String(row[idxOficina] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+                const rawZona = String(row[idxZona] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+                const key = summaryKeys.has(rawOficina) ? rawOficina : (summaryKeys.has(rawZona) ? rawZona : '');
+
+                if (key) {
+                    const prom = parseNumberFlexible(row[idxProm]);
+                    const pas = parseNumberFlexible(row[idxPas]);
+                    const det = parseNumberFlexible(row[idxDet]);
+                    const total = parseNumberFlexible(row[idxTotalEnc]) || (prom + pas + det);
+                    let npsAtencion = parsePctCell(row[idxNpsAtencion]);
+                    if (String(row[idxNpsAtencion] ?? '').trim() === '' && total > 0) {
+                        npsAtencion = calcNpsFormulaPct(prom, det, total);
+                    }
+
+                    zonasSummary.set(key, {
+                        nombre: key,
+                        promotores: prom,
+                        pasivos: pas,
+                        detractores: det,
+                        encuestas: total,
+                        npsAtencion
+                    });
+                }
+            }
+
+            const startIdx = Math.max(9, headerRowIdx + 1);
+            for (let r = startIdx; r < matrix.length; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
+
+                const rawOficina = String(row[idxOficina] ?? '').trim().replace(/\s+/g, ' ');
+                const rawZona = String(row[idxZona] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+                const upperOf = rawOficina.toUpperCase();
+
+                if (!rawOficina || upperOf === 'OFICINA' || upperOf.startsWith('TOTAL') || summaryKeys.has(upperOf)) continue;
+
+                const prom = parseNumberFlexible(row[idxProm]);
+                const pas = parseNumberFlexible(row[idxPas]);
+                const det = parseNumberFlexible(row[idxDet]);
+                const total = parseNumberFlexible(row[idxTotalEnc]) || (prom + pas + det);
+
+                const rawNpsCell = String(row[idxNpsAtencion] ?? '').trim();
+                let npsAtencion = parsePctCell(row[idxNpsAtencion]);
+                if (rawNpsCell === '' && total > 0) {
+                    npsAtencion = calcNpsFormulaPct(prom, det, total);
+                }
+
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+
+                oficinasRows.push({
+                    rowNumber: r + 1,
+                    zona: rawZona || 'SIN ZONA',
+                    oficina: rawOficina,
+                    oficinaKey: cleanOfficeKey(rawOficina),
+                    promotores: prom,
+                    pasivos: pas,
+                    detractores: det,
+                    encuestas: total,
+                    npsAtencion,
+                    cumpl_meta46
+                });
+            }
+
+            return { zonasSummary, oficinasRows, periodoTexto };
+        }
+
+        /* =========================================================================
+           PARSER HOJA 2: "BD_NPS_ISN" (SOLO INTERACCIÓN == "TTP")
+           ========================================================================= */
+        function parseBdNpsIsnSheet(worksheet) {
+            const records = [];
+            if (!worksheet) return records;
+
+            const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: false });
+            if (!matrix || matrix.length < 2) return records;
+
+            const headers = (matrix[0] || []).map(c => normalizeText(c));
+            const findCol = (exactTokens, partialTokens, fallbackIdx) => {
+                for (const t of exactTokens) {
+                    const idx = headers.findIndex(h => h === t);
+                    if (idx !== -1) return idx;
+                }
+                for (const t of partialTokens) {
+                    const idx = headers.findIndex(h => h.includes(t));
+                    if (idx !== -1) return idx;
+                }
+                return fallbackIdx;
+            };
+
+            const idxInteraccion = findCol(['interaccion', 'interacción'], ['interaccion'], -1);
+            const idxFecha = findCol(['fecha_interaccion', 'fecha interaccion', 'fecha'], ['fecha_interaccion', 'fecha'], -1);
+            const idxZona = findCol(['zona'], ['zona'], 15);
+            const idxCanal = findCol(['nombre_canal', 'nombre canal', 'oficina', 'sucursal'], ['canal', 'oficina'], 16);
+            const idxAsistente = findCol(['asistente/ejecutivo', 'asistente / ejecutivo', 'ejecutivo', 'asistente'], ['asistente', 'ejecutivo'], 18);
+            const idxComentarios = findCol(['comentarios', 'comentario'], ['comentario'], 27);
+            const idxNotaNps = findCol(['nota_nps', 'nota nps'], ['nota_nps'], 28);
+            const idxProm = findCol(['nps_promotores', 'nps promotores'], ['promotor'], 30);
+            const idxPas = findCol(['nps_pasivos', 'nps pasivos'], ['pasivo'], 31);
+            const idxDet = findCol(['nps_detractores', 'nps detractores'], ['detractor'], 32);
+
+            for (let r = 1; r < matrix.length; r++) {
+                const row = matrix[r];
+                if (!Array.isArray(row) || row.length === 0) continue;
+
+                if (idxInteraccion !== -1) {
+                    const interaccionVal = normalizeText(row[idxInteraccion]);
+                    if (interaccionVal !== 'ttp') {
+                        continue;
+                    }
+                }
+
+                const zona = String(row[idxZona] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
+                const canalRaw = String(row[idxCanal] ?? '').trim().replace(/\s+/g, ' ');
+                const asistenteRaw = String(row[idxAsistente] ?? '').trim().replace(/\s+/g, ' ');
+                const comentarioRaw = String(row[idxComentarios] ?? '').trim().replace(/\s+/g, ' ');
+                const fechaInfo = idxFecha !== -1 ? parseFechaInteraccion(row[idxFecha]) : { mes: '', anio: '', periodo: '', sortKey: '' };
+
+                let prom = parseNumberFlexible(row[idxProm]);
+                let pas = parseNumberFlexible(row[idxPas]);
+                let det = parseNumberFlexible(row[idxDet]);
+
+                if (prom === 0 && pas === 0 && det === 0 && String(row[idxNotaNps] ?? '').trim() !== '') {
+                    const nota = parseNumberFlexible(row[idxNotaNps]);
+                    if (nota >= 9) prom = 1;
+                    else if (nota >= 7) pas = 1;
+                    else if (nota >= 0) det = 1;
+                }
+
+                if (!zona && !canalRaw && !asistenteRaw && !comentarioRaw && prom === 0 && pas === 0 && det === 0) {
+                    continue;
+                }
+
+                records.push({
+                    interaccion: 'TTP',
+                    zona: zona || 'SIN ZONA',
+                    canal: canalRaw || 'SIN OFICINA',
+                    canalKey: cleanOfficeKey(canalRaw),
+                    asistente: asistenteRaw,
+                    asistenteKey: normalizeText(asistenteRaw),
+                    comentario: comentarioRaw,
+                    mes: fechaInfo.mes,
+                    anio: fechaInfo.anio,
+                    periodo: fechaInfo.periodo,
+                    sortKey: fechaInfo.sortKey,
+                    promotor: prom > 0 ? 1 : 0,
+                    pasivo: pas > 0 ? 1 : 0,
+                    detractor: det > 0 ? 1 : 0
+                });
+            }
+
+            return records;
+        }
+
+        /* =========================================================================
+           PROCESAMIENTO CENTRAL Y FILTRADO
+           ========================================================================= */
+        function processWorkbook(workbook, sourceLabel) {
+            const errorBox = document.getElementById('upload-error-box');
+            const errorText = document.getElementById('upload-error-text');
+            if (errorBox) errorBox.classList.add('hidden');
+
+            const segSheetName = findSheetByCandidates(workbook, [
+                Config.sheetSeguimiento,
+                'seguimiento experiencia cliente',
+                'seguimiento experiencia'
+            ]);
+            const bdSheetName = findSheetByCandidates(workbook, [
+                Config.sheetDetalle,
+                'bd_nps_isn',
+                'bd nps isn'
+            ]);
+
+            const segParsed = segSheetName
+                ? parseSeguimientoSheet(workbook.Sheets[segSheetName])
+                : { zonasSummary: new Map(), oficinasRows: [], periodoTexto: '' };
+
+            const bdRecords = bdSheetName
+                ? parseBdNpsIsnSheet(workbook.Sheets[bdSheetName])
+                : [];
+
+            if (segParsed.oficinasRows.length === 0 && bdRecords.length === 0) {
+                const msg = `No se encontraron datos válidos en las hojas "${Config.sheetSeguimiento}" o "${Config.sheetDetalle}". Hojas detectadas: [${workbook.SheetNames.join(', ')}]`;
+                if (errorBox && errorText) {
+                    errorText.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+                notifyUser(msg, 'error');
+                return;
+            }
+
+            AppState.hasData = true;
+            AppState.sourceLabel = sourceLabel;
+            AppState.periodoTexto = segParsed.periodoTexto;
+            AppState.zonasSummary = segParsed.zonasSummary;
+            AppState.oficinasRows = segParsed.oficinasRows;
+            AppState.encuestasDetalle = bdRecords;
+
+            document.getElementById('empty-state-panel').classList.add('hidden');
+            document.getElementById('dashboard-wrapper').classList.remove('hidden');
+            document.getElementById('btn-export-full-png').disabled = false;
+
+            const badge = document.getElementById('status-badge');
+            badge.textContent = 'Conectado • TTP';
+            badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+            document.getElementById('file-info-text').innerHTML =
+                `Origen: <strong class="font-semibold text-[#08203e]">${sourceLabel}</strong> • Encuestas TTP: <strong class="font-semibold text-slate-700">${formatInt(bdRecords.length)}</strong>`;
+            document.getElementById('footer-file-name').textContent = sourceLabel;
+
+            document.getElementById('header-period-badge').textContent = segParsed.periodoTexto || 'Período: Sin dato (B1:E1)';
+
+            populateFilters();
+            populateEvoFilters();
+
+            if (AppState.activeTab === 'evolutivo') {
+                renderEvolutivoTab();
+            } else {
+                renderAll();
+            }
+            ensureContinuousVideoLoop();
+        }
+
+        function populateFilters() {
+            const zonaSelect = document.getElementById('filter-zona');
+            const mesSelect = document.getElementById('filter-mes');
+            const anioSelect = document.getElementById('filter-anio');
+
+            const orderedZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
+            const extraZones = [...new Set(AppState.oficinasRows.map(r => r.zona).filter(z => z && z !== 'SIN ZONA' && !orderedZones.includes(z)))].sort();
+            const allZones = [...orderedZones, ...extraZones];
+
+            const prevZona = AppState.filters.zona;
+            zonaSelect.innerHTML = `<option value="ALL">Todas las Zonas</option>` +
+                allZones.map(z => `<option value="${z}">${z}</option>`).join('');
+            zonaSelect.value = allZones.includes(prevZona) ? prevZona : 'ALL';
+            AppState.filters.zona = zonaSelect.value;
+
+            const monthNames = {
+                '01': '01 - Enero',
+                '02': '02 - Febrero',
+                '03': '03 - Marzo',
+                '04': '04 - Abril',
+                '05': '05 - Mayo',
+                '06': '06 - Junio',
+                '07': '07 - Julio',
+                '08': '08 - Agosto',
+                '09': '09 - Septiembre',
+                '10': '10 - Octubre',
+                '11': '11 - Noviembre',
+                '12': '12 - Diciembre'
+            };
+
+            const mesesDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.mes).filter(Boolean))].sort();
+            const prevMes = AppState.filters.mes;
+            mesSelect.innerHTML = `<option value="ALL">Todos los Meses</option>` +
+                mesesDisponibles.map(m => `<option value="${m}">${monthNames[m] || m}</option>`).join('');
+            mesSelect.value = mesesDisponibles.includes(prevMes) ? prevMes : 'ALL';
+            AppState.filters.mes = mesSelect.value;
+
+            const aniosDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.anio).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+            const prevAnio = AppState.filters.anio;
+            anioSelect.innerHTML = `<option value="ALL">Todos los Años</option>` +
+                aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join('');
+            anioSelect.value = aniosDisponibles.includes(prevAnio) ? prevAnio : 'ALL';
+            AppState.filters.anio = anioSelect.value;
+
+            updateOficinaFilterOptions();
+        }
+
+        function updateOficinaFilterOptions() {
+            const oficinaSelect = document.getElementById('filter-oficina');
+            const zonaSel = AppState.filters.zona;
+
+            const validOficinas = AppState.oficinasRows
+                .filter(r => zonaSel === 'ALL' || r.zona === zonaSel)
+                .map(r => r.oficina)
+                .sort((a, b) => a.localeCompare(b, 'es'));
+
+            const uniqueOficinas = [...new Set(validOficinas)];
+            const prevOficina = AppState.filters.oficina;
+
+            oficinaSelect.innerHTML = `<option value="ALL">Todas las Oficinas (${uniqueOficinas.length})</option>` +
+                uniqueOficinas.map(of => `<option value="${of.replace(/"/g, '&quot;')}">${of}</option>`).join('');
+
+            if (prevOficina !== 'ALL' && uniqueOficinas.includes(prevOficina)) {
+                oficinaSelect.value = prevOficina;
+            } else {
+                oficinaSelect.value = 'ALL';
+                AppState.filters.oficina = 'ALL';
+            }
+        }
+
+        // Filtro por Zona para la grilla base de sucursales
+        function getZoneOnlyOficinas() {
+            const { zona } = AppState.filters;
+            return AppState.oficinasRows.filter(r => zona === 'ALL' || r.zona === zona);
+        }
+
+        // Filtro combinado (Zona + Oficina) sobre oficinas
+        function getFilteredOficinas() {
+            const { zona, oficina } = AppState.filters;
+            return AppState.oficinasRows.filter(r =>
+                (zona === 'ALL' || r.zona === zona) &&
+                (oficina === 'ALL' || r.oficina === oficina)
+            );
+        }
+
+        // Filtro completo (Zona + Oficina + Mes + Año) sobre BD_NPS_ISN (ya filtrada a TTP)
+        function getFilteredBdRecords() {
+            const { zona, oficina, mes, anio } = AppState.filters;
+            const targetKey = oficina !== 'ALL' ? cleanOfficeKey(oficina) : '';
+
+            return AppState.encuestasDetalle.filter(rec => {
+                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (mes !== 'ALL' && rec.mes !== mes) return false;
+                if (anio !== 'ALL' && rec.anio !== anio) return false;
+
+                if (oficina !== 'ALL') {
+                    if (!rec.canalKey) return false;
+                    if (rec.canalKey === targetKey) return true;
+                    if (targetKey.length >= 5 && (rec.canalKey.includes(targetKey) || targetKey.includes(rec.canalKey))) {
+                        return true;
+                    }
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        function getMetricsContext(filteredOficinas, filteredBd) {
+            const hasBdFilter =
+                AppState.filters.mes !== 'ALL' ||
+                AppState.filters.anio !== 'ALL' ||
+                AppState.filters.oficina !== 'ALL' ||
+                AppState.filters.zona !== 'ALL';
+
+            if (!hasBdFilter && filteredBd.length === 0) {
+                const prom = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
+                const pas = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
+                const det = filteredOficinas.reduce((s, r) => s + r.detractores, 0);
+                const enc = filteredOficinas.reduce((s, r) => s + r.encuestas, 0);
+                const npsPct = filteredOficinas.length === 1
+                    ? filteredOficinas[0].npsAtencion
+                    : calcNpsFormulaPct(prom, det, enc);
+
+                return {
+                    promotores: prom,
+                    pasivos: pas,
+                    detractores: det,
+                    encuestas: enc,
+                    npsPct,
+                    contextLabel: `${filteredOficinas.length} oficinas en contexto`
+                };
+            }
+
+            const prom = filteredBd.reduce((s, r) => s + r.promotor, 0);
+            const pas = filteredBd.reduce((s, r) => s + r.pasivo, 0);
+            const det = filteredBd.reduce((s, r) => s + r.detractor, 0);
+            const enc = prom + pas + det;
+            const npsPct = calcNpsFormulaPct(prom, det, enc);
+
+            return {
+                promotores: prom,
+                pasivos: pas,
+                detractores: det,
+                encuestas: enc,
+                npsPct,
+                contextLabel: `${formatInt(filteredBd.length)} encuestas TTP en contexto`
+            };
+        }
+
+        /* =========================================================================
+           RENDERIZADO PESTAÑA 1: RESUMEN SUCURSAL / ZONA
+           ========================================================================= */
+        function renderAll() {
+            const zoneOficinas = getZoneOnlyOficinas();
+            const filteredOficinas = getFilteredOficinas();
+            const filteredBd = getFilteredBdRecords();
+            const metrics = getMetricsContext(filteredOficinas, filteredBd);
+
+            renderExecutiveHeader(filteredOficinas, metrics, zoneOficinas.length);
+            renderKpiCards(metrics);
+            renderSatisfactionDistribution(metrics);
+            renderSucursalTable(zoneOficinas);
+            renderDynamicCommentTopics(filteredBd);
+            renderAsistentesSection(filteredBd);
+        }
+
+        function renderExecutiveHeader(filteredOficinas, metrics, zoneOfficesCount) {
+            const { zona, oficina, mes, anio } = AppState.filters;
+
+            const ctxParts = [`Zona: ${zona === 'ALL' ? 'TODAS' : zona}`, 'Interacción: TTP'];
+            if (oficina !== 'ALL') ctxParts.push(`Oficina: ${oficina}`);
+            if (mes !== 'ALL' || anio !== 'ALL') {
+                const mTxt = mes !== 'ALL' ? mes : 'MM';
+                const aTxt = anio !== 'ALL' ? anio : 'AAAA';
+                ctxParts.push(`Fecha: ${mTxt}-${aTxt}`);
+            }
+            document.getElementById('header-context-badge').textContent = ctxParts.join(' • ');
+
+            const countForBadge = oficina !== 'ALL' ? filteredOficinas.length : zoneOfficesCount;
+            document.getElementById('header-offices-badge').textContent = `${countForBadge} SUCURSALES`;
+
+            const getZoneNpsFromTtp = (zoneName) => {
+                const zBd = AppState.encuestasDetalle.filter(r =>
+                    r.zona === zoneName &&
+                    (mes === 'ALL' || r.mes === mes) &&
+                    (anio === 'ALL' || r.anio === anio)
+                );
+                if (zBd.length > 0) {
+                    const prom = zBd.reduce((s, r) => s + r.promotor, 0);
+                    const det = zBd.reduce((s, r) => s + r.detractor, 0);
+                    const enc = zBd.reduce((s, r) => s + r.promotor + r.pasivo + r.detractor, 0);
+                    return calcNpsFormulaPct(prom, det, enc);
+                }
+                const entry = AppState.zonasSummary.get(zoneName);
+                return entry ? entry.npsAtencion : 0;
+            };
+
+            const npsNorte = getZoneNpsFromTtp('NORTE');
+            const npsCentro = getZoneNpsFromTtp('CENTRO');
+            const npsSantiago = getZoneNpsFromTtp('SANTIAGO');
+            const npsSur = getZoneNpsFromTtp('SUR');
+
+            let npsTotalContext = metrics.npsPct;
+            let totalLabel = 'NPS Total País';
+            if (oficina !== 'ALL') {
+                totalLabel = 'NPS Selección';
+            } else if (zona !== 'ALL') {
+                totalLabel = `NPS ${zona}`;
+            }
+
+            const applyHeaderCard = (cardId, valId, npsVal, activeHighlight = false) => {
+                const card = document.getElementById(cardId);
+                const valEl = document.getElementById(valId);
+                valEl.textContent = formatPct(npsVal);
+
+                let colorClass = 'text-sky-300';
+                if (npsVal >= Config.metaNpsAtencion) colorClass = 'text-emerald-400';
+                else if (npsVal >= 35.0) colorClass = 'text-amber-300';
+                else if (npsVal > 0 || npsVal < 0) colorClass = 'text-rose-300';
+
+                valEl.className = `block text-2xl sm:text-[28px] font-extrabold mt-1.5 tabular-nums leading-none ${colorClass}`;
+                card.className = `exec-stat-card p-4 text-center transition-all${activeHighlight ? ' ring-2 ring-sky-300/80 bg-[#184375]' : ''}`;
+            };
+
+            document.getElementById('hdr-label-total-pais').textContent = totalLabel;
+            applyHeaderCard('hdr-card-total-pais', 'hdr-nps-total-pais', npsTotalContext, false);
+            applyHeaderCard('hdr-card-norte', 'hdr-nps-norte', npsNorte, zona === 'NORTE');
+            applyHeaderCard('hdr-card-centro', 'hdr-nps-centro', npsCentro, zona === 'CENTRO');
+            applyHeaderCard('hdr-card-santiago', 'hdr-nps-santiago', npsSantiago, zona === 'SANTIAGO');
+            applyHeaderCard('hdr-card-sur', 'hdr-nps-sur', npsSur, zona === 'SUR');
+        }
+
+        function renderKpiCards(metrics) {
+            const { promotores, pasivos, detractores, encuestas, npsPct, contextLabel } = metrics;
+
+            const cumplMeta = (npsPct / Config.metaNpsAtencion) * 100;
+            const promPct = encuestas > 0 ? (promotores / encuestas) * 100 : 0;
+            const pasPct = encuestas > 0 ? (pasivos / encuestas) * 100 : 0;
+            const detPct = encuestas > 0 ? (detractores / encuestas) * 100 : 0;
+
+            const kpi1Val = document.getElementById('kpi1-value');
+            const kpi1Badge = document.getElementById('kpi1-badge');
+            const kpi1Card = document.getElementById('kpi1-card');
+
+            kpi1Val.textContent = formatPct(npsPct);
+            document.getElementById('kpi1-sub').textContent = `Cumplimiento vs meta 46%: ${formatPct(cumplMeta)}`;
+
+            if (npsPct >= Config.metaNpsAtencion) {
+                kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                kpi1Badge.textContent = 'Cumple Meta';
+                kpi1Card.className = 'card-surface p-4 border-t-4 border-t-emerald-500 flex flex-col justify-between';
+            } else if (npsPct >= 35) {
+                kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+                kpi1Badge.textContent = 'Alerta';
+                kpi1Card.className = 'card-surface p-4 border-t-4 border-t-amber-500 flex flex-col justify-between';
+            } else {
+                kpi1Val.className = 'text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums';
+                kpi1Badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+                kpi1Badge.textContent = 'Bajo Meta';
+                kpi1Card.className = 'card-surface p-4 border-t-4 border-t-rose-500 flex flex-col justify-between';
+            }
+
+            document.getElementById('kpi2-value').textContent = formatInt(encuestas);
+            document.getElementById('kpi2-sub').textContent = contextLabel;
+
+            document.getElementById('kpi3-value').textContent = formatInt(promotores);
+            document.getElementById('kpi3-pct-badge').textContent = formatPct(promPct);
+
+            document.getElementById('kpi4-value').textContent = formatInt(pasivos);
+            document.getElementById('kpi4-pct-badge').textContent = formatPct(pasPct);
+
+            document.getElementById('kpi5-value').textContent = formatInt(detractores);
+            document.getElementById('kpi5-pct-badge').textContent = formatPct(detPct);
+        }
+
+        function renderSatisfactionDistribution(metrics) {
+            const prom = metrics.promotores;
+            const pas = metrics.pasivos;
+            const det = metrics.detractores;
+            const total = prom + pas + det;
+
+            const promPct = total > 0 ? (prom / total) * 100 : 0;
+            const pasPct = total > 0 ? (pas / total) * 100 : 0;
+            const detPct = total > 0 ? (det / total) * 100 : 0;
+
+            document.getElementById('dist-total-label').textContent = `Total: ${formatInt(total)} encuestas TTP`;
+
+            document.getElementById('dist-prom-count').textContent = formatInt(prom);
+            document.getElementById('dist-prom-pct').textContent = formatPct(promPct);
+            document.getElementById('dist-prom-bar').style.width = `${Math.min(100, Math.max(0, promPct))}%`;
+
+            document.getElementById('dist-pas-count').textContent = formatInt(pas);
+            document.getElementById('dist-pas-pct').textContent = formatPct(pasPct);
+            document.getElementById('dist-pas-bar').style.width = `${Math.min(100, Math.max(0, pasPct))}%`;
+
+            document.getElementById('dist-det-count').textContent = formatInt(det);
+            document.getElementById('dist-det-pct').textContent = formatPct(detPct);
+            document.getElementById('dist-det-bar').style.width = `${Math.min(100, Math.max(0, detPct))}%`;
+
+            ensureContinuousVideoLoop();
+        }
+
+        function computeSucursalTtpRows(zoneOficinas) {
+            const { zona, mes, anio } = AppState.filters;
+            const ttpByOffice = new Map();
+
+            for (const rec of AppState.encuestasDetalle) {
+                if (zona !== 'ALL' && rec.zona !== zona) continue;
+                if (mes !== 'ALL' && rec.mes !== mes) continue;
+                if (anio !== 'ALL' && rec.anio !== anio) continue;
+
+                const key = rec.canalKey || normalizeText(rec.canal);
+                if (!key) continue;
+                if (!ttpByOffice.has(key)) {
+                    ttpByOffice.set(key, {
+                        oficina: rec.canal,
+                        zona: rec.zona,
+                        promotores: 0,
+                        pasivos: 0,
+                        detractores: 0
+                    });
+                }
+                const entry = ttpByOffice.get(key);
+                entry.promotores += rec.promotor;
+                entry.pasivos += rec.pasivo;
+                entry.detractores += rec.detractor;
+            }
+
+            const seenKeys = new Set();
+            const merged = [];
+
+            for (const r of zoneOficinas) {
+                const key = r.oficinaKey || normalizeText(r.oficina);
+                seenKeys.add(key);
+                const ttp = ttpByOffice.get(key);
+                const prom = ttp ? ttp.promotores : 0;
+                const pas = ttp ? ttp.pasivos : 0;
+                const det = ttp ? ttp.detractores : 0;
+                const enc = prom + pas + det;
+                const npsAtencion = calcNpsFormulaPct(prom, det, enc);
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+
+                merged.push({
+                    oficina: r.oficina,
+                    zona: r.zona,
+                    promotores: prom,
+                    pasivos: pas,
+                    detractores: det,
+                    encuestas: enc,
+                    npsAtencion,
+                    cumpl_meta46
+                });
+            }
+
+            for (const [key, ttp] of ttpByOffice.entries()) {
+                if (seenKeys.has(key)) continue;
+                const enc = ttp.promotores + ttp.pasivos + ttp.detractores;
+                const npsAtencion = calcNpsFormulaPct(ttp.promotores, ttp.detractores, enc);
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+                merged.push({
+                    oficina: ttp.oficina,
+                    zona: ttp.zona,
+                    promotores: ttp.promotores,
+                    pasivos: ttp.pasivos,
+                    detractores: ttp.detractores,
+                    encuestas: enc,
+                    npsAtencion,
+                    cumpl_meta46
+                });
+            }
+
+            return merged;
+        }
+
+        function renderSucursalTable(zoneOficinas) {
+            const { zona, mes, anio, sucursalSearch } = AppState.filters;
+            const subtitleParts = [
+                'Todas las sucursales',
+                `Zona: ${zona === 'ALL' ? 'Todas' : zona}`,
+                `Mes: ${mes === 'ALL' ? 'Todos' : mes}`,
+                `Año: ${anio === 'ALL' ? 'Todos' : anio}`
+            ];
+            document.getElementById('sucursal-filter-subtitle').textContent =
+                `${subtitleParts.join(' • ')} • Haz clic en cualquier fila para destacarla`;
+
+            const searchQuery = normalizeText(sucursalSearch);
+            const allRows = computeSucursalTtpRows(zoneOficinas);
+
+            const rows = allRows
+                .filter(r => !searchQuery || normalizeText(r.oficina).includes(searchQuery) || normalizeText(r.zona).includes(searchQuery))
+                .sort((a, b) => {
+                    if (b.npsAtencion !== a.npsAtencion) return b.npsAtencion - a.npsAtencion;
+                    return b.encuestas - a.encuestas;
+                });
+
+            const tbody = document.getElementById('nps-sucursal-tbody');
+            const tfoot = document.getElementById('nps-sucursal-tfoot');
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No hay sucursales para los filtros de Zona, Mes y Año seleccionados.</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            const selectedKey = AppState.selectedRowKeys.sucursal;
+
+            tbody.innerHTML = rows.map(r => {
+                const rowKey = `${r.zona}__${r.oficina}`;
+                const isSel = selectedKey === rowKey ? ' row-selected' : '';
+                const npsBadge = getGoalSemaphoreClasses(r.npsAtencion, false);
+                const cumplMetaBadge = getComplianceBadgeClasses(r.cumpl_meta46);
+
+                return `
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-sky-50/50 transition-colors${isSel}">
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-900">${r.oficina}</td>
+                        <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${r.zona}</td>
+                        <td class="py-2.5 px-3 text-center font-semibold text-emerald-700 tabular-nums">${formatInt(r.promotores)}</td>
+                        <td class="py-2.5 px-3 text-center font-semibold text-amber-700 tabular-nums">${formatInt(r.pasivos)}</td>
+                        <td class="py-2.5 px-3 text-center font-semibold text-rose-700 tabular-nums">${formatInt(r.detractores)}</td>
+                        <td class="py-2.5 px-3 text-center tabular-nums">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${npsBadge}">
+                                ${formatPct(r.npsAtencion)}
+                            </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-center tabular-nums">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cumplMetaBadge}">
+                                ${formatPct(r.cumpl_meta46)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totProm = rows.reduce((s, r) => s + r.promotores, 0);
+            const totPas = rows.reduce((s, r) => s + r.pasivos, 0);
+            const totDet = rows.reduce((s, r) => s + r.detractores, 0);
+            const totEnc = rows.reduce((s, r) => s + r.encuestas, 0);
+            const totNps = calcNpsFormulaPct(totProm, totDet, totEnc);
+            const totCumplMeta46 = (totNps / Config.metaNpsAtencion) * 100;
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-3 px-3 text-center font-extrabold text-[#08203e]">TOTAL (${rows.length})</td>
+                    <td class="py-3 px-3 text-center text-slate-500">-</td>
+                    <td class="py-3 px-3 text-center text-emerald-700 tabular-nums">${formatInt(totProm)}</td>
+                    <td class="py-3 px-3 text-center text-amber-700 tabular-nums">${formatInt(totPas)}</td>
+                    <td class="py-3 px-3 text-center text-rose-700 tabular-nums">${formatInt(totDet)}</td>
+                    <td class="py-3 px-3 text-center font-extrabold text-slate-900 tabular-nums">${formatPct(totNps)}</td>
+                    <td class="py-3 px-3 text-center font-extrabold text-slate-900 tabular-nums">${formatPct(totCumplMeta46)}</td>
+                </tr>
+            `;
+
+            bindRowHighlighting('table-nps-sucursal', 'sucursal');
+        }
+
+        function computeTopCommentThemes(records, isPromoter) {
+            const matching = records.filter(r =>
+                (isPromoter ? r.promotor === 1 : r.detractor === 1) &&
+                r.comentario &&
+                !['-', 'nan', 'null', 'n/a', 'sin comentario'].includes(normalizeText(r.comentario))
+            );
+
+            const totalWithComment = matching.length;
+            const groups = new Map();
+
+            for (const item of matching) {
+                const key = normalizeText(item.comentario);
+                if (!groups.has(key)) {
+                    const cleanLabel = item.comentario.charAt(0).toUpperCase() + item.comentario.slice(1);
+                    groups.set(key, {
+                        tema: cleanLabel,
+                        count: 0
+                    });
+                }
+                groups.get(key).count += 1;
+            }
+
+            const top5 = Array.from(groups.values())
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 5)
+                .map(g => ({
+                    tema: g.tema,
+                    count: g.count,
+                    pct: totalWithComment > 0 ? (g.count / totalWithComment) * 100 : 0
+                }));
+
+            return { top5, totalWithComment };
+        }
+
+        function renderDynamicCommentTopics(filteredBd) {
+            const promData = computeTopCommentThemes(filteredBd, true);
+            const detData = computeTopCommentThemes(filteredBd, false);
+
+            document.getElementById('prom-comments-total-badge').textContent = `${formatInt(promData.totalWithComment)} comentarios`;
+            document.getElementById('det-comments-total-badge').textContent = `${formatInt(detData.totalWithComment)} comentarios`;
+
+            const renderBars = (containerId, list, barColorClass, pctTextClass) => {
+                const container = document.getElementById(containerId);
+                if (!list || list.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No hay comentarios TTP registrados para el filtro seleccionado.</p>`;
+                    return;
+                }
+
+                const maxCount = Math.max(...list.map(i => i.count), 1);
+
+                container.innerHTML = list.map((item, idx) => {
+                    const relativeWidth = (item.count / maxCount) * 100;
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="font-semibold text-slate-800 truncate" title="${item.tema.replace(/"/g, '&quot;')}">
+                                    <strong class="text-slate-400 mr-1">${idx + 1}.</strong>${item.tema}
+                                </span>
+                                <span class="shrink-0 font-bold text-slate-700 tabular-nums">
+                                    ${formatInt(item.count)} <span class="${pctTextClass}">(${formatPct(item.pct)})</span>
+                                </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColorClass} rounded-full transition-all duration-500" style="width: ${relativeWidth}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            renderBars('prom-topics-container', promData.top5, 'bg-emerald-500', 'text-emerald-700');
+            renderBars('det-topics-container', detData.top5, 'bg-rose-500', 'text-rose-700');
+        }
+
+        function aggregateAsistentes(filteredBd) {
+            const map = new Map();
+
+            for (const r of filteredBd) {
+                const rawName = String(r.asistente ?? '').trim();
+                const normName = normalizeText(rawName);
+                if (isInvalidAsistente(rawName)) continue;
+
+                if (!map.has(normName)) {
+                    map.set(normName, {
+                        nombre: rawName,
+                        oficinas: new Set(),
+                        promotores: 0,
+                        pasivos: 0,
+                        detractores: 0,
+                        total: 0
+                    });
+                }
+                const entry = map.get(normName);
+                if (r.canal && r.canal !== 'SIN OFICINA') entry.oficinas.add(r.canal);
+                entry.promotores += r.promotor;
+                entry.pasivos += r.pasivo;
+                entry.detractores += r.detractor;
+                entry.total += (r.promotor + r.pasivo + r.detractor);
+            }
+
+            return Array.from(map.values()).map(a => {
+                const ofList = Array.from(a.oficinas);
+                const npsPct = calcNpsFormulaPct(a.promotores, a.detractores, a.total);
+                return {
+                    nombre: a.nombre,
+                    oficinaText: ofList.length === 0 ? '-' : (ofList.length === 1 ? ofList[0] : `${ofList[0]} (+${ofList.length - 1})`),
+                    promotores: a.promotores,
+                    pasivos: a.pasivos,
+                    detractores: a.detractores,
+                    total: a.total,
+                    npsPct
+                };
+            });
+        }
+
+        function renderAsistentesSection(filteredBd) {
+            const allAsistentes = aggregateAsistentes(filteredBd);
+
+            const top5Prom = [...allAsistentes]
+                .filter(a => a.promotores > 0)
+                .sort((a, b) => b.promotores - a.promotores || b.npsPct - a.npsPct)
+                .slice(0, 5);
+
+            document.getElementById('top5-asistentes-promotores').innerHTML = top5Prom.length === 0
+                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de promotores TTP en el filtro actual.</p>`
+                : top5Prom.map((a, i) => {
+                    const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${a.oficinaText} • Total: ${formatInt(a.total)}</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-2 tabular-nums">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    ${formatInt(a.promotores)} Prom.
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold ${npsBadge}">
+                                    ${formatPct(a.npsPct)}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            const top5Det = [...allAsistentes]
+                .filter(a => a.detractores > 0)
+                .sort((a, b) => b.detractores - a.detractores || a.npsPct - b.npsPct)
+                .slice(0, 5);
+
+            document.getElementById('top5-asistentes-detractores').innerHTML = top5Det.length === 0
+                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de detractores TTP en el filtro actual.</p>`
+                : top5Det.map((a, i) => {
+                    const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+                    return `
+                        <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-slate-900 truncate">${i + 1}. ${a.nombre}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${a.oficinaText} • Total: ${formatInt(a.total)}</p>
+                            </div>
+                            <div class="shrink-0 flex items-center gap-2 tabular-nums">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                    ${formatInt(a.detractores)} Det.
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold ${npsBadge}">
+                                    ${formatPct(a.npsPct)}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            const searchQuery = normalizeText(AppState.filters.asistenteSearch);
+            const sortKey = AppState.filters.asistenteSort;
+
+            const filteredTableRows = allAsistentes
+                .filter(a => !searchQuery || normalizeText(a.nombre).includes(searchQuery) || normalizeText(a.oficinaText).includes(searchQuery))
+                .sort((a, b) => {
+                    if (sortKey === 'nombre') return a.nombre.localeCompare(b.nombre, 'es');
+                    return (b[sortKey] - a[sortKey]) || a.nombre.localeCompare(b.nombre, 'es');
+                });
+
+            const tbody = document.getElementById('asistentes-tbody');
+            const tfoot = document.getElementById('asistentes-tfoot');
+            const infoEl = document.getElementById('asistentes-pagination-info');
+            const controlsEl = document.getElementById('asistentes-pagination-controls');
+
+            if (filteredTableRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-500">No hay asistentes comerciales TTP para el filtro seleccionado.</td></tr>`;
+                tfoot.innerHTML = '';
+                infoEl.textContent = 'Mostrando 0 asistentes';
+                controlsEl.innerHTML = '';
+                return;
+            }
+
+            const totalItems = filteredTableRows.length;
+            const pageSize = AppState.asistentesPageSize;
+            const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+            if (AppState.asistentesPage > totalPages) AppState.asistentesPage = totalPages;
+
+            const startIdx = (AppState.asistentesPage - 1) * pageSize;
+            const endIdx = Math.min(startIdx + pageSize, totalItems);
+            const pageRows = filteredTableRows.slice(startIdx, endIdx);
+            const selectedAsistKey = AppState.selectedRowKeys.asistente;
+
+            tbody.innerHTML = pageRows.map(a => {
+                const rowKey = `${a.nombre}__${a.oficinaText}`;
+                const isSel = selectedAsistKey === rowKey ? ' row-selected' : '';
+                const npsBadge = getGoalSemaphoreClasses(a.npsPct, false);
+
+                return `
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-sky-50/50 transition-colors${isSel}">
+                        <td class="py-2.5 px-3 text-left font-bold text-slate-900">${a.nombre}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-600">${a.oficinaText}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-emerald-700 tabular-nums">${formatInt(a.promotores)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-amber-700 tabular-nums">${formatInt(a.pasivos)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-rose-700 tabular-nums">${formatInt(a.detractores)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-800 tabular-nums">${formatInt(a.total)}</td>
+                        <td class="py-2.5 px-3 text-center tabular-nums">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${npsBadge}">
+                                ${formatPct(a.npsPct)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const sumProm = filteredTableRows.reduce((s, a) => s + a.promotores, 0);
+            const sumPas = filteredTableRows.reduce((s, a) => s + a.pasivos, 0);
+            const sumDet = filteredTableRows.reduce((s, a) => s + a.detractores, 0);
+            const sumTot = filteredTableRows.reduce((s, a) => s + a.total, 0);
+            const sumNpsPct = calcNpsFormulaPct(sumProm, sumDet, sumTot);
+            const sumNpsBadge = getGoalSemaphoreClasses(sumNpsPct, false);
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-2.5 px-3 text-left font-extrabold text-[#08203e]">TOTAL (${totalItems} asistentes)</td>
+                    <td class="py-2.5 px-3 text-center text-slate-500">-</td>
+                    <td class="py-2.5 px-3 text-center text-emerald-700 tabular-nums">${formatInt(sumProm)}</td>
+                    <td class="py-2.5 px-3 text-center text-amber-700 tabular-nums">${formatInt(sumPas)}</td>
+                    <td class="py-2.5 px-3 text-center text-rose-700 tabular-nums">${formatInt(sumDet)}</td>
+                    <td class="py-2.5 px-3 text-center text-slate-900 tabular-nums">${formatInt(sumTot)}</td>
+                    <td class="py-2.5 px-3 text-center tabular-nums">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${sumNpsBadge}">
+                            ${formatPct(sumNpsPct)}
+                        </span>
+                    </td>
+                </tr>
+            `;
+
+            infoEl.textContent = `Mostrando ${startIdx + 1} - ${endIdx} de ${totalItems} asistentes`;
+
+            controlsEl.innerHTML = `
+                <button type="button" id="btn-asist-prev" ${AppState.asistentesPage <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold">Anterior</button>
+                <span class="font-semibold px-2">Página ${AppState.asistentesPage} de ${totalPages}</span>
+                <button type="button" id="btn-asist-next" ${AppState.asistentesPage >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold">Siguiente</button>
+            `;
+
+            const prevBtn = document.getElementById('btn-asist-prev');
+            const nextBtn = document.getElementById('btn-asist-next');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    if (AppState.asistentesPage > 1) {
+                        AppState.asistentesPage--;
+                        renderAsistentesSection(filteredBd);
+                    }
+                });
+            }
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (AppState.asistentesPage < totalPages) {
+                        AppState.asistentesPage++;
+                        renderAsistentesSection(filteredBd);
+                    }
+                });
+            }
+
+            bindRowHighlighting('table-asistentes', 'asistente');
+        }
+
+        /* =========================================================================
+           LÓGICA Y RENDERIZADO PESTAÑA 2: EVOLUTIVO MENSUAL
+           ========================================================================= */
+        function populateEvoFilters() {
+            const zonaSel = document.getElementById('evo-filter-zona');
+            const orderedZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
+            const extraZones = [...new Set(
+                [...AppState.oficinasRows.map(r => r.zona), ...AppState.encuestasDetalle.map(r => r.zona)]
+                    .filter(z => z && z !== 'SIN ZONA' && !orderedZones.includes(z))
+            )].sort();
+            const allZones = [...orderedZones, ...extraZones];
+
+            const prevZona = AppState.evoFilters.zona;
+            zonaSel.innerHTML = `<option value="ALL">Todas las Zonas</option>` +
+                allZones.map(z => `<option value="${z}">${z}</option>`).join('');
+            zonaSel.value = allZones.includes(prevZona) ? prevZona : 'ALL';
+            AppState.evoFilters.zona = zonaSel.value;
+
+            updateEvoSucursalOptions();
+            updateEvoAsistenteOptions();
+        }
+
+        function updateEvoSucursalOptions() {
+            const sucSel = document.getElementById('evo-filter-sucursal');
+            const zonaFilter = AppState.evoFilters.zona;
+
+            const sucursalesSet = new Map();
+            for (const r of AppState.oficinasRows) {
+                if (zonaFilter !== 'ALL' && r.zona !== zonaFilter) continue;
+                if (r.oficina && r.oficina !== 'SIN OFICINA') {
+                    sucursalesSet.set(cleanOfficeKey(r.oficina), r.oficina);
+                }
+            }
+            for (const rec of AppState.encuestasDetalle) {
+                if (zonaFilter !== 'ALL' && rec.zona !== zonaFilter) continue;
+                if (rec.canal && rec.canal !== 'SIN OFICINA' && !sucursalesSet.has(rec.canalKey)) {
+                    sucursalesSet.set(rec.canalKey, rec.canal);
+                }
+            }
+
+            const sortedSucursales = Array.from(sucursalesSet.values()).sort((a, b) => a.localeCompare(b, 'es'));
+            const prevSuc = AppState.evoFilters.sucursal;
+
+            sucSel.innerHTML = `<option value="ALL">Todas las Sucursales (${sortedSucursales.length})</option>` +
+                sortedSucursales.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+
+            if (prevSuc !== 'ALL' && sortedSucursales.includes(prevSuc)) {
+                sucSel.value = prevSuc;
+            } else {
+                sucSel.value = 'ALL';
+                AppState.evoFilters.sucursal = 'ALL';
+            }
+        }
+
+        function updateEvoAsistenteOptions() {
+            const asistSel = document.getElementById('evo-filter-asistente');
+            const { zona, sucursal } = AppState.evoFilters;
+            const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
+
+            const asistentesSet = new Map();
+            for (const rec of AppState.encuestasDetalle) {
+                if (zona !== 'ALL' && rec.zona !== zona) continue;
+                if (sucursal !== 'ALL' && rec.canalKey !== targetSucKey) continue;
+                if (isInvalidAsistente(rec.asistente)) continue;
+                if (!asistentesSet.has(rec.asistenteKey)) {
+                    asistentesSet.set(rec.asistenteKey, rec.asistente);
+                }
+            }
+
+            const sortedAsistentes = Array.from(asistentesSet.values()).sort((a, b) => a.localeCompare(b, 'es'));
+            const prevAsist = AppState.evoFilters.asistente;
+
+            asistSel.innerHTML = `<option value="ALL">Todos los Asistentes Comerciales (${sortedAsistentes.length})</option>` +
+                sortedAsistentes.map(a => `<option value="${a.replace(/"/g, '&quot;')}">${a}</option>`).join('');
+
+            if (prevAsist !== 'ALL' && sortedAsistentes.includes(prevAsist)) {
+                asistSel.value = prevAsist;
+            } else {
+                asistSel.value = 'ALL';
+                AppState.evoFilters.asistente = 'ALL';
+            }
+        }
+
+        function getAvailablePeriods() {
+            const keys = [...new Set(AppState.encuestasDetalle.map(r => r.sortKey).filter(Boolean))].sort();
+            return keys.map(sk => ({
+                sortKey: sk,
+                label: formatPeriodShortLabel(sk)
+            }));
+        }
+
+        function matchesSucursal(rec, targetSucKey) {
+            if (!targetSucKey) return true;
+            if (!rec.canalKey) return false;
+            if (rec.canalKey === targetSucKey) return true;
+            if (targetSucKey.length >= 5 && (rec.canalKey.includes(targetSucKey) || targetSucKey.includes(rec.canalKey))) {
+                return true;
+            }
+            return false;
+        }
+
+        function buildMonthlySeriesMatrix(records, periods, groupFn, extraColsFn) {
+            const groups = new Map();
+
+            for (const rec of records) {
+                if (!rec.sortKey) continue;
+                const g = groupFn(rec);
+                if (!g || !g.key) continue;
+
+                if (!groups.has(g.key)) {
+                    groups.set(g.key, {
+                        key: g.key,
+                        label: g.label,
+                        extra: extraColsFn ? extraColsFn(rec) : '',
+                        byPeriod: new Map(),
+                        totProm: 0,
+                        totPas: 0,
+                        totDet: 0,
+                        totEnc: 0
+                    });
+                }
+
+                const entry = groups.get(g.key);
+                if (!entry.byPeriod.has(rec.sortKey)) {
+                    entry.byPeriod.set(rec.sortKey, { prom: 0, pas: 0, det: 0, enc: 0 });
+                }
+                const pStats = entry.byPeriod.get(rec.sortKey);
+                pStats.prom += rec.promotor;
+                pStats.pas += rec.pasivo;
+                pStats.det += rec.detractor;
+                pStats.enc += (rec.promotor + rec.pasivo + rec.detractor);
+
+                entry.totProm += rec.promotor;
+                entry.totPas += rec.pasivo;
+                entry.totDet += rec.detractor;
+                entry.totEnc += (rec.promotor + rec.pasivo + rec.detractor);
+            }
+
+            return Array.from(groups.values()).map(item => {
+                const monthlyValues = periods.map(p => {
+                    const st = item.byPeriod.get(p.sortKey);
+                    if (!st || st.enc === 0) return null;
+                    return calcNpsFormulaPct(st.prom, st.det, st.enc);
+                });
+
+                const validMonths = monthlyValues.filter(v => v !== null);
+                // Promedio de los meses con encuestas (y NPS acumulado global de referencia)
+                const avgMonthlyPct = validMonths.length > 0
+                    ? validMonths.reduce((s, v) => s + v, 0) / validMonths.length
+                    : 0;
+                const weightedNpsPct = calcNpsFormulaPct(item.totProm, item.totDet, item.totEnc);
+
+                return {
+                    ...item,
+                    monthlyValues,
+                    avgPct: avgMonthlyPct,
+                    weightedNpsPct
+                };
+            });
+        }
+
+        function renderEvolutivoHeader(periods) {
+            const { zona, sucursal, asistente } = AppState.evoFilters;
+            const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
+            const targetAsistKey = asistente !== 'ALL' ? normalizeText(asistente) : '';
+
+            document.getElementById('evo-header-context').textContent =
+                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} • Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} • Asistente: ${asistente === 'ALL' ? 'TODOS' : asistente} • Meta: 46.0%`;
+
+            // Encabezado afectado por TODOS los filtros (Zona + Sucursal + Asistente Comercial)
+            const filteredAll = AppState.encuestasDetalle.filter(rec => {
+                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (!matchesSucursal(rec, targetSucKey)) return false;
+                if (targetAsistKey && rec.asistenteKey !== targetAsistKey) return false;
+                return true;
+            });
+
+            const monthCards = periods.map(p => {
+                const recs = filteredAll.filter(r => r.sortKey === p.sortKey);
+                const prom = recs.reduce((s, r) => s + r.promotor, 0);
+                const det = recs.reduce((s, r) => s + r.detractor, 0);
+                const enc = recs.reduce((s, r) => s + r.promotor + r.pasivo + r.detractor, 0);
+                const hasData = enc > 0;
+                const npsVal = hasData ? calcNpsFormulaPct(prom, det, enc) : null;
+                return {
+                    label: p.label,
+                    npsVal,
+                    enc
+                };
+            });
+
+            const validMonthVals = monthCards.filter(m => m.npsVal !== null).map(m => m.npsVal);
+            const avgAllMonths = validMonthVals.length > 0
+                ? validMonthVals.reduce((s, v) => s + v, 0) / validMonthVals.length
+                : 0;
+
+            const container = document.getElementById('evo-header-months-grid');
+
+            const getTextColor = (val) => {
+                if (val === null) return 'text-slate-400';
+                if (val >= Config.metaNpsAtencion) return 'text-emerald-400';
+                if (val >= 35.0) return 'text-amber-300';
+                return 'text-rose-300';
+            };
+
+            const avgCardHtml = `
+                <div class="exec-stat-card p-3.5 text-center ring-2 ring-sky-300/75 bg-[#163d6b] flex flex-col justify-center">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-200">Promedio Meses</span>
+                    <span class="block text-2xl sm:text-[26px] font-extrabold mt-1 tabular-nums leading-none ${getTextColor(validMonthVals.length > 0 ? avgAllMonths : null)}">
+                        ${validMonthVals.length > 0 ? formatPct(avgAllMonths) : '-'}
+                    </span>
+                    <span class="block text-[10px] font-semibold text-slate-300 mt-1.5 tabular-nums">
+                        ${validMonthVals.length} ${validMonthVals.length === 1 ? 'mes' : 'meses'} • Meta 46%
+                    </span>
+                </div>
+            `;
+
+            const monthsHtml = monthCards.map(m => `
+                <div class="exec-stat-card p-3.5 text-center flex flex-col justify-center">
+                    <span class="block text-xs font-semibold text-slate-300">${m.label}</span>
+                    <span class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums leading-none ${getTextColor(m.npsVal)}">
+                        ${m.npsVal !== null ? formatPct(m.npsVal) : '-'}
+                    </span>
+                    <span class="block text-[10px] font-medium text-slate-300/80 mt-1.5 tabular-nums">
+                        ${formatInt(m.enc)} enc.
+                    </span>
+                </div>
+            `).join('');
+
+            container.innerHTML = avgCardHtml + monthsHtml;
+        }
+
+        function renderLineChartWithMeta(canvasId, chartKey, periods, datasets) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            if (AppState.charts[chartKey]) {
+                AppState.charts[chartKey].destroy();
+                AppState.charts[chartKey] = null;
+            }
+
+            const palette = [
+                '#08203e', '#059669', '#2563eb', '#d97706', '#7c3aed',
+                '#0891b2', '#db2777', '#4f46e5', '#15803d', '#b45309'
+            ];
+
+            const chartDatasets = datasets.map((ds, idx) => {
+                const color = palette[idx % palette.length];
+                return {
+                    label: ds.label,
+                    data: ds.data,
+                    borderColor: color,
+                    backgroundColor: color,
+                    borderWidth: 2.5,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.25,
+                    spanGaps: true
+                };
+            });
+
+            // Serie explícita de Meta 46% para garantizar visibilidad incluso sin plugin
+            chartDatasets.push({
+                label: 'Meta (46.0%)',
+                data: periods.map(() => Config.metaNpsAtencion),
+                borderColor: '#e11d48',
+                backgroundColor: '#e11d48',
+                borderWidth: 2,
+                borderDash: [6, 6],
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                fill: false,
+                tension: 0
+            });
+
+            AppState.charts[chartKey] = new Chart(canvas.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: periods.map(p => p.label),
+                    datasets: chartDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                font: { size: 11, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    const v = ctx.parsed.y;
+                                    if (v === null || v === undefined) return `${ctx.dataset.label}: Sin dato`;
+                                    return `${ctx.dataset.label}: ${Number(v).toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            suggestedMin: 0,
+                            suggestedMax: 80,
+                            ticks: {
+                                callback: (val) => `${val}%`,
+                                font: { size: 11 }
+                            },
+                            grid: {
+                                color: 'rgba(148, 163, 184, 0.2)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 11, weight: '600' }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderEvoTableAndChart({
+            periods,
+            rows,
+            entityHeader,
+            extraHeader,
+            theadId,
+            tbodyId,
+            tfootId,
+            tableId,
+            rowHighlightKey,
+            canvasId,
+            chartKey,
+            maxChartSeries = 8
+        }) {
+            const thead = document.getElementById(theadId);
+            const tbody = document.getElementById(tbodyId);
+            const tfoot = document.getElementById(tfootId);
+
+            const monthColsHtml = periods.map(p =>
+                `<th class="py-2.5 px-3 text-center whitespace-nowrap">${p.label}</th>`
+            ).join('');
+
+            thead.innerHTML = `
+                <tr class="bg-[#08203e] text-white text-xs font-semibold">
+                    <th class="py-2.5 px-3 text-left whitespace-nowrap">${entityHeader}</th>
+                    ${extraHeader ? `<th class="py-2.5 px-3 text-center whitespace-nowrap">${extraHeader}</th>` : ''}
+                    ${monthColsHtml}
+                    <th class="py-2.5 px-3 text-center whitespace-nowrap bg-[#0c2d57]">Promedio</th>
+                </tr>
+            `;
+
+            const colSpan = 2 + periods.length + (extraHeader ? 1 : 0);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-6 text-center text-slate-500">Sin datos TTP para los filtros seleccionados.</td></tr>`;
+                tfoot.innerHTML = '';
+                renderLineChartWithMeta(canvasId, chartKey, periods, []);
+                return;
+            }
+
+            const selectedKey = AppState.selectedRowKeys[rowHighlightKey];
+
+            tbody.innerHTML = rows.map(r => {
+                const rKey = `${r.key}__${r.extra || ''}`;
+                const isSel = selectedKey === rKey ? ' row-selected' : '';
+                const avgBadge = getGoalSemaphoreClasses(r.avgPct, false);
+
+                const cellsHtml = r.monthlyValues.map(val => {
+                    if (val === null) {
+                        return `<td class="py-2 px-3 text-center text-slate-400 tabular-nums">-</td>`;
+                    }
+                    const badge = getGoalSemaphoreClasses(val, false);
+                    return `
+                        <td class="py-2 px-3 text-center tabular-nums">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">
+                                ${formatPct(val)}
+                            </span>
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr data-row-key="${rKey.replace(/"/g, '&quot;')}" class="hover:bg-sky-50/50${isSel}">
+                        <td class="py-2.5 px-3 text-left font-bold text-slate-900 whitespace-nowrap">${r.label}</td>
+                        ${extraHeader ? `<td class="py-2.5 px-3 text-center text-slate-600 whitespace-nowrap">${r.extra || '-'}</td>` : ''}
+                        ${cellsHtml}
+                        <td class="py-2.5 px-3 text-center tabular-nums bg-slate-50/70">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${avgBadge}">
+                                ${formatPct(r.avgPct)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Fila de total/promedio general por mes
+            const totalByMonth = periods.map((_, pIdx) => {
+                const vals = rows.map(r => r.monthlyValues[pIdx]).filter(v => v !== null);
+                if (vals.length === 0) return null;
+                return vals.reduce((s, v) => s + v, 0) / vals.length;
+            });
+
+            const validTotalMonths = totalByMonth.filter(v => v !== null);
+            const totalAvg = validTotalMonths.length > 0
+                ? validTotalMonths.reduce((s, v) => s + v, 0) / validTotalMonths.length
+                : 0;
+
+            const footerMonthsHtml = totalByMonth.map(v =>
+                `<td class="py-2.5 px-3 text-center tabular-nums">${v !== null ? formatPct(v) : '-'}</td>`
+            ).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="py-2.5 px-3 text-left font-extrabold text-[#08203e]">PROMEDIO GENERAL (${rows.length})</td>
+                    ${extraHeader ? `<td class="py-2.5 px-3 text-center text-slate-500">-</td>` : ''}
+                    ${footerMonthsHtml}
+                    <td class="py-2.5 px-3 text-center font-extrabold text-[#08203e] tabular-nums bg-slate-200/70">${formatPct(totalAvg)}</td>
+                </tr>
+            `;
+
+            bindRowHighlighting(tableId, rowHighlightKey);
+
+            // Gráfico de línea: si hay muchas filas, muestra promedio general + top series por volumen
+            const seriesForChart = rows.slice(0, maxChartSeries).map(r => ({
+                label: r.label,
+                data: r.monthlyValues
+            }));
+
+            renderLineChartWithMeta(canvasId, chartKey, periods, seriesForChart);
+        }
+
+        function renderEvolutivoTab() {
+            const periods = getAvailablePeriods();
+            const { zona, sucursal, asistente, sucursalSearch, asistenteSearch } = AppState.evoFilters;
+            const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
+            const targetAsistKey = asistente !== 'ALL' ? normalizeText(asistente) : '';
+
+            // 1. Encabezado afectado por TODOS los filtros
+            renderEvolutivoHeader(periods);
+
+            // 2. ZONA: Solo afectada por filtro Zona
+            const recordsForZona = AppState.encuestasDetalle.filter(rec => {
+                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                return rec.zona && rec.zona !== 'SIN ZONA';
+            });
+            const zoneOrder = { NORTE: 1, CENTRO: 2, SANTIAGO: 3, SUR: 4 };
+            const zonaRows = buildMonthlySeriesMatrix(
+                recordsForZona,
+                periods,
+                rec => ({ key: rec.zona, label: rec.zona }),
+                null
+            ).sort((a, b) => (zoneOrder[a.key] || 99) - (zoneOrder[b.key] || 99) || a.label.localeCompare(b.label, 'es'));
+
+            renderEvoTableAndChart({
+                periods,
+                rows: zonaRows,
+                entityHeader: 'Zona',
+                extraHeader: null,
+                theadId: 'evo-zona-thead',
+                tbodyId: 'evo-zona-tbody',
+                tfootId: 'evo-zona-tfoot',
+                tableId: 'table-evo-zona',
+                rowHighlightKey: 'evoZona',
+                canvasId: 'chart-evo-zona',
+                chartKey: 'evoZona',
+                maxChartSeries: 10
+            });
+
+            // 3. SUCURSAL: Solo afectada por filtro Zona y Sucursal
+            const recordsForSucursal = AppState.encuestasDetalle.filter(rec => {
+                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (!matchesSucursal(rec, targetSucKey)) return false;
+                return rec.canal && rec.canal !== 'SIN OFICINA';
+            });
+            const sucSearchNorm = normalizeText(sucursalSearch);
+            const sucursalRows = buildMonthlySeriesMatrix(
+                recordsForSucursal,
+                periods,
+                rec => ({ key: rec.canalKey || normalizeText(rec.canal), label: rec.canal }),
+                rec => rec.zona
+            )
+                .filter(r => !sucSearchNorm || normalizeText(r.label).includes(sucSearchNorm) || normalizeText(r.extra).includes(sucSearchNorm))
+                .sort((a, b) => b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es'));
+
+            document.getElementById('chart-evo-sucursal-title').textContent =
+                sucursal !== 'ALL'
+                    ? `Tendencia Mensual NPS Atención • Sucursal: ${sucursal} (Meta: 46.0%)`
+                    : `Tendencia Mensual NPS Atención por Sucursal (Top ${Math.min(8, sucursalRows.length)} • Meta: 46.0%)`;
+
+            renderEvoTableAndChart({
+                periods,
+                rows: sucursalRows,
+                entityHeader: 'Sucursal',
+                extraHeader: 'Zona',
+                theadId: 'evo-sucursal-thead',
+                tbodyId: 'evo-sucursal-tbody',
+                tfootId: 'evo-sucursal-tfoot',
+                tableId: 'table-evo-sucursal',
+                rowHighlightKey: 'evoSucursal',
+                canvasId: 'chart-evo-sucursal',
+                chartKey: 'evoSucursal',
+                maxChartSeries: 8
+            });
+
+            // 4. ASISTENTE COMERCIAL: Afectado por filtro Zona, Sucursal y Asistente Comercial
+            const recordsForAsistente = AppState.encuestasDetalle.filter(rec => {
+                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (!matchesSucursal(rec, targetSucKey)) return false;
+                if (targetAsistKey && rec.asistenteKey !== targetAsistKey) return false;
+                return !isInvalidAsistente(rec.asistente);
+            });
+            const asistSearchNorm = normalizeText(asistenteSearch);
+            const asistenteRows = buildMonthlySeriesMatrix(
+                recordsForAsistente,
+                periods,
+                rec => ({ key: rec.asistenteKey, label: rec.asistente }),
+                rec => rec.canal
+            )
+                .filter(r => !asistSearchNorm || normalizeText(r.label).includes(asistSearchNorm) || normalizeText(r.extra).includes(asistSearchNorm))
+                .sort((a, b) => b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es'));
+
+            document.getElementById('chart-evo-asistente-title').textContent =
+                asistente !== 'ALL'
+                    ? `Tendencia Mensual NPS Atención • Asistente: ${asistente} (Meta: 46.0%)`
+                    : `Tendencia Mensual NPS Atención por Asistente Comercial (Top ${Math.min(8, asistenteRows.length)} • Meta: 46.0%)`;
+
+            renderEvoTableAndChart({
+                periods,
+                rows: asistenteRows,
+                entityHeader: 'Asistente Comercial',
+                extraHeader: 'Sucursal',
+                theadId: 'evo-asistente-thead',
+                tbodyId: 'evo-asistente-tbody',
+                tfootId: 'evo-asistente-tfoot',
+                tableId: 'table-evo-asistente',
+                rowHighlightKey: 'evoAsistente',
+                canvasId: 'chart-evo-asistente',
+                chartKey: 'evoAsistente',
+                maxChartSeries: 8
+            });
+        }
+
+        /* =========================================================================
+           EXPORTACIÓN A IMAGEN PNG
+           ========================================================================= */
+        async function exportElementToPng(elementId, fileNamePrefix) {
+            const target = document.getElementById(elementId);
+            if (!target || typeof html2canvas !== 'function') {
+                notifyUser('No se pudo generar la imagen PNG en este momento.', 'error');
+                return;
+            }
+
+            try {
+                notifyUser('Generando imagen PNG...', 'info');
+                const canvas = await html2canvas(target, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#f4f5f8',
+                    logging: false
+                });
+                const link = document.createElement('a');
+                const stamp = new Date().toISOString().slice(0, 10);
+                link.download = `${fileNamePrefix}_${stamp}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                notifyUser('Imagen PNG descargada.', 'success');
+            } catch (err) {
+                notifyUser(`Error al exportar PNG: ${err.message}`, 'error');
+            }
+        }
+
+        /* =========================================================================
+           EVENTOS E INICIALIZACIÓN
+           ========================================================================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            ensureContinuousVideoLoop();
+            setInterval(ensureContinuousVideoLoop, 2000);
+
+            // Navegación de pestañas
+            document.getElementById('tab-btn-resumen').addEventListener('click', () => switchTab('resumen'));
+            document.getElementById('tab-btn-evolutivo').addEventListener('click', () => switchTab('evolutivo'));
+
+            // Conexión Google Sheets y carga local
+            document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
+            document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
+
+            const localInput = document.getElementById('local-file-input');
+            document.getElementById('btn-upload-local').addEventListener('click', () => localInput.click());
+            document.getElementById('btn-hero-upload-local').addEventListener('click', () => localInput.click());
+            localInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleLocalFileUpload(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
+                Config.autoRefreshMinutes = Number(e.target.value) || 0;
+                startAutoRefreshTimer();
+                notifyUser(
+                    Config.autoRefreshMinutes > 0
+                        ? `Actualización automática cada ${Config.autoRefreshMinutes} min.`
+                        : 'Actualización automática en modo Manual.',
+                    'info'
+                );
+            });
+
+            // Botones PNG
+            document.getElementById('btn-export-full-png').addEventListener('click', () => {
+                if (AppState.activeTab === 'evolutivo') {
+                    exportElementToPng('tab-panel-evolutivo', 'Experiencia_Clientes_Evolutivo_Mensual');
+                } else {
+                    exportElementToPng('tab-panel-resumen', 'Experiencia_Clientes_Resumen');
+                }
+            });
+            document.getElementById('btn-export-sucursal-png').addEventListener('click', () => exportElementToPng('section-nps-sucursal', 'NPS_por_Sucursal'));
+            document.getElementById('btn-export-asistentes-png').addEventListener('click', () => exportElementToPng('section-asistentes', 'Asistentes_Comerciales'));
+            document.getElementById('btn-export-evo-zona-png').addEventListener('click', () => exportElementToPng('section-evo-zona', 'Evolutivo_Mensual_Zona'));
+            document.getElementById('btn-export-evo-sucursal-png').addEventListener('click', () => exportElementToPng('section-evo-sucursal', 'Evolutivo_Mensual_Sucursal'));
+            document.getElementById('btn-export-evo-asistente-png').addEventListener('click', () => exportElementToPng('section-evo-asistente', 'Evolutivo_Mensual_Asistente'));
+
+            // Filtros Pestaña 1 (Resumen)
+            document.getElementById('filter-zona').addEventListener('change', (e) => {
+                AppState.filters.zona = e.target.value;
+                AppState.asistentesPage = 1;
+                updateOficinaFilterOptions();
+                renderAll();
+            });
+
+            document.getElementById('filter-oficina').addEventListener('change', (e) => {
+                AppState.filters.oficina = e.target.value;
+                AppState.asistentesPage = 1;
+                renderAll();
+            });
+
+            document.getElementById('filter-mes').addEventListener('change', (e) => {
+                AppState.filters.mes = e.target.value;
+                AppState.asistentesPage = 1;
+                renderAll();
+            });
+
+            document.getElementById('filter-anio').addEventListener('change', (e) => {
+                AppState.filters.anio = e.target.value;
+                AppState.asistentesPage = 1;
+                renderAll();
+            });
+
+            document.getElementById('btn-clear-filters').addEventListener('click', () => {
+                AppState.filters.zona = 'ALL';
+                AppState.filters.oficina = 'ALL';
+                AppState.filters.mes = 'ALL';
+                AppState.filters.anio = 'ALL';
+                AppState.filters.sucursalSearch = '';
+                AppState.filters.asistenteSearch = '';
+                AppState.selectedRowKeys.sucursal = null;
+                AppState.selectedRowKeys.asistente = null;
+                AppState.asistentesPage = 1;
+                document.getElementById('filter-zona').value = 'ALL';
+                document.getElementById('filter-mes').value = 'ALL';
+                document.getElementById('filter-anio').value = 'ALL';
+                document.getElementById('sucursal-search-input').value = '';
+                document.getElementById('asistentes-search-input').value = '';
+                updateOficinaFilterOptions();
+                renderAll();
+            });
+
+            document.getElementById('sucursal-search-input').addEventListener('input', (e) => {
+                AppState.filters.sucursalSearch = e.target.value;
+                renderSucursalTable(getZoneOnlyOficinas());
+            });
+
+            document.getElementById('asistentes-search-input').addEventListener('input', (e) => {
+                AppState.filters.asistenteSearch = e.target.value;
+                AppState.asistentesPage = 1;
+                renderAsistentesSection(getFilteredBdRecords());
+            });
+
+            document.getElementById('asistentes-sort-select').addEventListener('change', (e) => {
+                AppState.filters.asistenteSort = e.target.value;
+                AppState.asistentesPage = 1;
+                renderAsistentesSection(getFilteredBdRecords());
+            });
+
+            // Filtros Pestaña 2 (Evolutivo Mensual)
+            document.getElementById('evo-filter-zona').addEventListener('change', (e) => {
+                AppState.evoFilters.zona = e.target.value;
+                updateEvoSucursalOptions();
+                updateEvoAsistenteOptions();
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('evo-filter-sucursal').addEventListener('change', (e) => {
+                AppState.evoFilters.sucursal = e.target.value;
+                updateEvoAsistenteOptions();
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('evo-filter-asistente').addEventListener('change', (e) => {
+                AppState.evoFilters.asistente = e.target.value;
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('btn-evo-clear-filters').addEventListener('click', () => {
+                AppState.evoFilters.zona = 'ALL';
+                AppState.evoFilters.sucursal = 'ALL';
+                AppState.evoFilters.asistente = 'ALL';
+                AppState.evoFilters.sucursalSearch = '';
+                AppState.evoFilters.asistenteSearch = '';
+                AppState.selectedRowKeys.evoZona = null;
+                AppState.selectedRowKeys.evoSucursal = null;
+                AppState.selectedRowKeys.evoAsistente = null;
+                document.getElementById('evo-filter-zona').value = 'ALL';
+                document.getElementById('evo-sucursal-search').value = '';
+                document.getElementById('evo-asistente-search').value = '';
+                updateEvoSucursalOptions();
+                updateEvoAsistenteOptions();
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('evo-sucursal-search').addEventListener('input', (e) => {
+                AppState.evoFilters.sucursalSearch = e.target.value;
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('evo-asistente-search').addEventListener('input', (e) => {
+                AppState.evoFilters.asistenteSearch = e.target.value;
+                renderEvolutivoTab();
+            });
+
+            syncFromGoogleSheet({ silentToast: true });
+            startAutoRefreshTimer();
+        });
+    </script>
 </body>
 </html>
