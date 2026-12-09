@@ -60,11 +60,6 @@
         .dash-table tbody tr {
             border-bottom: 1px solid #e2e8f0;
         }
-        .dash-table tbody tr.selected-row,
-        .dash-table tbody tr.selected-row > td {
-            background-color: #f5ebf7 !important;
-            box-shadow: inset 4px 0 0 #4b1d52;
-        }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
@@ -171,7 +166,7 @@
                 Experiencia Clientes
             </h1>
             <p class="text-sm font-semibold text-slate-600 mt-1">
-                Análisis Experiencia de Clientes • Comentarios, experiencia y NPS
+                Análisis Experiencia de Clientes • Comentarios, experiencia y nps
             </p>
 
             <p id="initial-gs-msg" class="text-sm text-slate-500 mt-3 max-w-lg mx-auto leading-relaxed">
@@ -203,9 +198,7 @@
     <!-- CONTENIDO PRINCIPAL DEL INFORME -->
     <main id="dashboard-wrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-5 bg-[#f4f5f8]">
 
-        <!-- =========================================================================
-             1. ENCABEZADO EJECUTIVO (TOTAL PAIS Y ZONAS - COLUMNA 24 "NPS ATENCIÓN")
-             ========================================================================= -->
+        <!-- 1. ENCABEZADO EJECUTIVO (TOTAL PAIS Y ZONAS - COLUMNA 24 "NPS ATENCIÓN") -->
         <section class="rounded-2xl bg-gradient-to-r from-[#2e1033] via-[#4b1d52] to-[#6a2875] text-white p-5 sm:p-7 shadow-md border border-[#3b1542]">
             <div class="flex flex-col gap-5">
                 <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
@@ -235,10 +228,10 @@
                     </div>
                 </div>
 
-                <!-- 5 Tarjetas de Resumen Zonal y Total País (Columna 24 "NPS ATENCIÓN") -->
+                <!-- 5 Tarjetas de Resumen Zonal y Total País -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     <div id="hdr-card-total-pais" class="rounded-xl p-3.5 text-center border transition-all bg-white/10 border-white/20">
-                        <span class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Total País</span>
+                        <span id="hdr-label-total-pais" class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Total País</span>
                         <span id="hdr-nps-total-pais" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">0.0%</span>
                         <span id="hdr-sub-total-pais" class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">Meta: 46.0%</span>
                     </div>
@@ -246,25 +239,25 @@
                     <div id="hdr-card-norte" class="rounded-xl p-3.5 text-center border transition-all bg-white/10 border-white/20">
                         <span class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Zona Norte</span>
                         <span id="hdr-nps-norte" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">0.0%</span>
-                        <span id="hdr-sub-norte" class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">NORTE</span>
+                        <span class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">NORTE</span>
                     </div>
 
                     <div id="hdr-card-centro" class="rounded-xl p-3.5 text-center border transition-all bg-white/10 border-white/20">
                         <span class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Zona Centro</span>
                         <span id="hdr-nps-centro" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">0.0%</span>
-                        <span id="hdr-sub-centro" class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">CENTRO</span>
+                        <span class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">CENTRO</span>
                     </div>
 
                     <div id="hdr-card-santiago" class="rounded-xl p-3.5 text-center border transition-all bg-white/10 border-white/20">
                         <span class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Zona Santiago</span>
                         <span id="hdr-nps-santiago" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">0.0%</span>
-                        <span id="hdr-sub-santiago" class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">SANTIAGO</span>
+                        <span class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">SANTIAGO</span>
                     </div>
 
                     <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 rounded-xl p-3.5 text-center border transition-all bg-white/10 border-white/20">
                         <span class="block text-[11px] font-bold uppercase tracking-wider text-purple-100">NPS Zona Sur</span>
                         <span id="hdr-nps-sur" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums">0.0%</span>
-                        <span id="hdr-sub-sur" class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">SUR</span>
+                        <span class="block text-[10.5px] opacity-85 mt-0.5 tabular-nums">SUR</span>
                     </div>
                 </div>
             </div>
@@ -279,10 +272,6 @@
                     </label>
                     <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
                         <option value="ALL">Todas las Zonas</option>
-                        <option value="NORTE">NORTE</option>
-                        <option value="CENTRO">CENTRO</option>
-                        <option value="SANTIAGO">SANTIAGO</option>
-                        <option value="SUR">SUR</option>
                     </select>
                 </div>
 
@@ -306,11 +295,9 @@
             </div>
         </section>
 
-        <!-- =========================================================================
-             2. TARJETAS KPI (FILAS 10 A 55 DE "Seguimiento Experiencia Cliente")
-             ========================================================================= -->
+        <!-- 2. TARJETAS KPI (FILAS 10 A 55 DE "Seguimiento Experiencia Cliente") -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
-            <!-- KPI 1: NPS (Columna 24 "NPS ATENCIÓN") -->
+            <!-- KPI 1: NPS Atención -->
             <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#4b1d52] flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-[#4b1d52]">NPS Atención</span>
@@ -319,10 +306,10 @@
                 <div class="my-2">
                     <span id="kpi1-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0.0%</span>
                 </div>
-                <p id="kpi1-sub" class="text-[11px] text-slate-500">Cumplimiento meta: 0.0%</p>
+                <p id="kpi1-sub" class="text-[11px] text-slate-500">Cumplimiento vs meta 46%: 0.0%</p>
             </article>
 
-            <!-- KPI 2: Encuestas (Columna 23 "Total Encuestas Atenc% FONO") -->
+            <!-- KPI 2: Encuestas -->
             <article class="card-surface p-4 border-t-4 border-t-slate-700 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Encuestas</span>
@@ -334,7 +321,7 @@
                 <p id="kpi2-sub" class="text-[11px] text-slate-500">Total encuestas evaluadas</p>
             </article>
 
-            <!-- KPI 3: Promotores (Columna 20 "Promotor Atenc% FONO") -->
+            <!-- KPI 3: Promotores -->
             <article class="card-surface p-4 border-t-4 border-t-emerald-500 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Promotores</span>
@@ -343,10 +330,10 @@
                 <div class="my-2">
                     <span id="kpi3-value" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Notas 9 y 10 (Promotor)</p>
+                <p class="text-[11px] text-slate-500">Promotor Atenc% FONO</p>
             </article>
 
-            <!-- KPI 4: Pasivos (Columna 21 "Pasivo Atenc% FONO") -->
+            <!-- KPI 4: Pasivos -->
             <article class="card-surface p-4 border-t-4 border-t-amber-500 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Pasivos</span>
@@ -355,10 +342,10 @@
                 <div class="my-2">
                     <span id="kpi4-value" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Notas 7 y 8 (Neutro)</p>
+                <p class="text-[11px] text-slate-500">Pasivo Atenc% FONO</p>
             </article>
 
-            <!-- KPI 5: Detractores (Columna 22 "Detractor Atenc% FONO") -->
+            <!-- KPI 5: Detractores -->
             <article class="card-surface p-4 border-t-4 border-t-rose-500 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Detractores</span>
@@ -367,13 +354,11 @@
                 <div class="my-2">
                     <span id="kpi5-value" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Notas 0 a 6 (Detractor)</p>
+                <p class="text-[11px] text-slate-500">Detractor Atenc% FONO</p>
             </article>
         </section>
 
-        <!-- =========================================================================
-             3. DISTRIBUCIÓN DE SATISFACCIÓN (BARRAS HORIZONTALES DE PROGRESO)
-             ========================================================================= -->
+        <!-- 3. DISTRIBUCIÓN DE SATISFACCIÓN -->
         <section class="card-surface p-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
@@ -386,7 +371,6 @@
             </div>
 
             <div class="space-y-4">
-                <!-- Promotor -->
                 <div>
                     <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
                         <span class="font-bold text-emerald-800 flex items-center gap-2">
@@ -402,7 +386,6 @@
                     </div>
                 </div>
 
-                <!-- Pasivo -->
                 <div>
                     <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
                         <span class="font-bold text-amber-800 flex items-center gap-2">
@@ -418,7 +401,6 @@
                     </div>
                 </div>
 
-                <!-- Detractor -->
                 <div>
                     <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
                         <span class="font-bold text-rose-800 flex items-center gap-2">
@@ -436,9 +418,7 @@
             </div>
         </section>
 
-        <!-- =========================================================================
-             4. TABLA POR OFICINA ("NPS por Sucursal")
-             ========================================================================= -->
+        <!-- 4. TABLA POR OFICINA ("NPS por Sucursal") -->
         <section id="section-nps-sucursal" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
@@ -475,11 +455,8 @@
             </div>
         </section>
 
-        <!-- =========================================================================
-             5. COMENTARIOS PROMOTORES Y DETRACTORES (TOP 5 DINÁMICO DESDE BD_NPS_ISN)
-             ========================================================================= -->
+        <!-- 5. COMENTARIOS PROMOTORES Y DETRACTORES (TOP 5 DINÁMICO DESDE BD_NPS_ISN) -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- Top 5 Temas Comentarios Promotores -->
             <div class="card-surface p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
@@ -496,7 +473,6 @@
                 </div>
             </div>
 
-            <!-- Top 5 Temas Comentarios Detractores -->
             <div class="card-surface p-5 flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
@@ -514,9 +490,7 @@
             </div>
         </section>
 
-        <!-- =========================================================================
-             6. ASISTENTES COMERCIALES (BD_NPS_ISN) + TOP 5 PROMOTORES Y DETRACTORES
-             ========================================================================= -->
+        <!-- 6. ASISTENTES COMERCIALES (BD_NPS_ISN) + TOP 5 PROMOTORES Y DETRACTORES -->
         <section id="section-asistentes" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
@@ -598,7 +572,7 @@
             spreadsheetId: '1SJKiHxbnOpVu0eVRGbLMt92CHAjsG5GDqoCga1K57aY',
             sheetSeguimiento: 'Seguimiento Experiencia Cliente',
             sheetDetalle: 'BD_NPS_ISN',
-            metaNpsAtencion: 46.0, // 46%
+            metaNpsAtencion: 46.0,
             autoRefreshMinutes: 5,
             timerId: null,
             isSyncing: false
@@ -611,12 +585,9 @@
             hasData: false,
             sourceLabel: '',
             periodoTexto: '',
-            // Datos de hoja "Seguimiento Experiencia Cliente"
-            zonasSummary: new Map(), // 'NORTE', 'CENTRO', 'SANTIAGO', 'SUR', 'TOTAL PAIS'
-            oficinasRows: [],        // Filas 10 a 55
-            // Datos de hoja "BD_NPS_ISN"
+            zonasSummary: new Map(),
+            oficinasRows: [],
             encuestasDetalle: [],
-            // Filtros activos
             filters: {
                 zona: 'ALL',
                 oficina: 'ALL',
@@ -714,7 +685,6 @@
             return Number.isFinite(parsed) ? parsed : 0;
         }
 
-        /* Semáforo condicional según porcentaje de NPS (Meta = 46%) */
         function getNpsSemaphoreClasses(npsPct, isDarkHeader = false) {
             if (npsPct >= Config.metaNpsAtencion) {
                 return isDarkHeader
@@ -731,7 +701,6 @@
                 : 'bg-rose-50 text-rose-700 border-rose-200';
         }
 
-        /* Semáforo condicional según porcentaje de cumplimiento (100% = meta cumplida) */
         function getComplianceBadgeClasses(cumplPct) {
             if (cumplPct >= 100) {
                 return 'bg-emerald-100 text-emerald-800 border border-emerald-300';
@@ -877,9 +846,7 @@
             if (btnHero) btnHero.disabled = loading;
             if (iconGs) iconGs.classList.toggle('animate-spin', loading);
             if (textGs) {
-                textGs.textContent = loading
-                    ? 'Sincronizando...'
-                    : (AppState.hasData ? 'Sincronizar Google Sheet' : 'Sincronizar Google Sheet');
+                textGs.textContent = loading ? 'Sincronizando...' : 'Sincronizar Google Sheet';
             }
         }
 
@@ -953,17 +920,6 @@
 
         /* =========================================================================
            PARSER HOJA 1: "Seguimiento Experiencia Cliente"
-           - Columnas (1-based -> 0-based):
-             Col 3 (idx 2): ZONA
-             Col 5 (idx 4): Oficina
-             Col 20 (idx 19): Promotor Atenc% FONO
-             Col 21 (idx 20): Pasivo Atenc% FONO
-             Col 22 (idx 21): Detractor Atenc% FONO
-             Col 23 (idx 22): Total Encuestas Atenc% FONO
-             Col 24 (idx 23): NPS ATENCIÓN
-             Col 25 (idx 24): Cumplimiento
-           - Filas 5 a 9 (idx 4 a 8): Resumen por Zona y TOTAL PAIS
-           - Filas 10 a 55 (idx 9 a 54): Detalle por Oficina / Sucursal
            ========================================================================= */
         function parseSeguimientoSheet(worksheet) {
             const zonasSummary = new Map();
@@ -975,7 +931,6 @@
             const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: true });
             if (!matrix || matrix.length === 0) return { zonasSummary, oficinasRows, periodoTexto };
 
-            // Extraer período de fila 1 (Inicio / Fin) si existe
             if (matrix[0]) {
                 const ini = String(matrix[0][2] ?? '').trim();
                 const fin = String(matrix[0][4] ?? '').trim();
@@ -984,8 +939,7 @@
                 }
             }
 
-            // Localizar dinámicamente la fila de encabezados ("Oficina", "NPS ATENCIÓN") para máxima resiliencia
-            let headerRowIdx = 3; // Fila 4 por defecto
+            let headerRowIdx = 3;
             for (let r = 0; r < Math.min(matrix.length, 10); r++) {
                 const normRow = (matrix[r] || []).map(c => normalizeText(c));
                 if (normRow.includes('oficina') && normRow.some(c => c.includes('nps atencion'))) {
@@ -1010,11 +964,10 @@
             const idxDet = findCol(['detractor atenc% fono', 'detractor atenc fono'], 21);
             const idxTotalEnc = findCol(['total encuestas atenc% fono', 'total encuestas atenc fono'], 22);
             const idxNpsAtencion = findCol(['nps atencion'], 23);
-            const idxCumplimiento = 24; // Columna 25 ("Cumplimiento" inmediata a NPS ATENCIÓN)
+            const idxCumplimiento = 24;
 
             const summaryKeys = new Set(['CENTRO', 'NORTE', 'SANTIAGO', 'SUR', 'TOTAL PAIS']);
 
-            // 1. Extraer resumen de Zonas y TOTAL PAIS (filas previas a fila 10 / idx 9)
             for (let r = headerRowIdx + 1; r < Math.min(matrix.length, 9); r++) {
                 const row = matrix[r] || [];
                 const rawOficina = String(row[idxOficina] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
@@ -1030,7 +983,7 @@
                     if (String(row[idxNpsAtencion] ?? '').trim() === '' && total > 0) {
                         npsAtencion = ((prom - det) / total) * 100;
                     }
-                    const cumplCol25 = parsePctCell(row[idxCumplimiento]);
+                    const cumpl_col25 = parsePctCell(row[idxCumplimiento]);
 
                     zonasSummary.set(key, {
                         nombre: key,
@@ -1039,12 +992,11 @@
                         detractores: det,
                         encuestas: total,
                         npsAtencion,
-                        cumplimientoCol25: cumplCol25
+                        cumplimiento_col25
                     });
                 }
             }
 
-            // 2. Extraer filas 10 a 55 (índices 9 a 54 inclusive)
             const startIdx = Math.max(9, headerRowIdx + 1);
             const endIdx = Math.min(matrix.length - 1, 54);
 
@@ -1069,9 +1021,8 @@
                     npsAtencion = ((prom - det) / total) * 100;
                 }
 
-                const cumplCol25 = parsePctCell(row[idxCumplimiento]);
-                // Cumplimiento calculado contra la meta de 46%
-                const cumplMeta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+                const cumpl_col25 = parsePctCell(row[idxCumplimiento]);
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
 
                 oficinasRows.push({
                     rowNumber: r + 1,
@@ -1083,8 +1034,8 @@
                     detractores: det,
                     encuestas: total,
                     npsAtencion,
-                    cumplimientoCol25,
-                    cumplimientoMeta46: cumplMeta46
+                    cumplimiento_col25,
+                    cumplimiento_meta46
                 });
             }
 
@@ -1093,12 +1044,6 @@
 
         /* =========================================================================
            PARSER HOJA 2: "BD_NPS_ISN"
-           Columnas clave:
-           - Zona
-           - Nombre_Canal (Oficina / Sucursal)
-           - Asistente/Ejecutivo
-           - COMENTARIOS
-           - NPS_PROMOTORES, NPS_PASIVOS, NPS_DETRACTORES
            ========================================================================= */
         function parseBdNpsIsnSheet(worksheet) {
             const records = [];
@@ -1142,7 +1087,6 @@
                 let pas = parseNumberFlexible(row[idxPas]);
                 let det = parseNumberFlexible(row[idxDet]);
 
-                // Respaldo con Nota_NPS si las columnas bandera vinieran vacías
                 if (prom === 0 && pas === 0 && det === 0 && String(row[idxNotaNps] ?? '').trim() !== '') {
                     const nota = parseNumberFlexible(row[idxNotaNps]);
                     if (nota >= 9) prom = 1;
@@ -1213,7 +1157,6 @@
             AppState.oficinasRows = segParsed.oficinasRows;
             AppState.encuestasDetalle = bdRecords;
 
-            // Mostrar dashboard
             document.getElementById('empty-state-panel').classList.add('hidden');
             document.getElementById('dashboard-wrapper').classList.remove('hidden');
             document.getElementById('btn-export-full-png').disabled = false;
@@ -1240,7 +1183,6 @@
 
         function populateFilters() {
             const zonaSelect = document.getElementById('filter-zona');
-            const oficinaSelect = document.getElementById('filter-oficina');
 
             const orderedZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
             const extraZones = [...new Set(AppState.oficinasRows.map(r => r.zona).filter(z => z && z !== 'SIN ZONA' && !orderedZones.includes(z)))].sort();
@@ -1278,7 +1220,6 @@
             }
         }
 
-        /* Filas filtradas de la hoja "Seguimiento Experiencia Cliente" (filas 10 a 55) */
         function getFilteredOficinas() {
             const { zona, oficina } = AppState.filters;
             return AppState.oficinasRows.filter(r =>
@@ -1287,7 +1228,6 @@
             );
         }
 
-        /* Encuestas filtradas de la hoja "BD_NPS_ISN" sincronizadas por Zona y Oficina */
         function getFilteredBdRecords() {
             const { zona, oficina } = AppState.filters;
             const targetKey = oficina !== 'ALL' ? cleanOfficeKey(oficina) : '';
@@ -1321,21 +1261,17 @@
             renderAsistentesSection(filteredBd);
         }
 
-        /* 1. Encabezado Ejecutivo */
         function renderExecutiveHeader(filteredOficinas) {
             const { zona, oficina } = AppState.filters;
 
-            // Contexto superior
             const ctxParts = [];
             ctxParts.push(`Zona: ${zona === 'ALL' ? 'TODAS' : zona}`);
             if (oficina !== 'ALL') ctxParts.push(`Oficina: ${oficina}`);
             document.getElementById('header-context-badge').textContent = ctxParts.join(' • ');
 
-            // Obtener valores de Zonas desde filas superiores de "Seguimiento Experiencia Cliente"
             const getZoneNps = (zoneName) => {
                 const entry = AppState.zonasSummary.get(zoneName);
                 if (entry) return entry.npsAtencion;
-                // Fallback calculado desde oficinas si no estuviera la fila de zona
                 const zRows = AppState.oficinasRows.filter(r => r.zona === zoneName);
                 const prom = zRows.reduce((s, r) => s + r.promotores, 0);
                 const det = zRows.reduce((s, r) => s + r.detractores, 0);
@@ -1348,7 +1284,6 @@
             const npsSantiago = getZoneNps('SANTIAGO');
             const npsSur = getZoneNps('SUR');
 
-            // Total País responde al contexto de filtros (si no hay filtros, usa fila TOTAL PAIS de la hoja)
             let npsTotalContext = 0;
             let totalLabel = 'NPS Total País';
             if (zona === 'ALL' && oficina === 'ALL' && AppState.zonasSummary.has('TOTAL PAIS')) {
@@ -1370,7 +1305,7 @@
                 card.className = `rounded-xl p-3.5 text-center border transition-all ${semClasses}${ringClass}`;
             };
 
-            document.querySelector('#hdr-card-total-pais span').textContent = totalLabel;
+            document.getElementById('hdr-label-total-pais').textContent = totalLabel;
             applyHeaderCard('hdr-card-total-pais', 'hdr-nps-total-pais', npsTotalContext, false);
             applyHeaderCard('hdr-card-norte', 'hdr-nps-norte', npsNorte, zona === 'NORTE');
             applyHeaderCard('hdr-card-centro', 'hdr-nps-centro', npsCentro, zona === 'CENTRO');
@@ -1378,15 +1313,12 @@
             applyHeaderCard('hdr-card-sur', 'hdr-nps-sur', npsSur, zona === 'SUR');
         }
 
-        /* 2. Tarjetas KPI (Filas 10 a 55 de "Seguimiento Experiencia Cliente") */
         function renderKpiCards(filteredOficinas) {
             const promotores = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
             const pasivos = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
             const detractores = filteredOficinas.reduce((s, r) => s + r.detractores, 0);
             const encuestas = filteredOficinas.reduce((s, r) => s + r.encuestas, 0);
 
-            // Si hay 1 sola oficina seleccionada, usamos directamente su valor de columna 24 ("NPS ATENCIÓN");
-            // si hay múltiples oficinas filtradas, calculamos el NPS ponderado de ese subconjunto ((Prom - Det) / Encuestas)
             let npsPct = 0;
             if (filteredOficinas.length === 1) {
                 npsPct = filteredOficinas[0].npsAtencion;
@@ -1436,7 +1368,6 @@
             document.getElementById('kpi5-pct-badge').textContent = formatPct(detPct);
         }
 
-        /* 3. Distribución de Satisfacción */
         function renderSatisfactionDistribution(filteredOficinas) {
             const prom = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
             const pas = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
@@ -1462,7 +1393,6 @@
             document.getElementById('dist-det-bar').style.width = `${Math.min(100, Math.max(0, detPct))}%`;
         }
 
-        /* 4. Tabla por Oficina ("NPS por Sucursal") */
         function renderSucursalTable(filteredOficinas) {
             const searchQuery = normalizeText(AppState.filters.sucursalSearch);
             const rows = filteredOficinas
@@ -1483,8 +1413,8 @@
 
             tbody.innerHTML = rows.map(r => {
                 const npsBadge = getNpsSemaphoreClasses(r.npsAtencion, false);
-                const cumpl25Badge = getComplianceBadgeClasses(r.cumplimientoCol25);
-                const cumplMetaBadge = getComplianceBadgeClasses(r.cumplimientoMeta46);
+                const cumpl25Badge = getComplianceBadgeClasses(r.cumplimiento_col25);
+                const cumplMetaBadge = getComplianceBadgeClasses(r.cumplimiento_meta46);
 
                 return `
                     <tr class="hover:bg-purple-50/50 transition-colors">
@@ -1500,12 +1430,12 @@
                         </td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cumpl25Badge}">
-                                ${formatPct(r.cumplimientoCol25)}
+                                ${formatPct(r.cumplimiento_col25)}
                             </span>
                         </td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cumplMetaBadge}">
-                                ${formatPct(r.cumplimientoMeta46)}
+                                ${formatPct(r.cumplimiento_meta46)}
                             </span>
                         </td>
                     </tr>
@@ -1517,7 +1447,7 @@
             const totDet = rows.reduce((s, r) => s + r.detractores, 0);
             const totEnc = rows.reduce((s, r) => s + r.encuestas, 0);
             const totNps = totEnc > 0 ? ((totProm - totDet) / totEnc) * 100 : 0;
-            const totCumpl25 = rows.reduce((s, r) => s + r.cumplimientoCol25, 0) / rows.length;
+            const totCumpl25 = rows.reduce((s, r) => s + r.cumplimiento_col25, 0) / rows.length;
             const totCumplMeta46 = (totNps / Config.metaNpsAtencion) * 100;
 
             tfoot.innerHTML = `
@@ -1534,7 +1464,6 @@
             `;
         }
 
-        /* 5. Comentarios Promotores y Detractores (Top 5 Dinámico desde BD_NPS_ISN) */
         function computeTopCommentThemes(records, isPromoter) {
             const matching = records.filter(r =>
                 (isPromoter ? r.promotor === 1 : r.detractor === 1) &&
@@ -1546,7 +1475,6 @@
             const groups = new Map();
 
             for (const item of matching) {
-                // Normalización dinámica para agrupar variantes de mayúsculas/acentos preservando el texto real de la hoja
                 const key = normalizeText(item.comentario);
                 if (!groups.has(key)) {
                     const cleanLabel = item.comentario.charAt(0).toUpperCase() + item.comentario.slice(1);
@@ -1610,7 +1538,6 @@
             renderBars('det-topics-container', detData.top5, 'bg-rose-500', 'text-rose-700');
         }
 
-        /* 6. Asistentes Comerciales + Top 5 Promotores y Top 5 Detractores */
         function aggregateAsistentes(filteredBd) {
             const map = new Map();
 
@@ -1655,7 +1582,6 @@
         function renderAsistentesSection(filteredBd) {
             const allAsistentes = aggregateAsistentes(filteredBd);
 
-            // Top 5 Mayor Número de Promotores
             const top5Prom = [...allAsistentes]
                 .filter(a => a.promotores > 0)
                 .sort((a, b) => b.promotores - a.promotores || a.detractores - b.detractores)
@@ -1677,7 +1603,6 @@
                     </div>
                 `).join('');
 
-            // Top 5 Mayor Número de Detractores
             const top5Det = [...allAsistentes]
                 .filter(a => a.detractores > 0)
                 .sort((a, b) => b.detractores - a.detractores || a.promotores - b.promotores)
@@ -1699,7 +1624,6 @@
                     </div>
                 `).join('');
 
-            // Filtrado y ordenamiento de la tabla general de Asistentes Comerciales
             const searchQuery = normalizeText(AppState.filters.asistenteSearch);
             const sortKey = AppState.filters.asistenteSort;
 
@@ -1820,11 +1744,9 @@
            EVENTOS E INICIALIZACIÓN
            ========================================================================= */
         document.addEventListener('DOMContentLoaded', () => {
-            // Sincronización Google Sheets
             document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
             document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
 
-            // Carga de archivo local
             const localInput = document.getElementById('local-file-input');
             document.getElementById('btn-upload-local').addEventListener('click', () => localInput.click());
             document.getElementById('btn-hero-upload-local').addEventListener('click', () => localInput.click());
@@ -1835,7 +1757,6 @@
                 }
             });
 
-            // Auto-refresh
             document.getElementById('auto-refresh-select').addEventListener('change', (e) => {
                 Config.autoRefreshMinutes = Number(e.target.value) || 0;
                 startAutoRefreshTimer();
@@ -1847,12 +1768,10 @@
                 );
             });
 
-            // Exportación PNG
             document.getElementById('btn-export-full-png').addEventListener('click', () => exportElementToPng('dashboard-wrapper', 'Experiencia_Clientes_Informe'));
             document.getElementById('btn-export-sucursal-png').addEventListener('click', () => exportElementToPng('section-nps-sucursal', 'NPS_por_Sucursal'));
             document.getElementById('btn-export-asistentes-png').addEventListener('click', () => exportElementToPng('section-asistentes', 'Asistentes_Comerciales'));
 
-            // Filtros Zona y Oficina
             document.getElementById('filter-zona').addEventListener('change', (e) => {
                 AppState.filters.zona = e.target.value;
                 AppState.asistentesPage = 1;
@@ -1879,7 +1798,6 @@
                 renderAll();
             });
 
-            // Buscadores y ordenamiento de tablas
             document.getElementById('sucursal-search-input').addEventListener('input', (e) => {
                 AppState.filters.sucursalSearch = e.target.value;
                 renderSucursalTable(getFilteredOficinas());
@@ -1897,7 +1815,6 @@
                 renderAsistentesSection(getFilteredBdRecords());
             });
 
-            // Iniciar conexión automática con Google Sheets al abrir
             syncFromGoogleSheet({ silentToast: true });
             startAutoRefreshTimer();
         });
