@@ -716,7 +716,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Zona</h2>
-                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado únicamente por el filtro <strong class="text-slate-700">Zona</strong> • Haz clic en una fila para destacarla y filtrar su gráfico</p>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado únicamente por el filtro <strong class="text-slate-700">Zona</strong> • Haz clic en una fila para filtrar el gráfico</p>
                     </div>
                     <button id="btn-export-evo-zona-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition self-start sm:self-auto">
                         <span>PNG Zona</span>
@@ -751,7 +751,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Sucursal</h2>
-                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para destacarla y filtrar su gráfico</p>
+                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para filtrar el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-sucursal-search" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -789,7 +789,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Asistente Comercial</h2>
-                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona, Sucursal y Asistente Comercial</strong> • Haz clic en una fila para destacarla y filtrar su gráfico</p>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona, Sucursal y Asistente Comercial</strong> • Haz clic en una fila para filtrar el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-asistente-search" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -894,7 +894,7 @@
                 .trim()
                 .toLowerCase()
                 .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[̀-ͯ]/g, '')
                 .replace(/\s+/g, ' ');
         }
 
@@ -937,7 +937,7 @@
                 return 0;
             }
 
-            str = str.replace(/[$%\s\u00a0]/g, '');
+            str = str.replace(/[$%\s ]/g, '');
             if (!str) return 0;
 
             const hasComma = str.includes(',');
@@ -2483,7 +2483,6 @@
         function buildMonthlySeriesMatrix(records, periods, groupFn, extraColsFn, seedItems = []) {
             const groups = new Map();
 
-            // Pre-poblar entidades base (por ejemplo, todas las sucursales de la zona)
             for (const seed of seedItems) {
                 if (!seed.key || groups.has(seed.key)) continue;
                 groups.set(seed.key, {
@@ -2566,7 +2565,6 @@
             document.getElementById('evo-header-context').textContent =
                 `Zona: ${zona === 'ALL' ? 'TODAS' : zona} • Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} • Asistente: ${asistente === 'ALL' ? 'TODOS' : asistente} • Meta: 46.0%`;
 
-            // Encabezado afectado por TODOS los filtros (Zona + Sucursal + Asistente Comercial)
             const filteredAll = AppState.encuestasDetalle.filter(rec => {
                 if (zona !== 'ALL' && rec.zona !== zona) return false;
                 if (!matchesSucursal(rec, targetSucKey)) return false;
@@ -2808,7 +2806,6 @@
                 return;
             }
 
-            // Si la fila seleccionada ya no existe en el conjunto filtrado, limpiarla
             let selectedKey = AppState.selectedRowKeys[rowHighlightKey];
             if (selectedKey && !rows.some(r => `${r.key}__${r.extra || ''}` === selectedKey)) {
                 AppState.selectedRowKeys[rowHighlightKey] = null;
@@ -2874,7 +2871,6 @@
                 </tr>
             `;
 
-            // Al hacer clic en cualquier fila, destaca la fila y filtra el gráfico correspondiente
             bindRowHighlighting(tableId, rowHighlightKey, (newSelectedKey) => {
                 updateChartForSection({
                     periods,
@@ -2942,7 +2938,7 @@
                 maxChartSeries: 10
             });
 
-            // 3. SUCURSAL: Solo afectada por filtro Zona y Sucursal (muestra TODAS las sucursales)
+            // 3. SUCURSAL: Afectada por filtro Zona y Sucursal (muestra TODAS las sucursales)
             const seedSucursales = AppState.oficinasRows
                 .filter(r => {
                     if (zona !== 'ALL' && r.zona !== zona) return false;
@@ -2975,7 +2971,7 @@
                 });
 
             document.getElementById('evo-sucursal-subtitle').innerHTML =
-                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para destacarla y filtrar su gráfico`;
+                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para filtrar el gráfico`;
 
             const defaultSucChartTitle = sucursal !== 'ALL'
                 ? `Tendencia Mensual NPS Atención • Sucursal: ${sucursal} (Meta: 46.0%)`
