@@ -1034,7 +1034,7 @@
                     detractores: det,
                     encuestas: total,
                     npsAtencion,
-                    cumplimiento_col25,
+                    cumpl_col25,
                     cumplimiento_meta46
                 });
             }
@@ -1413,7 +1413,7 @@
 
             tbody.innerHTML = rows.map(r => {
                 const npsBadge = getNpsSemaphoreClasses(r.npsAtencion, false);
-                const cumpl25Badge = getComplianceBadgeClasses(r.cumplimiento_col25);
+                const cumpl25Badge = getComplianceBadgeClasses(r.cumpl_col25);
                 const cumplMetaBadge = getComplianceBadgeClasses(r.cumplimiento_meta46);
 
                 return `
@@ -1430,7 +1430,7 @@
                         </td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cumpl25Badge}">
-                                ${formatPct(r.cumplimiento_col25)}
+                                ${formatPct(r.cumpl_col25)}
                             </span>
                         </td>
                         <td class="py-2.5 px-3 text-center tabular-nums">
@@ -1447,7 +1447,7 @@
             const totDet = rows.reduce((s, r) => s + r.detractores, 0);
             const totEnc = rows.reduce((s, r) => s + r.encuestas, 0);
             const totNps = totEnc > 0 ? ((totProm - totDet) / totEnc) * 100 : 0;
-            const totCumpl25 = rows.reduce((s, r) => s + r.cumplimiento_col25, 0) / rows.length;
+            const totCumpl25 = rows.reduce((s, r) => s + r.cumpl_col25, 0) / rows.length;
             const totCumplMeta46 = (totNps / Config.metaNpsAtencion) * 100;
 
             tfoot.innerHTML = `
