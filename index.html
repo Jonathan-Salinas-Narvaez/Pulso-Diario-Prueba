@@ -18,12 +18,14 @@
                         sans: ['"Segoe UI"', 'SegoeUI', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'Arial', 'sans-serif'],
                     },
                     colors: {
-                        navy: {
-                            950: '#051324',
-                            900: '#071b30',
-                            800: '#0c2744',
-                            700: '#12365c',
-                            600: '#194675'
+                        ripley: {
+                            950: '#240b29',
+                            900: '#38123f',
+                            800: '#4b1d52',
+                            700: '#6a2875',
+                            600: '#833291',
+                            100: '#f5ebf7',
+                            50: '#fbf6fc'
                         }
                     }
                 }
@@ -57,6 +59,15 @@
         }
         .dash-table tbody tr {
             border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+        .dash-table tbody tr.row-selected {
+            background-color: #f5ebf7 !important;
+            box-shadow: inset 4px 0 0 #4b1d52;
+        }
+        .dash-table tbody tr.row-selected td:first-child {
+            color: #4b1d52;
+            font-weight: 800;
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -77,7 +88,7 @@
         }
     </style>
 </head>
-<body class="bg-[#f4f5f8] text-slate-800 min-h-screen antialiased selection:bg-[#0c2744] selection:text-white flex flex-col">
+<body class="bg-[#f4f5f8] text-slate-800 min-h-screen antialiased selection:bg-[#4b1d52] selection:text-white flex flex-col">
 
     <!-- Contenedor de Notificaciones Toast -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -89,7 +100,7 @@
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-[#0c2744] text-white p-2.5 rounded-xl shadow-sm">
+                <div class="bg-[#4b1d52] text-white p-2.5 rounded-xl shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
@@ -99,18 +110,18 @@
                         <span class="font-bold text-sm sm:text-base tracking-tight text-slate-900">
                             Experiencia Clientes
                         </span>
-                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-[#0c2744] border border-sky-200">
+                        <span id="status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-[#4b1d52] border border-purple-200">
                             Google Sheets • Conectando...
                         </span>
                     </div>
                     <p id="file-info-text" class="text-xs text-slate-500">
-                        Origen: <strong class="font-semibold text-[#0c2744]">Google Sheets</strong> • Hojas: <strong class="font-semibold text-slate-700">Seguimiento Experiencia Cliente, BD_NPS_ISN</strong>
+                        Origen: <strong class="font-semibold text-[#4b1d52]">Google Sheets</strong> • Hojas: <strong class="font-semibold text-slate-700">Seguimiento Experiencia Cliente, BD_NPS_ISN</strong> • Interacción: <strong class="font-semibold text-[#4b1d52]">TTP</strong>
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#0c2744] hover:bg-[#12365c] text-white shadow-sm transition-all active:scale-95">
+                <button id="btn-sync-gsheet" type="button" title="Sincronizar ahora desde Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white shadow-sm transition-all active:scale-95">
                     <svg id="icon-sync-gs" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
                     </svg>
@@ -118,7 +129,7 @@
                 </button>
 
                 <button id="btn-upload-local" type="button" title="Cargar archivo Excel o CSV desde tu equipo" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4 text-[#0c2744]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#4b1d52]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
                     <span>Cargar Archivo</span>
@@ -126,7 +137,7 @@
 
                 <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs">
                     <span class="font-semibold text-slate-600 hidden sm:inline">Auto:</span>
-                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#0c2744] focus:outline-none cursor-pointer">
+                    <select id="auto-refresh-select" title="Frecuencia de actualización automática desde Google Sheets" class="bg-transparent font-bold text-[#4b1d52] focus:outline-none cursor-pointer">
                         <option value="1">1 min</option>
                         <option value="3">3 min</option>
                         <option value="5" selected>5 min</option>
@@ -150,14 +161,14 @@
     <!-- ESTADO INICIAL -->
     <section id="empty-state-panel" class="flex-1 flex items-center justify-center px-4 py-10">
         <div class="max-w-2xl w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 p-8 sm:p-11 text-center shadow-sm transition-all">
-            <div class="mx-auto w-16 h-16 rounded-2xl bg-sky-50 text-[#0c2744] flex items-center justify-center mb-5">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-purple-50 text-[#4b1d52] flex items-center justify-center mb-5">
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
             </div>
 
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-50 text-[#0c2744] border border-sky-200 mb-3">
-                Google Sheets Live • Seguimiento Experiencia Cliente &amp; BD_NPS_ISN
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-purple-50 text-[#4b1d52] border border-purple-200 mb-3">
+                Google Sheets Live • Seguimiento Experiencia Cliente &amp; BD_NPS_ISN (TTP)
             </span>
 
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -176,7 +187,7 @@
             </div>
 
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-[#0c2744] hover:bg-[#12365c] text-white shadow-sm transition-all active:scale-95">
+                <button id="btn-hero-connect-gs" type="button" class="cursor-pointer inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-[#4b1d52] hover:bg-[#6a2875] text-white shadow-sm transition-all active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
                     </svg>
@@ -184,7 +195,7 @@
                 </button>
 
                 <button id="btn-hero-upload-local" type="button" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 shadow-sm transition-all active:scale-95">
-                    <svg class="w-4 h-4 text-[#0c2744]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#4b1d52]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                     </svg>
                     <span>Cargar Archivo Local</span>
@@ -196,28 +207,28 @@
     <!-- CONTENIDO PRINCIPAL DEL INFORME -->
     <main id="dashboard-wrapper" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 space-y-5 bg-[#f4f5f8]">
 
-        <!-- 1. ENCABEZADO EJECUTIVO (ESTILO IMAGEN ADJUNTA) -->
-        <section class="rounded-2xl bg-gradient-to-r from-[#071b30] via-[#0b2542] to-[#0f3157] text-white p-5 sm:p-7 shadow-md border border-[#173a61]">
+        <!-- 1. ENCABEZADO EJECUTIVO (COLORES CORPORATIVOS BANCO RIPLEY) -->
+        <section class="rounded-2xl bg-gradient-to-r from-[#240b29] via-[#4b1d52] to-[#7c2785] text-white p-5 sm:p-7 shadow-md border border-[#38123f]">
             <div class="flex flex-col gap-5">
                 <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
                             Análisis Experiencia de Clientes
                         </h1>
-                        <p id="header-context-badge" class="text-xs sm:text-sm text-slate-300 font-medium">
-                            Zona: TODAS
+                        <p id="header-context-badge" class="text-xs sm:text-sm text-purple-100/90 font-medium">
+                            Zona: TODAS • Interacción: TTP
                         </p>
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap shrink-0">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0d3b37] border border-emerald-500/40 text-xs font-semibold text-emerald-300">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/40 text-xs font-semibold text-emerald-200">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             <span id="header-sync-text">Google Sheets Live</span>
                         </span>
-                        <span id="header-period-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-[#14304d] border border-slate-500/40 text-xs font-semibold text-slate-100">
+                        <span id="header-period-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-white/15 border border-white/25 text-xs font-semibold text-white">
                             Período: -
                         </span>
-                        <span id="header-offices-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-[#14304d] border border-slate-500/40 text-xs font-semibold uppercase tracking-wider text-slate-100">
+                        <span id="header-offices-badge" class="inline-flex items-center px-3 py-1 rounded-lg bg-[#240b29]/75 border border-purple-300/30 text-xs font-semibold uppercase tracking-wider text-purple-100">
                             0 SUCURSALES
                         </span>
                     </div>
@@ -225,34 +236,34 @@
 
                 <!-- 5 Tarjetas de Resumen Zonal y Total País -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    <div id="hdr-card-total-pais" class="rounded-xl p-3.5 text-center border transition-all bg-[#122e4c]/90 border-slate-500/35">
-                        <span id="hdr-label-total-pais" class="block text-xs font-medium text-slate-200">NPS Total País</span>
-                        <span id="hdr-nps-total-pais" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-sky-300">0.0%</span>
-                        <span id="hdr-sub-total-pais" class="block text-[11px] text-slate-300/85 mt-0.5 tabular-nums">Meta: 46.0%</span>
+                    <div id="hdr-card-total-pais" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
+                        <span id="hdr-label-total-pais" class="block text-xs font-medium text-purple-100">NPS Total País</span>
+                        <span id="hdr-nps-total-pais" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
+                        <span id="hdr-sub-total-pais" class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">Meta: 46.0%</span>
                     </div>
 
-                    <div id="hdr-card-norte" class="rounded-xl p-3.5 text-center border transition-all bg-[#122e4c]/90 border-slate-500/35">
-                        <span class="block text-xs font-medium text-slate-200">NPS Zona Norte</span>
-                        <span id="hdr-nps-norte" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-sky-300">0.0%</span>
-                        <span class="block text-[11px] text-slate-300/85 mt-0.5 tabular-nums">NORTE</span>
+                    <div id="hdr-card-norte" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
+                        <span class="block text-xs font-medium text-purple-100">NPS Zona Norte</span>
+                        <span id="hdr-nps-norte" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
+                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">NORTE</span>
                     </div>
 
-                    <div id="hdr-card-centro" class="rounded-xl p-3.5 text-center border transition-all bg-[#122e4c]/90 border-slate-500/35">
-                        <span class="block text-xs font-medium text-slate-200">NPS Zona Centro</span>
-                        <span id="hdr-nps-centro" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-sky-300">0.0%</span>
-                        <span class="block text-[11px] text-slate-300/85 mt-0.5 tabular-nums">CENTRO</span>
+                    <div id="hdr-card-centro" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
+                        <span class="block text-xs font-medium text-purple-100">NPS Zona Centro</span>
+                        <span id="hdr-nps-centro" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
+                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">CENTRO</span>
                     </div>
 
-                    <div id="hdr-card-santiago" class="rounded-xl p-3.5 text-center border transition-all bg-[#122e4c]/90 border-slate-500/35">
-                        <span class="block text-xs font-medium text-slate-200">NPS Zona Santiago</span>
-                        <span id="hdr-nps-santiago" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-sky-300">0.0%</span>
-                        <span class="block text-[11px] text-slate-300/85 mt-0.5 tabular-nums">SANTIAGO</span>
+                    <div id="hdr-card-santiago" class="rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
+                        <span class="block text-xs font-medium text-purple-100">NPS Zona Santiago</span>
+                        <span id="hdr-nps-santiago" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
+                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">SANTIAGO</span>
                     </div>
 
-                    <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 rounded-xl p-3.5 text-center border transition-all bg-[#122e4c]/90 border-slate-500/35">
-                        <span class="block text-xs font-medium text-slate-200">NPS Zona Sur</span>
-                        <span id="hdr-nps-sur" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-sky-300">0.0%</span>
-                        <span class="block text-[11px] text-slate-300/85 mt-0.5 tabular-nums">SUR</span>
+                    <div id="hdr-card-sur" class="col-span-2 sm:col-span-1 rounded-xl p-3.5 text-center border transition-all bg-[#240b29]/65 border-white/20">
+                        <span class="block text-xs font-medium text-purple-100">NPS Zona Sur</span>
+                        <span id="hdr-nps-sur" class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums text-white">0.0%</span>
+                        <span class="block text-[11px] text-purple-200/85 mt-0.5 tabular-nums">SUR</span>
                     </div>
                 </div>
             </div>
@@ -265,7 +276,7 @@
                     <label for="filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Zona
                     </label>
-                    <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
+                    <select id="filter-zona" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
                         <option value="ALL">Todas las Zonas</option>
                     </select>
                 </div>
@@ -274,7 +285,7 @@
                     <label for="filter-oficina" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Oficina / Sucursal
                     </label>
-                    <select id="filter-oficina" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
+                    <select id="filter-oficina" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
                         <option value="ALL">Todas las Oficinas</option>
                     </select>
                 </div>
@@ -283,7 +294,7 @@
                     <label for="filter-mes" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Mes (Fecha_Interacción)
                     </label>
-                    <select id="filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
+                    <select id="filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
                         <option value="ALL">Todos los Meses</option>
                     </select>
                 </div>
@@ -292,7 +303,7 @@
                     <label for="filter-anio" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                         Año (Fecha_Interacción)
                     </label>
-                    <select id="filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
+                    <select id="filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
                         <option value="ALL">Todos los Años</option>
                     </select>
                 </div>
@@ -311,9 +322,9 @@
         <!-- 2. TARJETAS KPI -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
             <!-- KPI 1: NPS Atención -->
-            <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#0c2744] flex flex-col justify-between">
+            <article id="kpi1-card" class="card-surface p-4 border-t-4 border-t-[#4b1d52] flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#0c2744]">NPS Atención</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-[#4b1d52]">NPS Atención</span>
                     <span id="kpi1-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Meta 46%</span>
                 </div>
                 <div class="my-2">
@@ -326,12 +337,12 @@
             <article class="card-surface p-4 border-t-4 border-t-slate-700 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Encuestas</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">Atenc. FONO</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-[#4b1d52] border border-purple-200">TTP</span>
                 </div>
                 <div class="my-2">
                     <span id="kpi2-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
                 </div>
-                <p id="kpi2-sub" class="text-[11px] text-slate-500">Total encuestas evaluadas</p>
+                <p id="kpi2-sub" class="text-[11px] text-slate-500">Total encuestas TTP evaluadas</p>
             </article>
 
             <!-- KPI 3: Promotores -->
@@ -343,7 +354,7 @@
                 <div class="my-2">
                     <span id="kpi3-value" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Promotor Atenc% FONO</p>
+                <p class="text-[11px] text-slate-500">Promotores TTP</p>
             </article>
 
             <!-- KPI 4: Pasivos -->
@@ -355,7 +366,7 @@
                 <div class="my-2">
                     <span id="kpi4-value" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Pasivo Atenc% FONO</p>
+                <p class="text-[11px] text-slate-500">Pasivos TTP</p>
             </article>
 
             <!-- KPI 5: Detractores -->
@@ -367,7 +378,7 @@
                 <div class="my-2">
                     <span id="kpi5-value" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">0</span>
                 </div>
-                <p class="text-[11px] text-slate-500">Detractor Atenc% FONO</p>
+                <p class="text-[11px] text-slate-500">Detractores TTP</p>
             </article>
         </section>
 
@@ -376,9 +387,9 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Distribución de Satisfacción</h2>
-                    <p class="text-xs text-slate-500">Proporción y volumen de encuestas según clasificación NPS</p>
+                    <p class="text-xs text-slate-500">Proporción y volumen de encuestas TTP según clasificación NPS</p>
                 </div>
-                <span id="dist-total-label" class="text-xs font-bold text-[#0c2744] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
+                <span id="dist-total-label" class="text-xs font-bold text-[#4b1d52] bg-purple-50 border border-purple-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
                     Total: 0 encuestas
                 </span>
             </div>
@@ -431,37 +442,37 @@
             </div>
         </section>
 
-        <!-- 4. TABLA POR OFICINA ("NPS por Sucursal" - SOLO AFECTADA POR FILTRO "ZONA") -->
+        <!-- 4. TABLA POR OFICINA ("NPS por Sucursal" - TODAS LAS SUCURSALES, AFECTADA SOLO POR "ZONA") -->
         <section id="section-nps-sucursal" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">NPS por Sucursal</h2>
-                    <p class="text-xs text-slate-500">Filtrada por Zona • Ordenada de mayor a menor según NPS Atención (Meta referencia: 46.0%)</p>
+                    <p class="text-xs text-slate-500">Todas las sucursales • Filtrada por Zona • Haz clic en cualquier fila para destacarla</p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <input type="text" id="sucursal-search-input" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
-                    <button id="btn-export-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0c2744] hover:bg-[#12365c] text-white transition">
+                    <input type="text" id="sucursal-search-input" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <button id="btn-export-sucursal-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white transition">
                         <span>PNG Tabla</span>
                     </button>
                 </div>
             </div>
 
             <div class="rounded-xl border border-slate-200 overflow-hidden">
-                <div class="overflow-x-auto max-h-[460px]">
-                    <table class="dash-table w-full border-collapse">
+                <div class="overflow-x-auto">
+                    <table id="table-nps-sucursal" class="dash-table w-full border-collapse">
                         <thead class="sticky top-0 z-10">
-                            <tr class="bg-[#0c2744] text-white text-xs font-semibold">
+                            <tr class="bg-[#4b1d52] text-white text-xs font-semibold">
                                 <th class="py-3 px-3 text-center">Oficina / Sucursal</th>
                                 <th class="py-3 px-3 text-center">Zona</th>
-                                <th class="py-3 px-3 text-center">Promotor Atenc% FONO</th>
-                                <th class="py-3 px-3 text-center">Pasivo Atenc% FONO</th>
-                                <th class="py-3 px-3 text-center">Detractor Atenc% FONO</th>
+                                <th class="py-3 px-3 text-center">Promotores TTP</th>
+                                <th class="py-3 px-3 text-center">Pasivos TTP</th>
+                                <th class="py-3 px-3 text-center">Detractores TTP</th>
                                 <th class="py-3 px-3 text-center">NPS Atención</th>
                                 <th class="py-3 px-3 text-center">% Cumplimiento (Meta 46%)</th>
                             </tr>
                         </thead>
                         <tbody id="nps-sucursal-tbody" class="text-xs"></tbody>
-                        <tfoot id="nps-sucursal-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900 sticky bottom-0"></tfoot>
+                        <tfoot id="nps-sucursal-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
                     </table>
                 </div>
             </div>
@@ -480,7 +491,7 @@
                             0 comentarios
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-4">Principales motivos detectados dinámicamente en encuestas promotoras</p>
+                    <p class="text-xs text-slate-500 mb-4">Principales motivos en encuestas TTP promotoras</p>
                     <div id="prom-topics-container" class="space-y-3.5"></div>
                 </div>
             </div>
@@ -496,18 +507,18 @@
                             0 comentarios
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-4">Principales motivos detectados dinámicamente en encuestas detractoras</p>
+                    <p class="text-xs text-slate-500 mb-4">Principales motivos en encuestas TTP detractoras</p>
                     <div id="det-topics-container" class="space-y-3.5"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 6. ASISTENTES COMERCIALES (BD_NPS_ISN) + TOP 5 PROMOTORES Y DETRACTORES -->
+        <!-- 6. ASISTENTES COMERCIALES (BD_NPS_ISN - TTP) + TOP 5 PROMOTORES Y DETRACTORES -->
         <section id="section-asistentes" class="card-surface p-5 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Asistentes Comerciales</h2>
-                    <p class="text-xs text-slate-500">Detalle individual por Asistente/Ejecutivo desde hoja BD_NPS_ISN</p>
+                    <p class="text-xs text-slate-500">Detalle individual por Asistente/Ejecutivo desde BD_NPS_ISN (Interacción: TTP) • Haz clic en una fila para destacarla</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
@@ -520,8 +531,8 @@
                             <option value="nombre">Nombre (A-Z)</option>
                         </select>
                     </div>
-                    <input type="text" id="asistentes-search-input" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0c2744]">
-                    <button id="btn-export-asistentes-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0c2744] hover:bg-[#12365c] text-white transition">
+                    <input type="text" id="asistentes-search-input" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#4b1d52]">
+                    <button id="btn-export-asistentes-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4b1d52] hover:bg-[#6a2875] text-white transition">
                         <span>PNG Tabla</span>
                     </button>
                 </div>
@@ -529,9 +540,9 @@
 
             <div class="rounded-xl border border-slate-200 overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="dash-table w-full border-collapse">
+                    <table id="table-asistentes" class="dash-table w-full border-collapse">
                         <thead>
-                            <tr class="bg-[#0c2744] text-white text-xs font-semibold">
+                            <tr class="bg-[#4b1d52] text-white text-xs font-semibold">
                                 <th class="py-2.5 px-3 text-left">Asistente / Ejecutivo</th>
                                 <th class="py-2.5 px-3 text-center">Oficina</th>
                                 <th class="py-2.5 px-3 text-center">Promotores</th>
@@ -608,6 +619,10 @@
                 sucursalSearch: '',
                 asistenteSearch: '',
                 asistenteSort: 'promotores'
+            },
+            selectedRowKeys: {
+                sucursal: null,
+                asistente: null
             },
             asistentesPage: 1,
             asistentesPageSize: 15
@@ -716,7 +731,6 @@
                 year = dt.getUTCFullYear();
             } else {
                 const str = String(val).trim();
-                // Coincide con DD-MM-YYYY o DD/MM/YYYY o YYYY-MM-DD o YYYY/MM/DD
                 let m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
                 if (m) {
                     day = Number(m[1]);
@@ -814,6 +828,30 @@
                 }
                 if (vid.paused) {
                     vid.play().catch(() => {});
+                }
+            });
+        }
+
+        function bindRowHighlighting(tableId, stateKey) {
+            const table = document.getElementById(tableId);
+            if (!table || table.dataset.highlightBound) return;
+            table.dataset.highlightBound = '1';
+
+            table.addEventListener('click', (e) => {
+                const tr = e.target.closest('tbody tr');
+                if (!tr) return;
+                const rowKey = tr.dataset.rowKey || tr.textContent.trim();
+                const alreadySelected = tr.classList.contains('row-selected');
+
+                table.querySelectorAll('tbody tr.row-selected').forEach(row => {
+                    row.classList.remove('row-selected');
+                });
+
+                if (alreadySelected) {
+                    AppState.selectedRowKeys[stateKey] = null;
+                } else {
+                    tr.classList.add('row-selected');
+                    AppState.selectedRowKeys[stateKey] = rowKey;
                 }
             });
         }
@@ -1028,7 +1066,6 @@
             const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: true });
             if (!matrix || matrix.length === 0) return { zonasSummary, oficinasRows, periodoTexto };
 
-            // Celdas B1 a E1 -> índices de columna 1, 2, 3, 4 en la fila 0
             if (matrix[0]) {
                 const b1ToE1 = [1, 2, 3, 4]
                     .map(idx => formatCellForPeriod(matrix[0][idx]))
@@ -1094,10 +1131,9 @@
                 }
             }
 
+            // Leer todas las filas de oficinas/sucursales sin cortar en fila 55
             const startIdx = Math.max(9, headerRowIdx + 1);
-            const endIdx = Math.min(matrix.length - 1, 54);
-
-            for (let r = startIdx; r <= endIdx; r++) {
+            for (let r = startIdx; r < matrix.length; r++) {
                 const row = matrix[r];
                 if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
 
@@ -1105,7 +1141,7 @@
                 const rawZona = String(row[idxZona] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
                 const upperOf = rawOficina.toUpperCase();
 
-                if (!rawOficina || upperOf === 'OFICINA' || summaryKeys.has(upperOf)) continue;
+                if (!rawOficina || upperOf === 'OFICINA' || upperOf.startsWith('TOTAL') || summaryKeys.has(upperOf)) continue;
 
                 const prom = parseNumberFlexible(row[idxProm]);
                 const pas = parseNumberFlexible(row[idxPas]);
@@ -1138,7 +1174,7 @@
         }
 
         /* =========================================================================
-           PARSER HOJA 2: "BD_NPS_ISN" (INCLUYE Fecha_Interaccion)
+           PARSER HOJA 2: "BD_NPS_ISN" (SOLO INTERACCIÓN == "TTP")
            ========================================================================= */
         function parseBdNpsIsnSheet(worksheet) {
             const records = [];
@@ -1160,6 +1196,7 @@
                 return fallbackIdx;
             };
 
+            const idxInteraccion = findCol(['interaccion', 'interacción'], ['interaccion'], -1);
             const idxFecha = findCol(['fecha_interaccion', 'fecha interaccion', 'fecha'], ['fecha_interaccion', 'fecha'], -1);
             const idxZona = findCol(['zona'], ['zona'], 15);
             const idxCanal = findCol(['nombre_canal', 'nombre canal', 'oficina', 'sucursal'], ['canal', 'oficina'], 16);
@@ -1173,6 +1210,14 @@
             for (let r = 1; r < matrix.length; r++) {
                 const row = matrix[r];
                 if (!Array.isArray(row) || row.length === 0) continue;
+
+                // Contabilizar únicamente filas cuya columna "Interacción" sea "TTP"
+                if (idxInteraccion !== -1) {
+                    const interaccionVal = normalizeText(row[idxInteraccion]);
+                    if (interaccionVal !== 'ttp') {
+                        continue;
+                    }
+                }
 
                 const zona = String(row[idxZona] ?? '').trim().toUpperCase().replace(/\s+/g, ' ');
                 const canalRaw = String(row[idxCanal] ?? '').trim().replace(/\s+/g, ' ');
@@ -1196,6 +1241,7 @@
                 }
 
                 records.push({
+                    interaccion: 'TTP',
                     zona: zona || 'SIN ZONA',
                     canal: canalRaw || 'SIN OFICINA',
                     canalKey: cleanOfficeKey(canalRaw),
@@ -1262,11 +1308,11 @@
             document.getElementById('btn-export-full-png').disabled = false;
 
             const badge = document.getElementById('status-badge');
-            badge.textContent = 'Conectado • Activo';
+            badge.textContent = 'Conectado • TTP';
             badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
 
             document.getElementById('file-info-text').innerHTML =
-                `Origen: <strong class="font-semibold text-[#0c2744]">${sourceLabel}</strong> • Registros BD: <strong class="font-semibold text-slate-700">${formatInt(bdRecords.length)}</strong>`;
+                `Origen: <strong class="font-semibold text-[#4b1d52]">${sourceLabel}</strong> • Encuestas TTP: <strong class="font-semibold text-slate-700">${formatInt(bdRecords.length)}</strong>`;
             document.getElementById('footer-file-name').textContent = sourceLabel;
 
             document.getElementById('header-period-badge').textContent = segParsed.periodoTexto || 'Período: Sin dato (B1:E1)';
@@ -1361,7 +1407,7 @@
             );
         }
 
-        // Filtro completo (Zona + Oficina + Mes + Año) sobre BD_NPS_ISN
+        // Filtro completo (Zona + Oficina + Mes + Año) sobre BD_NPS_ISN (ya filtrada a TTP)
         function getFilteredBdRecords() {
             const { zona, oficina, mes, anio } = AppState.filters;
             const targetKey = oficina !== 'ALL' ? cleanOfficeKey(oficina) : '';
@@ -1384,9 +1430,13 @@
         }
 
         function getMetricsContext(filteredOficinas, filteredBd) {
-            const hasDateFilter = AppState.filters.mes !== 'ALL' || AppState.filters.anio !== 'ALL';
+            const hasBdFilter =
+                AppState.filters.mes !== 'ALL' ||
+                AppState.filters.anio !== 'ALL' ||
+                AppState.filters.oficina !== 'ALL' ||
+                AppState.filters.zona !== 'ALL';
 
-            if (!hasDateFilter) {
+            if (!hasBdFilter && filteredBd.length === 0) {
                 const prom = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
                 const pas = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
                 const det = filteredOficinas.reduce((s, r) => s + r.detractores, 0);
@@ -1417,7 +1467,7 @@
                 detractores: det,
                 encuestas: enc,
                 npsPct,
-                contextLabel: `${formatInt(filteredBd.length)} registros filtrados en BD_NPS_ISN`
+                contextLabel: `${formatInt(filteredBd.length)} encuestas TTP en contexto`
             };
         }
 
@@ -1441,42 +1491,41 @@
         function renderExecutiveHeader(filteredOficinas, metrics, zoneOfficesCount) {
             const { zona, oficina, mes, anio } = AppState.filters;
 
-            const ctxParts = [`Zona: ${zona === 'ALL' ? 'TODAS' : zona}`];
+            const ctxParts = [`Zona: ${zona === 'ALL' ? 'TODAS' : zona}`, 'Interacción: TTP'];
             if (oficina !== 'ALL') ctxParts.push(`Oficina: ${oficina}`);
             if (mes !== 'ALL' || anio !== 'ALL') {
                 const mTxt = mes !== 'ALL' ? mes : 'MM';
                 const aTxt = anio !== 'ALL' ? anio : 'AAAA';
-                ctxParts.push(`Filtro Fecha: ${mTxt}-${aTxt}`);
+                ctxParts.push(`Fecha: ${mTxt}-${aTxt}`);
             }
             document.getElementById('header-context-badge').textContent = ctxParts.join(' • ');
 
             const countForBadge = oficina !== 'ALL' ? filteredOficinas.length : zoneOfficesCount;
             document.getElementById('header-offices-badge').textContent = `${countForBadge} SUCURSALES`;
 
-            const getZoneNps = (zoneName) => {
+            const getZoneNpsFromTtp = (zoneName) => {
+                const zBd = AppState.encuestasDetalle.filter(r => r.zona === zoneName);
+                if (zBd.length > 0) {
+                    const prom = zBd.reduce((s, r) => s + r.promotor, 0);
+                    const det = zBd.reduce((s, r) => s + r.detractor, 0);
+                    const enc = zBd.reduce((s, r) => s + r.promotor + r.pasivo + r.detractor, 0);
+                    return enc > 0 ? ((prom - det) / enc) * 100 : 0;
+                }
                 const entry = AppState.zonasSummary.get(zoneName);
-                if (entry) return entry.npsAtencion;
-                const zRows = AppState.oficinasRows.filter(r => r.zona === zoneName);
-                const prom = zRows.reduce((s, r) => s + r.promotores, 0);
-                const det = zRows.reduce((s, r) => s + r.detractores, 0);
-                const enc = zRows.reduce((s, r) => s + r.encuestas, 0);
-                return enc > 0 ? ((prom - det) / enc) * 100 : 0;
+                return entry ? entry.npsAtencion : 0;
             };
 
-            const npsNorte = getZoneNps('NORTE');
-            const npsCentro = getZoneNps('CENTRO');
-            const npsSantiago = getZoneNps('SANTIAGO');
-            const npsSur = getZoneNps('SUR');
+            const npsNorte = getZoneNpsFromTtp('NORTE');
+            const npsCentro = getZoneNpsFromTtp('CENTRO');
+            const npsSantiago = getZoneNpsFromTtp('SANTIAGO');
+            const npsSur = getZoneNpsFromTtp('SUR');
 
-            let npsTotalContext = 0;
-            let totalLabel = 'NPS Total País';
-            const hasDateFilter = mes !== 'ALL' || anio !== 'ALL';
-
-            if (!hasDateFilter && zona === 'ALL' && oficina === 'ALL' && AppState.zonasSummary.has('TOTAL PAIS')) {
-                npsTotalContext = AppState.zonasSummary.get('TOTAL PAIS').npsAtencion;
-            } else {
-                npsTotalContext = metrics.npsPct;
-                totalLabel = oficina !== 'ALL' ? 'NPS Selección' : (zona !== 'ALL' ? `NPS Total (${zona})` : 'NPS Filtrado');
+            let npsTotalContext = metrics.npsPct;
+            let totalLabel = 'NPS Total País (TTP)';
+            if (oficina !== 'ALL') {
+                totalLabel = 'NPS Selección (TTP)';
+            } else if (zona !== 'ALL') {
+                totalLabel = `NPS ${zona} (TTP)`;
             }
 
             const applyHeaderCard = (cardId, valId, npsVal, activeHighlight = false) => {
@@ -1484,7 +1533,7 @@
                 const valEl = document.getElementById(valId);
                 valEl.textContent = formatPct(npsVal);
                 const semClasses = getNpsSemaphoreClasses(npsVal, true);
-                const ringClass = activeHighlight ? ' ring-2 ring-sky-300 shadow-lg scale-[1.01]' : '';
+                const ringClass = activeHighlight ? ' ring-2 ring-white shadow-lg scale-[1.01]' : '';
                 card.className = `rounded-xl p-3.5 text-center border transition-all ${semClasses}${ringClass}`;
             };
 
@@ -1551,7 +1600,7 @@
             const pasPct = total > 0 ? (pas / total) * 100 : 0;
             const detPct = total > 0 ? (det / total) * 100 : 0;
 
-            document.getElementById('dist-total-label').textContent = `Total: ${formatInt(total)} encuestas`;
+            document.getElementById('dist-total-label').textContent = `Total: ${formatInt(total)} encuestas TTP`;
 
             document.getElementById('dist-prom-count').textContent = formatInt(prom);
             document.getElementById('dist-prom-pct').textContent = formatPct(promPct);
@@ -1568,9 +1617,80 @@
             ensureContinuousVideoLoop();
         }
 
+        function computeSucursalTtpRows(zoneOficinas) {
+            // Agrupa registros TTP por oficina
+            const ttpByOffice = new Map();
+            for (const rec of AppState.encuestasDetalle) {
+                if (AppState.filters.zona !== 'ALL' && rec.zona !== AppState.filters.zona) continue;
+                const key = rec.canalKey || normalizeText(rec.canal);
+                if (!key) continue;
+                if (!ttpByOffice.has(key)) {
+                    ttpByOffice.set(key, {
+                        oficina: rec.canal,
+                        zona: rec.zona,
+                        promotores: 0,
+                        pasivos: 0,
+                        detractores: 0
+                    });
+                }
+                const entry = ttpByOffice.get(key);
+                entry.promotores += rec.promotor;
+                entry.pasivos += rec.pasivo;
+                entry.detractores += rec.detractor;
+            }
+
+            const seenKeys = new Set();
+            const merged = [];
+
+            for (const r of zoneOficinas) {
+                const key = r.oficinaKey || normalizeText(r.oficina);
+                seenKeys.add(key);
+                const ttp = ttpByOffice.get(key);
+                const prom = ttp ? ttp.promotores : 0;
+                const pas = ttp ? ttp.pasivos : 0;
+                const det = ttp ? ttp.detractores : 0;
+                const enc = prom + pas + det;
+                const npsAtencion = enc > 0 ? ((prom - det) / enc) * 100 : 0;
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+
+                merged.push({
+                    oficina: r.oficina,
+                    zona: r.zona,
+                    promotores: prom,
+                    pasivos: pas,
+                    detractores: det,
+                    encuestas: enc,
+                    npsAtencion,
+                    cumpl_meta46
+                });
+            }
+
+            // Incluye también sucursales presentes solo en BD_NPS_ISN (TTP)
+            for (const [key, ttp] of ttpByOffice.entries()) {
+                if (seenKeys.has(key)) continue;
+                const enc = ttp.promotores + ttp.pasivos + ttp.detractores;
+                const npsAtencion = enc > 0 ? ((ttp.promotores - ttp.detractores) / enc) * 100 : 0;
+                const cumpl_meta46 = (npsAtencion / Config.metaNpsAtencion) * 100;
+                merged.push({
+                    oficina: ttp.oficina,
+                    zona: ttp.zona,
+                    promotores: ttp.promotores,
+                    pasivos: ttp.pasivos,
+                    detractores: ttp.detractores,
+                    encuestas: enc,
+                    npsAtencion,
+                    cumpl_meta46
+                });
+            }
+
+            return merged;
+        }
+
         function renderSucursalTable(zoneOficinas) {
             const searchQuery = normalizeText(AppState.filters.sucursalSearch);
-            const rows = zoneOficinas
+            const allRows = computeSucursalTtpRows(zoneOficinas);
+
+            const rows = allRows
                 .filter(r => !searchQuery || normalizeText(r.oficina).includes(searchQuery) || normalizeText(r.zona).includes(searchQuery))
                 .sort((a, b) => {
                     if (b.npsAtencion !== a.npsAtencion) return b.npsAtencion - a.npsAtencion;
@@ -1586,12 +1706,16 @@
                 return;
             }
 
+            const selectedKey = AppState.selectedRowKeys.sucursal;
+
             tbody.innerHTML = rows.map(r => {
+                const rowKey = `${r.zona}__${r.oficina}`;
+                const isSel = selectedKey === rowKey ? ' row-selected' : '';
                 const npsBadge = getNpsSemaphoreClasses(r.npsAtencion, false);
                 const cumplMetaBadge = getComplianceBadgeClasses(r.cumpl_meta46);
 
                 return `
-                    <tr class="hover:bg-sky-50/50 transition-colors">
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-purple-50/50 transition-colors${isSel}">
                         <td class="py-2.5 px-3 text-center font-bold text-slate-900">${r.oficina}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${r.zona}</td>
                         <td class="py-2.5 px-3 text-center font-semibold text-emerald-700 tabular-nums">${formatInt(r.promotores)}</td>
@@ -1620,7 +1744,7 @@
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-3 px-3 text-center font-extrabold text-[#0c2744]">TOTAL (${rows.length})</td>
+                    <td class="py-3 px-3 text-center font-extrabold text-[#4b1d52]">TOTAL (${rows.length})</td>
                     <td class="py-3 px-3 text-center text-slate-500">-</td>
                     <td class="py-3 px-3 text-center text-emerald-700 tabular-nums">${formatInt(totProm)}</td>
                     <td class="py-3 px-3 text-center text-amber-700 tabular-nums">${formatInt(totPas)}</td>
@@ -1629,6 +1753,8 @@
                     <td class="py-3 px-3 text-center font-extrabold text-slate-900 tabular-nums">${formatPct(totCumplMeta46)}</td>
                 </tr>
             `;
+
+            bindRowHighlighting('table-nps-sucursal', 'sucursal');
         }
 
         function computeTopCommentThemes(records, isPromoter) {
@@ -1675,7 +1801,7 @@
             const renderBars = (containerId, list, barColorClass, pctTextClass) => {
                 const container = document.getElementById(containerId);
                 if (!list || list.length === 0) {
-                    container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No hay comentarios registrados para el filtro seleccionado.</p>`;
+                    container.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No hay comentarios TTP registrados para el filtro seleccionado.</p>`;
                     return;
                 }
 
@@ -1755,7 +1881,7 @@
                 .slice(0, 5);
 
             document.getElementById('top5-asistentes-promotores').innerHTML = top5Prom.length === 0
-                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de promotores en el filtro actual.</p>`
+                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de promotores TTP en el filtro actual.</p>`
                 : top5Prom.map((a, i) => `
                     <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
                         <div class="min-w-0">
@@ -1776,7 +1902,7 @@
                 .slice(0, 5);
 
             document.getElementById('top5-asistentes-detractores').innerHTML = top5Det.length === 0
-                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de detractores en el filtro actual.</p>`
+                ? `<p class="text-xs text-slate-400 py-5 text-center">Sin datos de detractores TTP en el filtro actual.</p>`
                 : top5Det.map((a, i) => `
                     <div class="py-2.5 flex items-center justify-between gap-3 text-xs">
                         <div class="min-w-0">
@@ -1807,7 +1933,7 @@
             const controlsEl = document.getElementById('asistentes-pagination-controls');
 
             if (filteredTableRows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No hay asistentes comerciales para el filtro seleccionado.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No hay asistentes comerciales TTP para el filtro seleccionado.</td></tr>`;
                 tfoot.innerHTML = '';
                 infoEl.textContent = 'Mostrando 0 asistentes';
                 controlsEl.innerHTML = '';
@@ -1822,17 +1948,22 @@
             const startIdx = (AppState.asistentesPage - 1) * pageSize;
             const endIdx = Math.min(startIdx + pageSize, totalItems);
             const pageRows = filteredTableRows.slice(startIdx, endIdx);
+            const selectedAsistKey = AppState.selectedRowKeys.asistente;
 
-            tbody.innerHTML = pageRows.map(a => `
-                <tr class="hover:bg-sky-50/50 transition-colors">
-                    <td class="py-2.5 px-3 text-left font-bold text-slate-900">${a.nombre}</td>
-                    <td class="py-2.5 px-3 text-center text-slate-600">${a.oficinaText}</td>
-                    <td class="py-2.5 px-3 text-center font-bold text-emerald-700 tabular-nums">${formatInt(a.promotores)}</td>
-                    <td class="py-2.5 px-3 text-center font-bold text-amber-700 tabular-nums">${formatInt(a.pasivos)}</td>
-                    <td class="py-2.5 px-3 text-center font-bold text-rose-700 tabular-nums">${formatInt(a.detractores)}</td>
-                    <td class="py-2.5 px-3 text-center font-bold text-slate-800 tabular-nums">${formatInt(a.total)}</td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = pageRows.map(a => {
+                const rowKey = `${a.nombre}__${a.oficinaText}`;
+                const isSel = selectedAsistKey === rowKey ? ' row-selected' : '';
+                return `
+                    <tr data-row-key="${rowKey.replace(/"/g, '&quot;')}" class="hover:bg-purple-50/50 transition-colors${isSel}">
+                        <td class="py-2.5 px-3 text-left font-bold text-slate-900">${a.nombre}</td>
+                        <td class="py-2.5 px-3 text-center text-slate-600">${a.oficinaText}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-emerald-700 tabular-nums">${formatInt(a.promotores)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-amber-700 tabular-nums">${formatInt(a.pasivos)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-rose-700 tabular-nums">${formatInt(a.detractores)}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-slate-800 tabular-nums">${formatInt(a.total)}</td>
+                    </tr>
+                `;
+            }).join('');
 
             const sumProm = filteredTableRows.reduce((s, a) => s + a.promotores, 0);
             const sumPas = filteredTableRows.reduce((s, a) => s + a.pasivos, 0);
@@ -1841,7 +1972,7 @@
 
             tfoot.innerHTML = `
                 <tr>
-                    <td class="py-2.5 px-3 text-left font-extrabold text-[#0c2744]">TOTAL (${totalItems} asistentes)</td>
+                    <td class="py-2.5 px-3 text-left font-extrabold text-[#4b1d52]">TOTAL (${totalItems} asistentes)</td>
                     <td class="py-2.5 px-3 text-center text-slate-500">-</td>
                     <td class="py-2.5 px-3 text-center text-emerald-700 tabular-nums">${formatInt(sumProm)}</td>
                     <td class="py-2.5 px-3 text-center text-amber-700 tabular-nums">${formatInt(sumPas)}</td>
@@ -1876,6 +2007,8 @@
                     }
                 });
             }
+
+            bindRowHighlighting('table-asistentes', 'asistente');
         }
 
         /* =========================================================================
@@ -1974,6 +2107,8 @@
                 AppState.filters.anio = 'ALL';
                 AppState.filters.sucursalSearch = '';
                 AppState.filters.asistenteSearch = '';
+                AppState.selectedRowKeys.sucursal = null;
+                AppState.selectedRowKeys.asistente = null;
                 AppState.asistentesPage = 1;
                 document.getElementById('filter-zona').value = 'ALL';
                 document.getElementById('filter-mes').value = 'ALL';
