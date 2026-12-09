@@ -958,7 +958,7 @@
                 .trim()
                 .toLowerCase()
                 .normalize('NFD')
-                .replace(/[̀-ͯ]/g, '')
+                .replace(/[\u0300-\u036f]/g, '')
                 .replace(/\s+/g, ' ');
         }
 
@@ -1441,10 +1441,6 @@
 
         /* =========================================================================
            1. PARSER HOJA "Panel Integral"
-              - Bloque Zonas E6:O13 (Filas 8 a 13: NORTE, CENTRO, SANTIAGO, SUR, TOTAL PAIS)
-              - Bloque Sucursales desde Fila 17+ (Zona en Col D, Sucursal en Col E,
-                AV - SAV CES. en Col G, CESANTIA TR en Col H, DESGRAVAMEN TR en Col I,
-                VIDA + SALUD en Col M, % Cump Final en Col O)
            ========================================================================= */
         function parsePanelIntegralSheet(worksheet) {
             if (!worksheet) return { zonaRows: [], totalPais: null, sucRows: [] };
@@ -1514,14 +1510,6 @@
 
         /* =========================================================================
            2. PARSER HOJA "Asoc. Credito" / "No Asoc. Credito" DESDE FILA 14
-              Columnas según estructura real de la hoja:
-              - Col D (idx 3) o E (idx 4): Zona / Sucursal
-              - VIDA ASISTIDA CCSS: Meta Acum (idx 20, Col U), Seg. Vida (idx 21, Col V),
-                Seg. Vida Bonificacin (idx 22, Col W), Seg Total (idx 23, Col X), % Cump. Seg. (idx 24, Col Y)
-              - SALUD CCSS: Meta Acum (idx 30, Col AE), Seg. FA (idx 31, Col AF),
-                Seg. EGRA (idx 32, Col AG), Seg Total (idx 33, Col AH), % Cump. Seg. (idx 34, Col AI)
-              - TOTAL VIDA + SALUD: Meta Acum (idx 42, Col AQ), Seg (idx 43, Col AR),
-                % Cump. Seg. (%Cump acumulado) (idx 44, Col AS)
            ========================================================================= */
         function parseAsocCreditoSheet(worksheet) {
             if (!worksheet) return { zonaRows: [], totalPais: null, sucRows: [] };
@@ -1532,7 +1520,6 @@
             let totalPais = null;
             const sucRows = [];
 
-            // Fila 9 (idx 8) contiene encabezados de columna
             const headerRow = (matrix[8] || []).map(c => normalizeText(c));
             const idxZonaCol = headerRow.findIndex(h => h === 'zona');
             const idxSucCol = headerRow.findIndex(h => h === 'sucursal');
@@ -1620,78 +1607,93 @@
         }
 
         /* =========================================================================
-           3. PARSER HOJA "Detalle Ejec CCSS" DESDE FILA 7
-              Columnas según hoja real:
-              - Col B (idx 1): Zona
-              - Col C (idx 2): Sucursal
-              - Col E (idx 4): Posición
-              - Col G (idx 6): Nombre
-              - Col H (idx 7): Seg. Vida
-              - Col J (idx 9): Seg. Salud FA
-              - Col L (idx 11): Seg. Vida Bonificacin
-              - Col M (idx 12): Seg. EGRA
-              - Col N (idx 13): Seg. Desg.
-              - Col O (idx 14): Trx. Desg.
-              - Col P (idx 15): Seg. Ces.
-              - Col Q (idx 16): Trx. Ces
+           3. PARSER HOJA "Detalle Ejec CCSS" DESDE FILA 7 (DETECCIÓN DINÁMICA DE COLUMNAS)
            ========================================================================= */
         function parseDetalleEjecSheet(worksheet) {
             if (!worksheet) return [];
             const matrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: '', blankrows: true });
-            if (!matrix || matrix.length < GoogleSheetConfig.startRowDetalleEjec) return [];
+            if (!matrix || matrix.length === 0) return [];
 
-            // Fila 7 (idx 6) contiene encabezados
-            const headerRow = (matrix[GoogleSheetConfig.startRowDetalleEjec - 1] || []).map(c => normalizeText(c));
-            const hasHeaderInRow7 = headerRow.includes('nombre') || headerRow.includes('sucursal');
+            // Buscar dinámicamente la fila de encabezados (contiene "Nombre" y "Sucursal")
+            let headerRowIdx = -1;
+            for (let r = 0; r < Math.min(15, matrix.length); r++) {
+                const normRow = (matrix[r] || []).map(c => normalizeText(c));
+                if (normRow.includes('nombre') && normRow.includes('sucursal')) {
+                    headerRowIdx = r;
+                    break;
+                }
+            }
 
-            const idxZona = hasHeaderInRow7 ? headerRow.indexOf('zona') : 1;
-            const idxSucursal = hasHeaderInRow7 ? headerRow.indexOf('sucursal') : 2;
-            const idxNombre = hasHeaderInRow7 ? headerRow.indexOf('nombre') : 6;
-            const idxSegVida = hasHeaderInRow7 ? headerRow.indexOf('seg. vida') : 7;
-            const idxSegSaludFa = hasHeaderInRow7 ? headerRow.indexOf('seg. salud fa') : 9;
-            const idxSegVidaBonif = hasHeaderInRow7
-                ? headerRow.findIndex(h => h.includes('bonificac'))
-                : 11;
-            const idxSegEgra = hasHeaderInRow7 ? headerRow.indexOf('seg. egra') : 12;
-            const idxSegDesg = hasHeaderInRow7 ? headerRow.indexOf('seg. desg.') : 13;
-            const idxTrxDesg = hasHeaderInRow7 ? headerRow.indexOf('trx. desg.') : 14;
-            const idxSegCes = hasHeaderInRow7 ? headerRow.indexOf('seg. ces.') : 15;
-            const idxTrxCes = hasHeaderInRow7 ? headerRow.indexOf('trx. ces') : 16;
+            // Si no se halló por ambos, intentar solo por "nombre"
+            if (headerRowIdx === -1) {
+                for (let r = 0; r < Math.min(15, matrix.length); r++) {
+                    const normRow = (matrix[r] || []).map(c => normalizeText(c));
+                    if (normRow.includes('nombre')) {
+                        headerRowIdx = r;
+                        break;
+                    }
+                }
+            }
 
-            const dataStartIdx = hasHeaderInRow7
-                ? GoogleSheetConfig.startRowDetalleEjec
-                : GoogleSheetConfig.startRowDetalleEjec - 1;
+            const headerRow = headerRowIdx !== -1
+                ? (matrix[headerRowIdx] || []).map(c => normalizeText(c))
+                : [];
+
+            const findCol = (predicates, fallback) => {
+                if (!headerRow.length) return fallback;
+                for (const pred of predicates) {
+                    const idx = headerRow.findIndex(pred);
+                    if (idx !== -1) return idx;
+                }
+                return fallback;
+            };
+
+            const idxZona = findCol([h => h === 'zona'], 1);
+            const idxSucursal = findCol([h => h === 'sucursal'], 2);
+            const idxNombre = findCol([h => h === 'nombre'], 6);
+            const idxSegVida = findCol([h => h === 'seg. vida', h => h === 'seg vida'], idxNombre + 1);
+            const idxSegSaludFa = findCol([h => h === 'seg. salud fa', h => h === 'seg salud fa', h => h.includes('salud fa')], idxNombre + 3);
+            const idxSegVidaBonif = findCol([h => h.includes('bonific')], idxNombre + 5);
+            const idxSegEgra = findCol([h => h === 'seg. egra', h => h === 'seg egra', h => h.includes('egra')], idxNombre + 6);
+            const idxSegDesg = findCol([h => h === 'seg. desg.', h => h === 'seg. desg', h => h === 'seg desg'], idxNombre + 7);
+            const idxTrxDesg = findCol([h => h === 'trx. desg.', h => h === 'trx. desg', h => h === 'trx desg'], idxNombre + 8);
+            const idxSegCes = findCol([h => h === 'seg. ces.', h => h === 'seg. ces', h => h === 'seg ces'], idxNombre + 9);
+            const idxTrxCes = findCol([h => h === 'trx. ces', h => h === 'trx. ces.', h => h === 'trx ces'], idxNombre + 10);
+
+            const dataStartIdx = headerRowIdx !== -1
+                ? headerRowIdx + 1
+                : GoogleSheetConfig.startRowDetalleEjec;
 
             const items = [];
             for (let r = dataStartIdx; r < matrix.length; r++) {
                 const row = matrix[r] || [];
                 if (row.every(c => String(c ?? '').trim() === '')) continue;
 
-                const rawNombre = String(row[idxNombre !== -1 ? idxNombre : 6] ?? '').trim();
+                const rawNombre = String(row[idxNombre] ?? '').trim();
                 const normNombre = normalizeText(rawNombre);
-                if (!rawNombre || normNombre === 'nombre' || normNombre.startsWith('total')) continue;
+                if (!rawNombre || normNombre === 'nombre' || normNombre.startsWith('total') || /^\d+$/.test(rawNombre)) continue;
 
-                const rawSuc = String(row[idxSucursal !== -1 ? idxSucursal : 2] ?? '').trim();
+                const rawSuc = String(row[idxSucursal] ?? '').trim();
                 const normSuc = normalizeText(rawSuc);
                 if (!rawSuc || normSuc === 'sucursal' || normSuc.startsWith('total')) continue;
 
                 const upperNombre = rawNombre.replace(/\s+/g, ' ').trim().toUpperCase();
                 const upperSuc = rawSuc.replace(/\s+/g, ' ').trim().toUpperCase();
-                const rawZona = String(row[idxZona !== -1 ? idxZona : 1] ?? '').trim();
+                const rawZona = String(row[idxZona] ?? '').trim();
                 const zona = resolveZonaForSucursal(upperSuc, rawZona);
 
                 items.push({
                     nombre: upperNombre,
                     sucursal: upperSuc,
                     zona,
-                    segVida: parseNumberFlexible(row[idxSegVida !== -1 ? idxSegVida : 7]),
-                    segSaludFa: parseNumberFlexible(row[idxSegSaludFa !== -1 ? idxSegSaludFa : 9]),
-                    segVidaBonif: parseNumberFlexible(row[idxSegVidaBonif !== -1 ? idxSegVidaBonif : 11]),
-                    segEgra: parseNumberFlexible(row[idxSegEgra !== -1 ? idxSegEgra : 12]),
-                    segDesg: parseNumberFlexible(row[idxSegDesg !== -1 ? idxSegDesg : 13]),
-                    trxDesg: parseNumberFlexible(row[idxTrxDesg !== -1 ? idxTrxDesg : 14]),
-                    segCes: parseNumberFlexible(row[idxSegCes !== -1 ? idxSegCes : 15]),
-                    trxCes: parseNumberFlexible(row[idxTrxCes !== -1 ? idxTrxCes : 16])
+                    segVida: parseNumberFlexible(row[idxSegVida]),
+                    segSaludFa: parseNumberFlexible(row[idxSegSaludFa]),
+                    segVidaBonif: parseNumberFlexible(row[idxSegVidaBonif]),
+                    segEgra: parseNumberFlexible(row[idxSegEgra]),
+                    segDesg: parseNumberFlexible(row[idxSegDesg]),
+                    trxDesg: parseNumberFlexible(row[idxTrxDesg]),
+                    segCes: parseNumberFlexible(row[idxSegCes]),
+                    trxCes: parseNumberFlexible(row[idxTrxCes])
                 });
             }
 
@@ -1782,7 +1784,6 @@
            1. RENDER PESTAÑA "Cuadro de Mando" (Panel Integral)
            ========================================================================= */
         function computePanelWeightedOrExactMetrics(filteredSucs, zonaSel) {
-            // Si hay filtro de zona o ALL y existe el registro oficial en E6:O13, usarlo para total exacto
             if (zonaSel === 'ALL' && AppState.panelTotalPais) {
                 return AppState.panelTotalPais;
             }
@@ -1824,11 +1825,6 @@
 
         function buildLecturaEjecutivaForSucursal(sucObj) {
             if (!sucObj) return '';
-            // Pesos definidos:
-            // AV - SAV CES. Peso 30% (0.30)
-            // CESANTIA TR Peso 15% (0.15)
-            // DESGRAVAMEN TR Peso 15% (0.15)
-            // VIDA + SALUD Peso 40% (0.40)
             const vars = [
                 { key: 'vidaSalud', label: 'VIDA + SALUD', peso: 0.40, actual: sucObj.vidaSalud },
                 { key: 'avSavCes', label: 'AV - SAV CES.', peso: 0.30, actual: sucObj.avSavCes },
@@ -1845,7 +1841,6 @@
             const effectiveFinal = sucObj.cumpFinal > 0 ? sucObj.cumpFinal : currentFinal;
             const targets = [100, 110, 120, 150];
 
-            // Buscar el primer umbral que la sucursal aún no supera
             const nextTarget = targets.find(t => effectiveFinal < t - 0.05);
 
             if (!nextTarget) {
@@ -1854,7 +1849,6 @@
                 </div>`;
             }
 
-            // Ordenar variables priorizando las más desviadas respecto al target y con mayor peso
             const candidates = vars
                 .map(v => {
                     const brecha = Math.max(0, nextTarget - v.actual);
@@ -1884,10 +1878,8 @@
                 remainingPtsNeeded -= neededContribution;
             }
 
-            // Si aún falta para alcanzar el target (porque todas llegaron a nextTarget pero las otras estaban bajo nextTarget),
-            // repartir el remanente en las variables de mayor peso (VIDA + SALUD 40% y AV - SAV CES. 30%)
             if (remainingPtsNeeded > 0.05) {
-                const topWeightVar = vars[0]; // VIDA + SALUD (40%)
+                const topWeightVar = vars[0];
                 const extraDelta = remainingPtsNeeded / topWeightVar.peso;
                 const existing = planItems.find(p => p.label === topWeightVar.label);
                 if (existing) {
@@ -1933,7 +1925,6 @@
             document.getElementById('cm-header-zona-info').textContent = `Zona: ${zonaSel === 'ALL' ? 'TODAS' : zonaSel}`;
             document.getElementById('cm-header-rows-count').textContent = `${formatInt(filteredSucs.length)} sucursales`;
 
-            // Encabezado Ejecutivo afectado solo por filtro Zona
             const hdrMetrics = computePanelWeightedOrExactMetrics(filteredSucs, zonaSel);
             document.getElementById('cm-hdr-avsav').textContent = formatPct(hdrMetrics.avSavCes);
             document.getElementById('cm-hdr-cesantia').textContent = formatPct(hdrMetrics.cesantiaTr);
@@ -1941,7 +1932,6 @@
             document.getElementById('cm-hdr-vidasalud').textContent = formatPct(hdrMetrics.vidaSalud);
             document.getElementById('cm-hdr-cumpfinal').textContent = formatPct(hdrMetrics.cumpFinal);
 
-            // 5 Tarjetas KPI (Afectadas solo por filtro Zona)
             if (filteredSucs.length === 0) {
                 ['cm-kpi1', 'cm-kpi2', 'cm-kpi3', 'cm-kpi4', 'cm-kpi5'].forEach(p => {
                     document.getElementById(`${p}-nombre`).textContent = 'Sin datos';
@@ -1980,7 +1970,6 @@
                 document.getElementById('cm-kpi5-detail').textContent = `Cant: ${formatInt(k5Cant)} | % Cump Final: ${formatPct(k5.cumpFinal)}`;
             }
 
-            // #5 TABLA POR ZONA: Detalle Seguros Zonas (E6:O13 - NO afectada por filtro)
             const targetZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
             const zoneTableRows = targetZones.map(zName => {
                 const found = AppState.panelZonaRows.find(z => z.zona === zName);
@@ -2028,7 +2017,6 @@
                 </tr>
             `;
 
-            // #6 TABLA POR SUCURSAL: Detalle Seguros Sucursal (Afectada solo por filtro Zona)
             const sucSorted = [...filteredSucs].sort((a, b) => b.cumpFinal - a.cumpFinal);
 
             if (AppState.selectedSucursal && !sucSorted.some(s => s.sucursal === AppState.selectedSucursal)) {
@@ -2085,7 +2073,6 @@
                 });
             }
 
-            // MENSAJE EJECUTIVO AUTOMÁTICO: Lectura Ejecutiva
             const lecturaContainer = document.getElementById('lectura-ejecutiva-content');
             const targetBadge = document.getElementById('lectura-target-badge');
 
@@ -2098,7 +2085,6 @@
                 lecturaContainer.innerHTML = buildLecturaEjecutivaForSucursal(selectedObj);
             } else {
                 targetBadge.textContent = zonaSel === 'ALL' ? 'Sucursales bajo meta (Top Prioridad)' : `Zona ${zonaSel} • Análisis Automático`;
-                // Mostrar análisis automático de las sucursales ordenadas por menor cumplimiento final primero (más oportunidad de mejora)
                 const under150 = [...sucSorted].filter(s => s.cumpFinal < 150).sort((a, b) => a.cumpFinal - b.cumpFinal);
                 const listToRender = under150.length > 0 ? under150 : sucSorted;
                 lecturaContainer.innerHTML = listToRender.map(s => buildLecturaEjecutivaForSucursal(s)).join('');
@@ -2129,7 +2115,6 @@
             document.getElementById('vs-header-zona-info').textContent = `Zona: ${zonaSel === 'ALL' ? 'TODAS' : zonaSel}`;
             document.getElementById('vs-header-rows-count').textContent = `${formatInt(filteredSucs.length)} sucursales`;
 
-            // Encabezado Ejecutivo afectado solo por filtro Zona
             const totVida = filteredSucs.reduce((s, r) => s + r.segVida, 0);
             const totBonif = filteredSucs.reduce((s, r) => s + r.segVidaBonif, 0);
             const totFa = filteredSucs.reduce((s, r) => s + r.segFa, 0);
@@ -2154,7 +2139,6 @@
             document.getElementById('vs-hdr-egra').textContent = formatInt(totEgra);
             document.getElementById('vs-hdr-cumpl-acum').textContent = formatPct(cumplAcum);
 
-            // 4 Tarjetas KPI (Afectadas solo por filtro Zona)
             if (filteredSucs.length === 0) {
                 ['vs-kpi1', 'vs-kpi2', 'vs-kpi3', 'vs-kpi4'].forEach(p => {
                     document.getElementById(`${p}-nombre`).textContent = 'Sin datos';
@@ -2187,7 +2171,6 @@
                 document.getElementById('vs-kpi4-detail').textContent = `Seg. EGRA: ${formatInt(k4.segEgra)} | Part: ${formatPct(k4Pct)} (Cump Salud: ${formatPct(k4.saludPctCump)})`;
             }
 
-            // #5 TABLA POR ZONA: Detalle VA+SALUD Zonas (NO afectada por filtro)
             const targetZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
             const zoneRows = targetZones.map(zName => {
                 const found = AppState.vsZonaRows.find(z => z.zona === zName);
@@ -2270,7 +2253,6 @@
                 </tr>
             `;
 
-            // #6 TABLA POR SUCURSAL: Detalle VA+SALUD Sucursal (Afectada solo por filtro Zona)
             const sucSorted = [...filteredSucs].sort((a, b) => b.pctCumpAcum - a.pctCumpAcum);
 
             if (sucSorted.length === 0) {
