@@ -654,9 +654,9 @@
                 </div>
             </section>
 
-            <!-- FILTROS POR ZONA Y SUCURSAL -->
+            <!-- FILTROS POR ZONA, SUCURSAL, MES Y AÑO (FECHA_INTERACCIÓN) -->
             <section class="card-surface p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div>
                         <label for="ejec-filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                             Zona
@@ -672,6 +672,24 @@
                         </label>
                         <select id="ejec-filter-sucursal" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
                             <option value="ALL">Todas las Sucursales</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ejec-filter-mes" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Mes (Fecha_Interacción)
+                        </label>
+                        <select id="ejec-filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Meses</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ejec-filter-anio" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Año (Fecha_Interacción)
+                        </label>
+                        <select id="ejec-filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Años</option>
                         </select>
                     </div>
 
@@ -1036,6 +1054,8 @@
             ejecFilters: {
                 zona: 'ALL',
                 sucursal: 'ALL',
+                mes: 'ALL',
+                anio: 'ALL',
                 asistenteSearch: '',
                 asistenteSort: 'promotores'
             },
@@ -1070,7 +1090,7 @@
                 .trim()
                 .toLowerCase()
                 .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[̀-ͯ]/g, '')
                 .replace(/\s+/g, ' ');
         }
 
@@ -1098,6 +1118,9 @@
             return `${num.toFixed(1)}%`;
         }
 
+        /**
+         * Fórmula NPS: (Promotores - Detractores) / Total Encuestas * 100
+         */
         function calcNpsFormulaPct(promotores, detractores, totalEncuestas) {
             const tot = Number(totalEncuestas) || 0;
             if (tot <= 0) return 0;
@@ -1106,8 +1129,8 @@
 
         /**
          * Calcula cuántos promotores adicionales (x) se necesitan para lograr >= 46%
-         * considerando que al sumar x promotores, el total de encuestas también aumenta en x:
-         * ((P + x) - D) / (T + x) >= 0.46  =>  x >= (0.46 * T - (P - D)) / (1 - 0.46)
+         * usando exactamente la fórmula: ((Promotores + x) - Detractores) / (Total_Encuestas + x) >= 0.46
+         * (teniendo en cuenta que al sumar 1 promotor, también se suma 1 al total de encuestas).
          */
         function calcPromotoresNecesariosMeta46(promotores, detractores, totalEncuestas) {
             const P = Number(promotores) || 0;
@@ -1120,10 +1143,16 @@
             }
             if (T === 0) return 1;
 
+            // Despeje exacto: (P + x - D) / (T + x) >= 0.46  =>  x >= (0.46 * T - (P - D)) / (1 - 0.46)
             const numerator = (target * T) - (P - D);
             const denominator = 1 - target; // 0.54
-            const needed = Math.ceil((numerator / denominator) - 1e-12);
-            return Math.max(1, needed);
+            let x = Math.max(1, Math.ceil((numerator / denominator) - 1e-12));
+
+            // Verificación iterativa exacta sobre la fórmula ((P + x) - D) / (T + x) >= 0.46
+            while (((P + x) - D) / (T + x) < target - 1e-12) {
+                x++;
+            }
+            return x;
         }
 
         function parseNumberFlexible(val) {
@@ -1917,7 +1946,6 @@
             }
         }
 
-        // Zona efectiva: toma el filtro de zona del select (que se sincroniza también al hacer clic en "NPS por Zona")
         function getEffectiveZonaResumen() {
             return AppState.filters.zona;
         }
@@ -2276,7 +2304,6 @@
                 </tr>
             `;
 
-            // Al hacer clic en una zona en "NPS por Zona", filtra el resto de la pestaña
             bindRowHighlighting('table-nps-zona', 'zonaTabla', (selectedZonaKey) => {
                 const newZona = selectedZonaKey || 'ALL';
                 AppState.filters.zona = newZona;
@@ -2287,7 +2314,6 @@
                 renderAll();
             });
 
-            // Permitir también clic en fila Total País del tfoot para limpiar filtro de zona
             const totalPaisRow = tfoot.querySelector('tr[data-row-key="ALL"]');
             if (totalPaisRow && !totalPaisRow.dataset.boundTotal) {
                 totalPaisRow.dataset.boundTotal = '1';
@@ -2408,7 +2434,6 @@
                 return;
             }
 
-            // Si la sucursal seleccionada ya no existe en las filas visibles, limpiar selección
             if (AppState.selectedRowKeys.sucursal && !rows.some(r => `${r.zona}__${r.oficina}` === AppState.selectedRowKeys.sucursal)) {
                 AppState.selectedRowKeys.sucursal = null;
             }
@@ -2461,7 +2486,6 @@
                 </tr>
             `;
 
-            // Al hacer clic en una sucursal, solo actualiza mensaje ejecutivo de sucursal y los cuadros de top comentarios
             bindRowHighlighting('table-nps-sucursal', 'sucursal', () => {
                 const currentZoneOficinas = getZoneOnlyOficinas();
                 const currentFilteredOficinas = getFilteredOficinas();
@@ -2484,7 +2508,6 @@
             let targetName = '';
             let prom = 0, det = 0, enc = 0, npsPct = 0;
 
-            // Prioridad 1: fila seleccionada en tabla "NPS por Sucursal"
             if (AppState.selectedRowKeys.sucursal) {
                 const found = allRows.find(r => `${r.zona}__${r.oficina}` === AppState.selectedRowKeys.sucursal);
                 if (found) {
@@ -2496,7 +2519,6 @@
                 }
             }
 
-            // Prioridad 2: filtro superior Oficina / Sucursal seleccionado
             if (!targetName && AppState.filters.oficina !== 'ALL') {
                 const found = allRows.find(r => r.oficina === AppState.filters.oficina);
                 targetName = AppState.filters.oficina;
@@ -2513,7 +2535,6 @@
                 }
             }
 
-            // Prioridad 3: contexto general (Zona seleccionada o Total País)
             if (!targetName) {
                 targetName = AppState.filters.zona !== 'ALL' ? `Zona ${AppState.filters.zona}` : 'Total País';
                 prom = metrics.promotores;
@@ -2530,7 +2551,7 @@
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 tabular-nums';
                 badge.textContent = `NPS Actual: ${formatPct(npsPct)} • Meta Cumplida`;
                 textEl.textContent = `${targetName} esta entregando una buena experiencia en atencion al cliente, sigan asi!!`;
-                subEl.textContent = `Detalle: ${formatInt(prom)} promotores y ${formatInt(det)} detractores sobre ${formatInt(enc)} encuestas TTP evaluadas.`;
+                subEl.textContent = `Fórmula (Promotores - Detractores) / Total Encuestas: (${formatInt(prom)} - ${formatInt(det)}) / ${formatInt(enc)} = ${formatPct(npsPct)}.`;
             } else {
                 const encText = needed === 1 ? '1 encuesta promotor' : `${formatInt(needed)} encuestas promotores`;
                 const projNps = calcNpsFormulaPct(prom + needed, det, enc + needed);
@@ -2539,7 +2560,7 @@
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 tabular-nums';
                 badge.textContent = `NPS Actual: ${formatPct(npsPct)} • Meta: 46.0%`;
                 textEl.textContent = `${targetName} necesita sumar ${encText} para llegar a la meta(46%)`;
-                subEl.textContent = `Actual: ${formatInt(prom)} promotores, ${formatInt(det)} detractores en ${formatInt(enc)} encuestas → Con +${formatInt(needed)} promotores alcanzaría ${formatPct(projNps)} (${formatInt(prom + needed)}/${formatInt(enc + needed)}).`;
+                subEl.textContent = `Actual: (${formatInt(prom)} - ${formatInt(det)}) / ${formatInt(enc)} = ${formatPct(npsPct)} → Sumando +${formatInt(needed)}: (${formatInt(prom + needed)} - ${formatInt(det)}) / ${formatInt(enc + needed)} = ${formatPct(projNps)}.`;
             }
         }
 
@@ -2610,7 +2631,6 @@
             let recordsForComments = baseFilteredBd;
             let contextNote = 'Principales motivos en encuestas TTP';
 
-            // Si hay una fila seleccionada en "NPS por Sucursal", filtra SOLO los cuadros de Top Comentarios
             if (AppState.selectedRowKeys.sucursal) {
                 const parts = AppState.selectedRowKeys.sucursal.split('__');
                 const selectedSucName = parts.slice(1).join('__');
@@ -2637,6 +2657,9 @@
            ========================================================================= */
         function populateEjecFilters() {
             const zonaSel = document.getElementById('ejec-filter-zona');
+            const mesSel = document.getElementById('ejec-filter-mes');
+            const anioSel = document.getElementById('ejec-filter-anio');
+
             const orderedZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
             const extraZones = [...new Set(
                 [...AppState.oficinasRows.map(r => r.zona), ...AppState.encuestasDetalle.map(r => r.zona)]
@@ -2649,6 +2672,35 @@
                 allZones.map(z => `<option value="${z}">${z}</option>`).join('');
             zonaSel.value = allZones.includes(prevZona) ? prevZona : 'ALL';
             AppState.ejecFilters.zona = zonaSel.value;
+
+            const monthNames = {
+                '01': '01 - Enero',
+                '02': '02 - Febrero',
+                '03': '03 - Marzo',
+                '04': '04 - Abril',
+                '05': '05 - Mayo',
+                '06': '06 - Junio',
+                '07': '07 - Julio',
+                '08': '08 - Agosto',
+                '09': '09 - Septiembre',
+                '10': '10 - Octubre',
+                '11': '11 - Noviembre',
+                '12': '12 - Diciembre'
+            };
+
+            const mesesDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.mes).filter(Boolean))].sort();
+            const prevMes = AppState.ejecFilters.mes;
+            mesSel.innerHTML = `<option value="ALL">Todos los Meses</option>` +
+                mesesDisponibles.map(m => `<option value="${m}">${monthNames[m] || m}</option>`).join('');
+            mesSel.value = mesesDisponibles.includes(prevMes) ? prevMes : 'ALL';
+            AppState.ejecFilters.mes = mesSel.value;
+
+            const aniosDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.anio).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+            const prevAnio = AppState.ejecFilters.anio;
+            anioSel.innerHTML = `<option value="ALL">Todos los Años</option>` +
+                aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join('');
+            anioSel.value = aniosDisponibles.includes(prevAnio) ? prevAnio : 'ALL';
+            AppState.ejecFilters.anio = anioSel.value;
 
             updateEjecSucursalOptions();
         }
@@ -2686,11 +2738,13 @@
         }
 
         function getFilteredBdForEjecutivos() {
-            const { zona, sucursal } = AppState.ejecFilters;
+            const { zona, sucursal, mes, anio } = AppState.ejecFilters;
             const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
 
             return AppState.encuestasDetalle.filter(rec => {
                 if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (mes !== 'ALL' && rec.mes !== mes) return false;
+                if (anio !== 'ALL' && rec.anio !== anio) return false;
                 if (!matchesSucursal(rec, targetSucKey)) return false;
                 return true;
             });
@@ -2740,15 +2794,24 @@
         }
 
         function renderDetalleEjecutivosTab() {
-            const { zona, sucursal } = AppState.ejecFilters;
+            const { zona, sucursal, mes, anio } = AppState.ejecFilters;
             const filteredBd = getFilteredBdForEjecutivos();
             const allAsistentes = aggregateAsistentes(filteredBd);
 
-            document.getElementById('ejec-header-context').textContent =
-                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} • Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} • Interacción: TTP • Meta: 46.0%`;
+            const ctxParts = [
+                `Zona: ${zona === 'ALL' ? 'TODAS' : zona}`,
+                `Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal}`
+            ];
+            if (mes !== 'ALL' || anio !== 'ALL') {
+                const mTxt = mes !== 'ALL' ? mes : 'MM';
+                const aTxt = anio !== 'ALL' ? anio : 'AAAA';
+                ctxParts.push(`Fecha: ${mTxt}-${aTxt}`);
+            }
+            ctxParts.push('Interacción: TTP', 'Meta: 46.0%');
+
+            document.getElementById('ejec-header-context').textContent = ctxParts.join(' • ');
             document.getElementById('ejec-count-badge').textContent = `${formatInt(allAsistentes.length)} EJECUTIVOS`;
 
-            // Validar que el asistente seleccionado siga dentro del conjunto filtrado
             if (AppState.selectedRowKeys.asistente && !allAsistentes.some(a => a.key === AppState.selectedRowKeys.asistente)) {
                 AppState.selectedRowKeys.asistente = null;
             }
@@ -2786,7 +2849,7 @@
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 tabular-nums';
                 badge.textContent = `NPS Actual: ${formatPct(selectedAsist.npsPct)} • Meta Cumplida`;
                 textEl.textContent = `${selectedAsist.nombre}, estas entregando una buena experiencia en atencion al cliente, sigue asi!!`;
-                subEl.textContent = `Sucursal: ${selectedAsist.oficinaText} • ${formatInt(selectedAsist.promotores)} promotores, ${formatInt(selectedAsist.pasivos)} pasivos y ${formatInt(selectedAsist.detractores)} detractores (${formatInt(selectedAsist.total)} encuestas).`;
+                subEl.textContent = `Sucursal: ${selectedAsist.oficinaText} • Fórmula (Promotores - Detractores) / Total Encuestas: (${formatInt(selectedAsist.promotores)} - ${formatInt(selectedAsist.detractores)}) / ${formatInt(selectedAsist.total)} = ${formatPct(selectedAsist.npsPct)}.`;
             } else {
                 const encText = needed === 1 ? '1 encuesta promotor' : `${formatInt(needed)} encuestas promotores`;
                 const projNps = calcNpsFormulaPct(selectedAsist.promotores + needed, selectedAsist.detractores, selectedAsist.total + needed);
@@ -2795,7 +2858,7 @@
                 badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 tabular-nums';
                 badge.textContent = `NPS Actual: ${formatPct(selectedAsist.npsPct)} • Meta: 46.0%`;
                 textEl.textContent = `${selectedAsist.nombre} necesita sumar ${encText} para llegar a la meta(46%)`;
-                subEl.textContent = `Sucursal: ${selectedAsist.oficinaText} • Actual: ${formatInt(selectedAsist.promotores)} promotores, ${formatInt(selectedAsist.detractores)} detractores en ${formatInt(selectedAsist.total)} encuestas → Con +${formatInt(needed)} promotores alcanzaría ${formatPct(projNps)} (${formatInt(selectedAsist.promotores + needed)}/${formatInt(selectedAsist.total + needed)}).`;
+                subEl.textContent = `Actual: (${formatInt(selectedAsist.promotores)} - ${formatInt(selectedAsist.detractores)}) / ${formatInt(selectedAsist.total)} = ${formatPct(selectedAsist.npsPct)} → Sumando +${formatInt(needed)}: (${formatInt(selectedAsist.promotores + needed)} - ${formatInt(selectedAsist.detractores)}) / ${formatInt(selectedAsist.total + needed)} = ${formatPct(projNps)}.`;
             }
         }
 
@@ -2986,7 +3049,6 @@
                 });
             }
 
-            // Al hacer clic en un asistente, actualiza el mensaje ejecutivo y los Top 5 comentarios por asistente
             bindRowHighlighting('table-asistentes', 'asistente', () => {
                 const currentBd = getFilteredBdForEjecutivos();
                 const currentAsists = aggregateAsistentes(currentBd);
@@ -3733,7 +3795,7 @@
                 renderSucursalTable(getZoneOnlyOficinas());
             });
 
-            // Filtros Pestaña 2 (Detalle Ejecutivos)
+            // Filtros Pestaña 2 (Detalle Ejecutivos: Zona, Sucursal, Mes y Año Fecha_Interacción)
             document.getElementById('ejec-filter-zona').addEventListener('change', (e) => {
                 AppState.ejecFilters.zona = e.target.value;
                 AppState.selectedRowKeys.asistente = null;
@@ -3749,13 +3811,29 @@
                 renderDetalleEjecutivosTab();
             });
 
+            document.getElementById('ejec-filter-mes').addEventListener('change', (e) => {
+                AppState.ejecFilters.mes = e.target.value;
+                AppState.asistentesPage = 1;
+                renderDetalleEjecutivosTab();
+            });
+
+            document.getElementById('ejec-filter-anio').addEventListener('change', (e) => {
+                AppState.ejecFilters.anio = e.target.value;
+                AppState.asistentesPage = 1;
+                renderDetalleEjecutivosTab();
+            });
+
             document.getElementById('btn-ejec-clear-filters').addEventListener('click', () => {
                 AppState.ejecFilters.zona = 'ALL';
                 AppState.ejecFilters.sucursal = 'ALL';
+                AppState.ejecFilters.mes = 'ALL';
+                AppState.ejecFilters.anio = 'ALL';
                 AppState.ejecFilters.asistenteSearch = '';
                 AppState.selectedRowKeys.asistente = null;
                 AppState.asistentesPage = 1;
                 document.getElementById('ejec-filter-zona').value = 'ALL';
+                document.getElementById('ejec-filter-mes').value = 'ALL';
+                document.getElementById('ejec-filter-anio').value = 'ALL';
                 document.getElementById('asistentes-search-input').value = '';
                 updateEjecSucursalOptions();
                 renderDetalleEjecutivosTab();
