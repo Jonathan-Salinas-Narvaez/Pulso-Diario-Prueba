@@ -374,27 +374,6 @@
                 </div>
             </section>
 
-            <!-- MENSAJE EJECUTIVO SUCURSAL / ZONA (META 46%) -->
-            <section id="sucursal-exec-message-box" class="card-surface p-4 border-l-4 border-l-[#08203e] bg-gradient-to-r from-sky-50/70 to-white">
-                <div class="flex items-start gap-3">
-                    <div id="sucursal-exec-msg-icon" class="p-2 rounded-xl bg-[#08203e] text-white shrink-0 mt-0.5">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#08203e]">Mensaje Ejecutivo • Meta NPS 46%</span>
-                            <span id="sucursal-exec-msg-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">Meta: 46.0%</span>
-                        </div>
-                        <p id="sucursal-exec-msg-text" class="text-sm sm:text-base font-bold text-slate-900 mt-1 leading-snug">
-                            Selecciona una sucursal o revisa el consolidado nacional.
-                        </p>
-                        <p id="sucursal-exec-msg-sub" class="text-xs text-slate-500 mt-0.5 tabular-nums"></p>
-                    </div>
-                </div>
-            </section>
-
             <!-- 2. TARJETAS KPI -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
                 <!-- KPI 1: NPS Atención -->
@@ -463,7 +442,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Distribución de Satisfacción</h2>
-                        <p class="text-xs text-slate-500">Proporción y volumen de encuestas TTP según clasificación NPS</p>
+                        <p id="dist-subtitle" class="text-xs text-slate-500">Proporción y volumen de encuestas TTP según clasificación NPS</p>
                     </div>
                     <span id="dist-total-label" class="text-xs font-bold text-[#08203e] bg-sky-50 border border-sky-200 px-3 py-1 rounded-full self-start sm:self-auto tabular-nums">
                         Total: 0 encuestas
@@ -585,6 +564,27 @@
                             <tbody id="nps-sucursal-tbody" class="text-xs"></tbody>
                             <tfoot id="nps-sucursal-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-xs text-slate-900"></tfoot>
                         </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MENSAJE EJECUTIVO SUCURSAL / ZONA (META 46%) - UBICADO DEBAJO DE NPS POR SUCURSAL -->
+            <section id="sucursal-exec-message-box" class="card-surface p-4 border-l-4 border-l-[#08203e] bg-gradient-to-r from-sky-50/70 to-white">
+                <div class="flex items-start gap-3">
+                    <div id="sucursal-exec-msg-icon" class="p-2 rounded-xl bg-[#08203e] text-white shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#08203e]">Mensaje Ejecutivo • Meta NPS 46%</span>
+                            <span id="sucursal-exec-msg-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 tabular-nums">Meta: 46.0%</span>
+                        </div>
+                        <p id="sucursal-exec-msg-text" class="text-sm sm:text-base font-bold text-slate-900 mt-1 leading-snug">
+                            Selecciona una sucursal o revisa el consolidado nacional.
+                        </p>
+                        <p id="sucursal-exec-msg-sub" class="text-xs text-slate-500 mt-0.5 tabular-nums"></p>
                     </div>
                 </div>
             </section>
@@ -834,7 +834,7 @@
         </div>
 
         <!-- =====================================================================
-             PESTAÑA 3: EVOLUTIVO MENSUAL (INTACTA)
+             PESTAÑA 3: EVOLUTIVO MENSUAL
              ===================================================================== -->
         <div id="tab-panel-evolutivo" class="hidden space-y-6">
 
@@ -901,12 +901,12 @@
                 </div>
             </section>
 
-            <!-- 3. BLOQUE POR ZONA (NO AFECTADO POR NINGÚN FILTRO) -->
+            <!-- 3. BLOQUE POR ZONA -->
             <section id="section-evo-zona" class="card-surface p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Zona</h2>
-                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Vista general sin filtro • Haz clic en una fila para filtrar el gráfico</p>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en una fila para filtrar Sucursales y el gráfico</p>
                     </div>
                     <button id="btn-export-evo-zona-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition self-start sm:self-auto">
                         <span>PNG Zona</span>
@@ -936,12 +936,12 @@
                 </div>
             </section>
 
-            <!-- 4. BLOQUE POR SUCURSAL (SOLO AFECTADO POR FILTRO ZONA) -->
+            <!-- 4. BLOQUE POR SUCURSAL (FILTRADO POR ZONA O FILA SELECCIONADA EN ZONA) -->
             <section id="section-evo-sucursal" class="card-surface p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Sucursal</h2>
-                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado únicamente por el filtro <strong class="text-slate-700">Zona</strong> • Haz clic en una fila para filtrar el gráfico</p>
+                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en una fila para filtrar Asistentes Comerciales y el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-sucursal-search" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -974,12 +974,12 @@
                 </div>
             </section>
 
-            <!-- 5. BLOQUE POR ASISTENTE COMERCIAL (AFECTADO POR FILTRO ZONA Y SUCURSAL) -->
+            <!-- 5. BLOQUE POR ASISTENTE COMERCIAL (FILTRADO POR ZONA, SUCURSAL O FILA SELECCIONADA EN SUCURSAL) -->
             <section id="section-evo-asistente" class="card-surface p-5 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Asistente Comercial</h2>
-                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Afectado por los filtros <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para filtrar el gráfico</p>
+                        <p id="evo-asistente-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Filtrado por <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para filtrar el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-asistente-search" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -1069,8 +1069,8 @@
                 zonaTabla: null,      // Fila seleccionada en NPS por Zona (filtra el resto de la pestaña)
                 sucursal: null,       // Fila seleccionada en NPS por Sucursal (filtra solo Top Comentarios y mensaje ejecutivo)
                 asistente: null,      // Fila seleccionada en Asistentes Comerciales (filtra Top Comentarios por Asistente y mensaje ejecutivo)
-                evoZona: null,
-                evoSucursal: null,
+                evoZona: null,        // Fila seleccionada en Evolutivo Mensual por Zona (filtra Evolutivo Mensual por Sucursal)
+                evoSucursal: null,    // Fila seleccionada en Evolutivo Mensual por Sucursal (filtra Evolutivo Mensual por Asistente Comercial)
                 evoAsistente: null
             },
             charts: {
@@ -1090,7 +1090,7 @@
                 .trim()
                 .toLowerCase()
                 .normalize('NFD')
-                .replace(/[̀-ͯ]/g, '')
+                .replace(/[\u0300-\u036f]/g, '')
                 .replace(/\s+/g, ' ');
         }
 
@@ -1130,25 +1130,22 @@
         /**
          * Calcula cuántos promotores adicionales (x) se necesitan para lograr >= 46%
          * usando exactamente la fórmula: ((Promotores + x) - Detractores) / (Total_Encuestas + x) >= 0.46
-         * (teniendo en cuenta que al sumar 1 promotor, también se suma 1 al total de encuestas).
          */
         function calcPromotoresNecesariosMeta46(promotores, detractores, totalEncuestas) {
             const P = Number(promotores) || 0;
             const D = Number(detractores) || 0;
             const T = Number(totalEncuestas) || 0;
-            const target = Config.metaNpsAtencion / 100; // 0.46
+            const target = Config.metaNpsAtencion / 100;
 
             if (T > 0 && ((P - D) / T) >= target - 1e-12) {
                 return 0;
             }
             if (T === 0) return 1;
 
-            // Despeje exacto: (P + x - D) / (T + x) >= 0.46  =>  x >= (0.46 * T - (P - D)) / (1 - 0.46)
             const numerator = (target * T) - (P - D);
-            const denominator = 1 - target; // 0.54
+            const denominator = 1 - target;
             let x = Math.max(1, Math.ceil((numerator / denominator) - 1e-12));
 
-            // Verificación iterativa exacta sobre la fórmula ((P + x) - D) / (T + x) >= 0.46
             while (((P + x) - D) / (T + x) < target - 1e-12) {
                 x++;
             }
@@ -1973,27 +1970,33 @@
                 if (zona !== 'ALL' && rec.zona !== zona) return false;
                 if (mes !== 'ALL' && rec.mes !== mes) return false;
                 if (anio !== 'ALL' && rec.anio !== anio) return false;
-
-                if (oficina !== 'ALL') {
-                    if (!rec.canalKey) return false;
-                    if (rec.canalKey === targetKey) return true;
-                    if (targetKey.length >= 5 && (rec.canalKey.includes(targetKey) || targetKey.includes(rec.canalKey))) {
-                        return true;
-                    }
-                    return false;
-                }
+                if (oficina !== 'ALL' && !matchesSucursal(rec, targetKey)) return false;
                 return true;
             });
         }
 
         function getMetricsContext(filteredOficinas, filteredBd) {
-            const hasBdFilter =
-                AppState.filters.mes !== 'ALL' ||
-                AppState.filters.anio !== 'ALL' ||
-                AppState.filters.oficina !== 'ALL' ||
-                AppState.filters.zona !== 'ALL';
+            const hasDateFilter = AppState.filters.mes !== 'ALL' || AppState.filters.anio !== 'ALL';
+            const hasScopeFilter = AppState.filters.oficina !== 'ALL' || AppState.filters.zona !== 'ALL';
 
-            if (!hasBdFilter && filteredBd.length === 0) {
+            if (filteredBd.length > 0 || hasDateFilter) {
+                const prom = filteredBd.reduce((s, r) => s + r.promotor, 0);
+                const pas = filteredBd.reduce((s, r) => s + r.pasivo, 0);
+                const det = filteredBd.reduce((s, r) => s + r.detractor, 0);
+                const enc = prom + pas + det;
+                const npsPct = calcNpsFormulaPct(prom, det, enc);
+
+                return {
+                    promotores: prom,
+                    pasivos: pas,
+                    detractores: det,
+                    encuestas: enc,
+                    npsPct,
+                    contextLabel: `${formatInt(filteredBd.length)} encuestas TTP en contexto`
+                };
+            }
+
+            if (hasScopeFilter && filteredOficinas.length > 0) {
                 const prom = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
                 const pas = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
                 const det = filteredOficinas.reduce((s, r) => s + r.detractores, 0);
@@ -2012,10 +2015,10 @@
                 };
             }
 
-            const prom = filteredBd.reduce((s, r) => s + r.promotor, 0);
-            const pas = filteredBd.reduce((s, r) => s + r.pasivo, 0);
-            const det = filteredBd.reduce((s, r) => s + r.detractor, 0);
-            const enc = prom + pas + det;
+            const prom = filteredOficinas.reduce((s, r) => s + r.promotores, 0);
+            const pas = filteredOficinas.reduce((s, r) => s + r.pasivos, 0);
+            const det = filteredOficinas.reduce((s, r) => s + r.detractores, 0);
+            const enc = filteredOficinas.reduce((s, r) => s + r.encuestas, 0);
             const npsPct = calcNpsFormulaPct(prom, det, enc);
 
             return {
@@ -2024,7 +2027,7 @@
                 detractores: det,
                 encuestas: enc,
                 npsPct,
-                contextLabel: `${formatInt(filteredBd.length)} encuestas TTP en contexto`
+                contextLabel: `${filteredOficinas.length} oficinas en contexto`
             };
         }
 
@@ -2167,6 +2170,9 @@
             const pasPct = total > 0 ? (pas / total) * 100 : 0;
             const detPct = total > 0 ? (det / total) * 100 : 0;
 
+            const sucLabel = AppState.filters.oficina !== 'ALL' ? ` • Sucursal: ${AppState.filters.oficina}` : '';
+            document.getElementById('dist-subtitle').textContent =
+                `Proporción y volumen de encuestas TTP según clasificación NPS${sucLabel}`;
             document.getElementById('dist-total-label').textContent = `Total: ${formatInt(total)} encuestas TTP`;
 
             document.getElementById('dist-prom-count').textContent = formatInt(prom);
@@ -2637,6 +2643,8 @@
                 const targetSucKey = cleanOfficeKey(selectedSucName);
                 recordsForComments = baseFilteredBd.filter(rec => matchesSucursal(rec, targetSucKey));
                 contextNote = `Sucursal seleccionada: ${selectedSucName}`;
+            } else if (AppState.filters.oficina !== 'ALL') {
+                contextNote = `Sucursal: ${AppState.filters.oficina}`;
             }
 
             const promData = computeTopCommentThemes(recordsForComments, true);
@@ -3128,6 +3136,22 @@
             return false;
         }
 
+        function getEffectiveEvoZonaKey() {
+            if (AppState.evoFilters.zona !== 'ALL') return AppState.evoFilters.zona;
+            if (AppState.selectedRowKeys.evoZona) {
+                return AppState.selectedRowKeys.evoZona.split('__')[0] || null;
+            }
+            return null;
+        }
+
+        function getEffectiveEvoSucursalKey() {
+            if (AppState.evoFilters.sucursal !== 'ALL') return cleanOfficeKey(AppState.evoFilters.sucursal);
+            if (AppState.selectedRowKeys.evoSucursal) {
+                return AppState.selectedRowKeys.evoSucursal.split('__')[0] || null;
+            }
+            return null;
+        }
+
         function buildMonthlySeriesMatrix(records, periods, groupFn, extraColsFn, seedItems = []) {
             const groups = new Map();
 
@@ -3206,15 +3230,20 @@
         }
 
         function renderEvolutivoHeader(periods) {
-            const { zona, sucursal } = AppState.evoFilters;
-            const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
+            const effectiveZona = getEffectiveEvoZonaKey();
+            const effectiveSucKey = getEffectiveEvoSucursalKey();
+
+            const zonaLabel = effectiveZona || 'TODAS';
+            const sucLabel = AppState.evoFilters.sucursal !== 'ALL'
+                ? AppState.evoFilters.sucursal
+                : (effectiveSucKey ? effectiveSucKey.toUpperCase() : 'TODAS');
 
             document.getElementById('evo-header-context').textContent =
-                `Zona: ${zona === 'ALL' ? 'TODAS' : zona} • Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} • Meta: 46.0%`;
+                `Zona: ${zonaLabel} • Sucursal: ${sucLabel} • Meta: 46.0%`;
 
             const filteredAll = AppState.encuestasDetalle.filter(rec => {
-                if (zona !== 'ALL' && rec.zona !== zona) return false;
-                if (!matchesSucursal(rec, targetSucKey)) return false;
+                if (effectiveZona && rec.zona !== effectiveZona) return false;
+                if (effectiveSucKey && !matchesSucursal(rec, effectiveSucKey)) return false;
                 return true;
             });
 
@@ -3423,7 +3452,8 @@
             titleId,
             defaultTitle,
             selectedPrefix,
-            maxChartSeries = 8
+            maxChartSeries = 8,
+            onRowSelect = null
         }) {
             const thead = document.getElementById(theadId);
             const tbody = document.getElementById(tbodyId);
@@ -3528,6 +3558,9 @@
                     selectedPrefix,
                     maxChartSeries
                 });
+                if (typeof onRowSelect === 'function') {
+                    onRowSelect(newSelectedKey);
+                }
             });
 
             updateChartForSection({
@@ -3545,11 +3578,13 @@
 
         function renderEvolutivoTab() {
             const periods = getAvailablePeriods();
-            const { zona, sucursal, sucursalSearch, asistenteSearch } = AppState.evoFilters;
-            const targetSucKey = sucursal !== 'ALL' ? cleanOfficeKey(sucursal) : '';
+            const { sucursalSearch, asistenteSearch } = AppState.evoFilters;
+            const effectiveZona = getEffectiveEvoZonaKey();
+            const effectiveSucKey = getEffectiveEvoSucursalKey();
 
             renderEvolutivoHeader(periods);
 
+            // 1. Evolutivo Mensual por Zona
             const recordsForZona = AppState.encuestasDetalle.filter(rec => {
                 return rec.zona && rec.zona !== 'SIN ZONA';
             });
@@ -3576,12 +3611,18 @@
                 titleId: 'chart-evo-zona-title',
                 defaultTitle: 'Tendencia Mensual NPS Atención por Zona (Meta: 46.0%)',
                 selectedPrefix: 'Tendencia Mensual NPS Atención • Zona seleccionada',
-                maxChartSeries: 10
+                maxChartSeries: 10,
+                onRowSelect: () => {
+                    AppState.selectedRowKeys.evoSucursal = null;
+                    AppState.selectedRowKeys.evoAsistente = null;
+                    renderEvolutivoTab();
+                }
             });
 
+            // 2. Evolutivo Mensual por Sucursal (filtrado por Zona o fila seleccionada en Zona)
             const seedSucursales = AppState.oficinasRows
                 .filter(r => {
-                    if (zona !== 'ALL' && r.zona !== zona) return false;
+                    if (effectiveZona && r.zona !== effectiveZona) return false;
                     return r.oficina && r.oficina !== 'SIN OFICINA';
                 })
                 .map(r => ({
@@ -3591,7 +3632,7 @@
                 }));
 
             const recordsForSucursal = AppState.encuestasDetalle.filter(rec => {
-                if (zona !== 'ALL' && rec.zona !== zona) return false;
+                if (effectiveZona && rec.zona !== effectiveZona) return false;
                 return rec.canal && rec.canal !== 'SIN OFICINA';
             });
             const sucSearchNorm = normalizeText(sucursalSearch);
@@ -3608,8 +3649,11 @@
                     return b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es');
                 });
 
+            const zonaFilterDesc = effectiveZona
+                ? `Zona: <strong>${effectiveZona}</strong>`
+                : `filtro <strong class="text-slate-700">Zona</strong>`;
             document.getElementById('evo-sucursal-subtitle').innerHTML =
-                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Afectado únicamente por el filtro <strong class="text-slate-700">Zona</strong> • Haz clic en una fila para filtrar el gráfico`;
+                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Filtrado por ${zonaFilterDesc} • Haz clic en una fila para filtrar Asistentes Comerciales y el gráfico`;
 
             const defaultSucChartTitle = `Tendencia Mensual NPS Atención por Sucursal (Top ${Math.min(8, sucursalRows.length)} • Meta: 46.0%)`;
 
@@ -3628,12 +3672,18 @@
                 titleId: 'chart-evo-sucursal-title',
                 defaultTitle: defaultSucChartTitle,
                 selectedPrefix: 'Tendencia Mensual NPS Atención • Sucursal seleccionada',
-                maxChartSeries: 8
+                maxChartSeries: 8,
+                onRowSelect: () => {
+                    AppState.selectedRowKeys.evoAsistente = null;
+                    renderEvolutivoTab();
+                }
             });
 
+            // 3. Evolutivo Mensual por Asistente Comercial (filtrado por Zona y Sucursal o fila seleccionada en Sucursal)
+            const currentSucKey = getEffectiveEvoSucursalKey();
             const recordsForAsistente = AppState.encuestasDetalle.filter(rec => {
-                if (zona !== 'ALL' && rec.zona !== zona) return false;
-                if (!matchesSucursal(rec, targetSucKey)) return false;
+                if (effectiveZona && rec.zona !== effectiveZona) return false;
+                if (currentSucKey && !matchesSucursal(rec, currentSucKey)) return false;
                 return !isInvalidAsistente(rec.asistente);
             });
             const asistSearchNorm = normalizeText(asistenteSearch);
@@ -3645,6 +3695,12 @@
             )
                 .filter(r => !asistSearchNorm || normalizeText(r.label).includes(asistSearchNorm) || normalizeText(r.extra).includes(asistSearchNorm))
                 .sort((a, b) => b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es'));
+
+            const sucFilterDesc = currentSucKey
+                ? `Sucursal: <strong>${AppState.evoFilters.sucursal !== 'ALL' ? AppState.evoFilters.sucursal : currentSucKey.toUpperCase()}</strong>`
+                : `filtros <strong class="text-slate-700">Zona y Sucursal</strong>`;
+            document.getElementById('evo-asistente-subtitle').innerHTML =
+                `Mostrando <strong>${asistenteRows.length}</strong> ${asistenteRows.length === 1 ? 'asistente' : 'asistentes'} • Filtrado por ${sucFilterDesc} • Haz clic en una fila para filtrar el gráfico`;
 
             const defaultAsistChartTitle = `Tendencia Mensual NPS Atención por Asistente Comercial (Top ${Math.min(8, asistenteRows.length)} • Meta: 46.0%)`;
 
