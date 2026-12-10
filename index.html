@@ -73,6 +73,22 @@
             border: 1px solid rgba(148, 197, 255, 0.22);
             border-radius: 12px;
         }
+        .evo-header-card {
+            background: linear-gradient(180deg, rgba(23, 66, 116, 0.85) 0%, rgba(14, 43, 78, 0.88) 100%);
+            border: 1px solid rgba(147, 197, 253, 0.26);
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(4, 17, 34, 0.22);
+            transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .evo-header-card:hover {
+            transform: translateY(-1px);
+            border-color: rgba(186, 230, 253, 0.48);
+        }
+        .evo-header-avg {
+            background: linear-gradient(180deg, rgba(29, 82, 143, 0.95) 0%, rgba(15, 49, 90, 0.96) 100%);
+            border: 1.5px solid rgba(125, 211, 252, 0.65);
+            box-shadow: 0 6px 16px rgba(3, 14, 29, 0.32);
+        }
         .dash-table th, .dash-table td {
             border-right: 1px solid #e2e8f0;
         }
@@ -94,6 +110,14 @@
         }
         .dash-table tbody tr.row-selected td:first-child {
             font-weight: 800;
+        }
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s ease;
+        }
+        .sortable-th:hover {
+            background-color: rgba(255, 255, 255, 0.1);
         }
         .tabular-nums {
             font-variant-numeric: tabular-nums;
@@ -862,16 +886,16 @@
                         </div>
                     </div>
 
-                    <!-- Cuadro Promedio de Todos los Meses + Tarjetas Mensuales (Afectados por todos los filtros) -->
-                    <div id="evo-header-months-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <!-- Cuadro Promedio de Todos los Meses + Tarjetas Mensuales (Ajustadas y proporcionadas) -->
+                    <div id="evo-header-months-grid" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
                         <!-- Renderizado dinámicamente -->
                     </div>
                 </div>
             </section>
 
-            <!-- 2. BARRA DE FILTROS EVOLUTIVO MENSUAL (ZONA, SUCURSAL) -->
+            <!-- 2. BARRA DE FILTROS EVOLUTIVO MENSUAL (ZONA, SUCURSAL, MES, AÑO) -->
             <section class="card-surface p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div>
                         <label for="evo-filter-zona" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                             Zona
@@ -891,6 +915,24 @@
                     </div>
 
                     <div>
+                        <label for="evo-filter-mes" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Mes (Fecha_Interacción)
+                        </label>
+                        <select id="evo-filter-mes" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Meses</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="evo-filter-anio" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Año (Fecha_Interacción)
+                        </label>
+                        <select id="evo-filter-anio" class="w-full min-h-[42px] rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
+                            <option value="ALL">Todos los Años</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <button id="btn-evo-clear-filters" type="button" class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm px-4 py-2 border border-slate-300 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -906,7 +948,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Zona</h2>
-                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en una fila para filtrar Sucursales y el gráfico</p>
+                        <p class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en los encabezados para ordenar o en una fila para filtrar Sucursales y el gráfico</p>
                     </div>
                     <button id="btn-export-evo-zona-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#08203e] hover:bg-[#133863] text-white transition self-start sm:self-auto">
                         <span>PNG Zona</span>
@@ -941,7 +983,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Sucursal</h2>
-                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en una fila para filtrar Asistentes Comerciales y el gráfico</p>
+                        <p id="evo-sucursal-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Haz clic en los encabezados para ordenar o en una fila para filtrar Asistentes Comerciales y el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-sucursal-search" placeholder="Buscar sucursal..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -979,7 +1021,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 class="text-base font-bold text-[#08203e]">Evolutivo Mensual por Asistente Comercial</h2>
-                        <p id="evo-asistente-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Filtrado por <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en una fila para filtrar el gráfico</p>
+                        <p id="evo-asistente-subtitle" class="text-xs text-slate-500">NPS Atención mensual y promedio • Filtrado por <strong class="text-slate-700">Zona y Sucursal</strong> • Haz clic en los encabezados para ordenar o en una fila para filtrar el gráfico</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <input type="text" id="evo-asistente-search" placeholder="Buscar asistente..." class="rounded-lg border border-slate-300 bg-slate-50 text-slate-800 text-xs px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#08203e]">
@@ -1062,15 +1104,22 @@
             evoFilters: {
                 zona: 'ALL',
                 sucursal: 'ALL',
+                mes: 'ALL',
+                anio: 'ALL',
                 sucursalSearch: '',
                 asistenteSearch: ''
             },
+            evoSort: {
+                evoZona: { key: null, dir: 'asc' },
+                evoSucursal: { key: 'avg', dir: 'desc' },
+                evoAsistente: { key: 'avg', dir: 'desc' }
+            },
             selectedRowKeys: {
-                zonaTabla: null,      // Fila seleccionada en NPS por Zona (filtra el resto de la pestaña)
-                sucursal: null,       // Fila seleccionada en NPS por Sucursal (filtra solo Top Comentarios y mensaje ejecutivo)
-                asistente: null,      // Fila seleccionada en Asistentes Comerciales (filtra Top Comentarios por Asistente y mensaje ejecutivo)
-                evoZona: null,        // Fila seleccionada en Evolutivo Mensual por Zona (filtra Evolutivo Mensual por Sucursal)
-                evoSucursal: null,    // Fila seleccionada en Evolutivo Mensual por Sucursal (filtra Evolutivo Mensual por Asistente Comercial)
+                zonaTabla: null,
+                sucursal: null,
+                asistente: null,
+                evoZona: null,
+                evoSucursal: null,
                 evoAsistente: null
             },
             charts: {
@@ -1118,19 +1167,12 @@
             return `${num.toFixed(1)}%`;
         }
 
-        /**
-         * Fórmula NPS: (Promotores - Detractores) / Total Encuestas * 100
-         */
         function calcNpsFormulaPct(promotores, detractores, totalEncuestas) {
             const tot = Number(totalEncuestas) || 0;
             if (tot <= 0) return 0;
             return (((Number(promotores) || 0) - (Number(detractores) || 0)) / tot) * 100;
         }
 
-        /**
-         * Calcula cuántos promotores adicionales (x) se necesitan para lograr >= 46%
-         * usando exactamente la fórmula: ((Promotores + x) - Detractores) / (Total_Encuestas + x) >= 0.46
-         */
         function calcPromotoresNecesariosMeta46(promotores, detractores, totalEncuestas) {
             const P = Number(promotores) || 0;
             const D = Number(detractores) || 0;
@@ -1346,6 +1388,7 @@
             table.dataset.highlightBound = '1';
 
             table.addEventListener('click', (e) => {
+                if (e.target.closest('th.sortable-th')) return;
                 const tr = e.target.closest('tbody tr');
                 if (!tr || !tr.dataset.rowKey) return;
                 const rowKey = tr.dataset.rowKey;
@@ -1873,6 +1916,23 @@
             ensureContinuousVideoLoop();
         }
 
+        function getMonthNamesMap() {
+            return {
+                '01': '01 - Enero',
+                '02': '02 - Febrero',
+                '03': '03 - Marzo',
+                '04': '04 - Abril',
+                '05': '05 - Mayo',
+                '06': '06 - Junio',
+                '07': '07 - Julio',
+                '08': '08 - Agosto',
+                '09': '09 - Septiembre',
+                '10': '10 - Octubre',
+                '11': '11 - Noviembre',
+                '12': '12 - Diciembre'
+            };
+        }
+
         function populateFilters() {
             const zonaSelect = document.getElementById('filter-zona');
             const mesSelect = document.getElementById('filter-mes');
@@ -1888,21 +1948,7 @@
             zonaSelect.value = allZones.includes(prevZona) ? prevZona : 'ALL';
             AppState.filters.zona = zonaSelect.value;
 
-            const monthNames = {
-                '01': '01 - Enero',
-                '02': '02 - Febrero',
-                '03': '03 - Marzo',
-                '04': '04 - Abril',
-                '05': '05 - Mayo',
-                '06': '06 - Junio',
-                '07': '07 - Julio',
-                '08': '08 - Agosto',
-                '09': '09 - Septiembre',
-                '10': '10 - Octubre',
-                '11': '11 - Noviembre',
-                '12': '12 - Diciembre'
-            };
-
+            const monthNames = getMonthNamesMap();
             const mesesDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.mes).filter(Boolean))].sort();
             const prevMes = AppState.filters.mes;
             mesSelect.innerHTML = `<option value="ALL">Todos los Meses</option>` +
@@ -2681,21 +2727,7 @@
             zonaSel.value = allZones.includes(prevZona) ? prevZona : 'ALL';
             AppState.ejecFilters.zona = zonaSel.value;
 
-            const monthNames = {
-                '01': '01 - Enero',
-                '02': '02 - Febrero',
-                '03': '03 - Marzo',
-                '04': '04 - Abril',
-                '05': '05 - Mayo',
-                '06': '06 - Junio',
-                '07': '07 - Julio',
-                '08': '08 - Agosto',
-                '09': '09 - Septiembre',
-                '10': '10 - Octubre',
-                '11': '11 - Noviembre',
-                '12': '12 - Diciembre'
-            };
-
+            const monthNames = getMonthNamesMap();
             const mesesDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.mes).filter(Boolean))].sort();
             const prevMes = AppState.ejecFilters.mes;
             mesSel.innerHTML = `<option value="ALL">Todos los Meses</option>` +
@@ -3070,6 +3102,9 @@
            ========================================================================= */
         function populateEvoFilters() {
             const zonaSel = document.getElementById('evo-filter-zona');
+            const mesSel = document.getElementById('evo-filter-mes');
+            const anioSel = document.getElementById('evo-filter-anio');
+
             const orderedZones = ['NORTE', 'CENTRO', 'SANTIAGO', 'SUR'];
             const extraZones = [...new Set(
                 [...AppState.oficinasRows.map(r => r.zona), ...AppState.encuestasDetalle.map(r => r.zona)]
@@ -3082,6 +3117,21 @@
                 allZones.map(z => `<option value="${z}">${z}</option>`).join('');
             zonaSel.value = allZones.includes(prevZona) ? prevZona : 'ALL';
             AppState.evoFilters.zona = zonaSel.value;
+
+            const monthNames = getMonthNamesMap();
+            const mesesDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.mes).filter(Boolean))].sort();
+            const prevMes = AppState.evoFilters.mes;
+            mesSel.innerHTML = `<option value="ALL">Todos los Meses</option>` +
+                mesesDisponibles.map(m => `<option value="${m}">${monthNames[m] || m}</option>`).join('');
+            mesSel.value = mesesDisponibles.includes(prevMes) ? prevMes : 'ALL';
+            AppState.evoFilters.mes = mesSel.value;
+
+            const aniosDisponibles = [...new Set(AppState.encuestasDetalle.map(r => r.anio).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+            const prevAnio = AppState.evoFilters.anio;
+            anioSel.innerHTML = `<option value="ALL">Todos los Años</option>` +
+                aniosDisponibles.map(a => `<option value="${a}">${a}</option>`).join('');
+            anioSel.value = aniosDisponibles.includes(prevAnio) ? prevAnio : 'ALL';
+            AppState.evoFilters.anio = anioSel.value;
 
             updateEvoSucursalOptions();
         }
@@ -3150,6 +3200,13 @@
                 return AppState.selectedRowKeys.evoSucursal.split('__')[0] || null;
             }
             return null;
+        }
+
+        function matchesEvoDate(rec) {
+            const { mes, anio } = AppState.evoFilters;
+            if (mes !== 'ALL' && rec.mes !== mes) return false;
+            if (anio !== 'ALL' && rec.anio !== anio) return false;
+            return true;
         }
 
         function buildMonthlySeriesMatrix(records, periods, groupFn, extraColsFn, seedItems = []) {
@@ -3229,21 +3286,66 @@
             });
         }
 
+        function sortEvoRows(rows, sortState, periods, fallbackComparator) {
+            if (!sortState || !sortState.key) {
+                return [...rows].sort(fallbackComparator);
+            }
+
+            const { key, dir } = sortState;
+            const mult = dir === 'asc' ? 1 : -1;
+
+            return [...rows].sort((a, b) => {
+                if (key === 'label') {
+                    return mult * a.label.localeCompare(b.label, 'es', { sensitivity: 'base' });
+                }
+                if (key === 'extra') {
+                    return mult * String(a.extra || '').localeCompare(String(b.extra || ''), 'es', { sensitivity: 'base' });
+                }
+                if (key === 'avg') {
+                    if (a.hasAnyData !== b.hasAnyData) return a.hasAnyData ? -1 : 1;
+                    const diff = (a.avgPct - b.avgPct) * mult;
+                    return diff !== 0 ? diff : a.label.localeCompare(b.label, 'es');
+                }
+
+                const pIdx = periods.findIndex(p => p.sortKey === key);
+                if (pIdx !== -1) {
+                    const valA = a.monthlyValues[pIdx];
+                    const valB = b.monthlyValues[pIdx];
+                    const hasA = valA !== null && valA !== undefined;
+                    const hasB = valB !== null && valB !== undefined;
+                    if (!hasA && !hasB) return a.label.localeCompare(b.label, 'es');
+                    if (!hasA) return 1;
+                    if (!hasB) return -1;
+                    const diff = (valA - valB) * mult;
+                    return diff !== 0 ? diff : a.label.localeCompare(b.label, 'es');
+                }
+
+                return fallbackComparator(a, b);
+            });
+        }
+
         function renderEvolutivoHeader(periods) {
             const effectiveZona = getEffectiveEvoZonaKey();
             const effectiveSucKey = getEffectiveEvoSucursalKey();
+            const { mes, anio } = AppState.evoFilters;
 
             const zonaLabel = effectiveZona || 'TODAS';
             const sucLabel = AppState.evoFilters.sucursal !== 'ALL'
                 ? AppState.evoFilters.sucursal
                 : (effectiveSucKey ? effectiveSucKey.toUpperCase() : 'TODAS');
 
-            document.getElementById('evo-header-context').textContent =
-                `Zona: ${zonaLabel} • Sucursal: ${sucLabel} • Meta: 46.0%`;
+            const ctxParts = [`Zona: ${zonaLabel}`, `Sucursal: ${sucLabel}`];
+            if (mes !== 'ALL' || anio !== 'ALL') {
+                ctxParts.push(`Fecha: ${mes !== 'ALL' ? mes : 'MM'}-${anio !== 'ALL' ? anio : 'AAAA'}`);
+            }
+            ctxParts.push('Meta: 46.0%');
+
+            document.getElementById('evo-header-context').textContent = ctxParts.join(' • ');
 
             const filteredAll = AppState.encuestasDetalle.filter(rec => {
                 if (effectiveZona && rec.zona !== effectiveZona) return false;
                 if (effectiveSucKey && !matchesSucursal(rec, effectiveSucKey)) return false;
+                if (!matchesEvoDate(rec)) return false;
                 return true;
             });
 
@@ -3276,24 +3378,24 @@
             };
 
             const avgCardHtml = `
-                <div class="exec-stat-card p-3.5 text-center ring-2 ring-sky-300/75 bg-[#163d6b] flex flex-col justify-center">
-                    <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-200">Promedio Meses</span>
-                    <span class="block text-2xl sm:text-[26px] font-extrabold mt-1 tabular-nums leading-none ${getTextColor(validMonthVals.length > 0 ? avgAllMonths : null)}">
+                <div class="evo-header-card evo-header-avg px-4 py-3.5 text-center flex flex-col justify-between min-h-[104px]">
+                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-sky-200">Promedio Meses</span>
+                    <span class="block text-2xl sm:text-[26px] font-extrabold my-1 tabular-nums leading-none ${getTextColor(validMonthVals.length > 0 ? avgAllMonths : null)}">
                         ${validMonthVals.length > 0 ? formatPct(avgAllMonths) : '-'}
                     </span>
-                    <span class="block text-[10px] font-semibold text-slate-300 mt-1.5 tabular-nums">
+                    <span class="block text-[11px] font-semibold text-sky-100/90 tabular-nums">
                         ${validMonthVals.length} ${validMonthVals.length === 1 ? 'mes' : 'meses'} • Meta 46%
                     </span>
                 </div>
             `;
 
             const monthsHtml = monthCards.map(m => `
-                <div class="exec-stat-card p-3.5 text-center flex flex-col justify-center">
-                    <span class="block text-xs font-semibold text-slate-300">${m.label}</span>
-                    <span class="block text-xl sm:text-2xl font-extrabold mt-1 tabular-nums leading-none ${getTextColor(m.npsVal)}">
+                <div class="evo-header-card px-4 py-3.5 text-center flex flex-col justify-between min-h-[104px]">
+                    <span class="block text-xs font-bold tracking-wide text-slate-200">${m.label}</span>
+                    <span class="block text-xl sm:text-2xl font-extrabold my-1 tabular-nums leading-none ${getTextColor(m.npsVal)}">
                         ${m.npsVal !== null ? formatPct(m.npsVal) : '-'}
                     </span>
-                    <span class="block text-[10px] font-medium text-slate-300/80 mt-1.5 tabular-nums">
+                    <span class="block text-[11px] font-medium text-slate-300/90 tabular-nums">
                         ${formatInt(m.enc)} enc.
                     </span>
                 </div>
@@ -3437,9 +3539,19 @@
             }
         }
 
+        function getSortIndicator(sortState, colKey) {
+            if (!sortState || sortState.key !== colKey) {
+                return `<span class="ml-1 text-[10px] opacity-55">⇅</span>`;
+            }
+            return sortState.dir === 'asc'
+                ? `<span class="ml-1 text-[10px] text-sky-300">▲</span>`
+                : `<span class="ml-1 text-[10px] text-sky-300">▼</span>`;
+        }
+
         function renderEvoTableAndChart({
             periods,
             rows,
+            sortStateKey,
             entityHeader,
             extraHeader,
             theadId,
@@ -3458,19 +3570,37 @@
             const thead = document.getElementById(theadId);
             const tbody = document.getElementById(tbodyId);
             const tfoot = document.getElementById(tfootId);
+            const sortState = AppState.evoSort[sortStateKey];
 
             const monthColsHtml = periods.map(p =>
-                `<th class="py-2.5 px-3 text-center whitespace-nowrap">${p.label}</th>`
+                `<th data-sort-key="${p.sortKey}" class="sortable-th py-2.5 px-3 text-center whitespace-nowrap" title="Ordenar por ${p.label}">${p.label}${getSortIndicator(sortState, p.sortKey)}</th>`
             ).join('');
 
             thead.innerHTML = `
                 <tr class="bg-[#08203e] text-white text-xs font-semibold">
-                    <th class="py-2.5 px-3 text-left whitespace-nowrap">${entityHeader}</th>
-                    ${extraHeader ? `<th class="py-2.5 px-3 text-center whitespace-nowrap">${extraHeader}</th>` : ''}
+                    <th data-sort-key="label" class="sortable-th py-2.5 px-3 text-left whitespace-nowrap" title="Ordenar por ${entityHeader}">${entityHeader}${getSortIndicator(sortState, 'label')}</th>
+                    ${extraHeader ? `<th data-sort-key="extra" class="sortable-th py-2.5 px-3 text-center whitespace-nowrap" title="Ordenar por ${extraHeader}">${extraHeader}${getSortIndicator(sortState, 'extra')}</th>` : ''}
                     ${monthColsHtml}
-                    <th class="py-2.5 px-3 text-center whitespace-nowrap bg-[#0c2d57]">Promedio</th>
+                    <th data-sort-key="avg" class="sortable-th py-2.5 px-3 text-center whitespace-nowrap bg-[#0c2d57]" title="Ordenar por Promedio">Promedio${getSortIndicator(sortState, 'avg')}</th>
                 </tr>
             `;
+
+            if (!thead.dataset.sortBound) {
+                thead.dataset.sortBound = '1';
+                thead.addEventListener('click', (e) => {
+                    const th = e.target.closest('th.sortable-th');
+                    if (!th || !th.dataset.sortKey) return;
+                    const clickedKey = th.dataset.sortKey;
+                    const current = AppState.evoSort[sortStateKey];
+                    if (current.key === clickedKey) {
+                        current.dir = current.dir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        current.key = clickedKey;
+                        current.dir = (clickedKey === 'label' || clickedKey === 'extra') ? 'asc' : 'desc';
+                    }
+                    renderEvolutivoTab();
+                });
+            }
 
             const colSpan = 2 + periods.length + (extraHeader ? 1 : 0);
 
@@ -3578,27 +3708,39 @@
 
         function renderEvolutivoTab() {
             const periods = getAvailablePeriods();
-            const { sucursalSearch, asistenteSearch } = AppState.evoFilters;
+            const { sucursalSearch, asistenteSearch, mes, anio } = AppState.evoFilters;
             const effectiveZona = getEffectiveEvoZonaKey();
             const effectiveSucKey = getEffectiveEvoSucursalKey();
 
             renderEvolutivoHeader(periods);
 
+            const dateFilterDesc = (mes !== 'ALL' || anio !== 'ALL')
+                ? ` • Fecha: <strong>${mes !== 'ALL' ? mes : 'MM'}-${anio !== 'ALL' ? anio : 'AAAA'}</strong>`
+                : '';
+
             // 1. Evolutivo Mensual por Zona
             const recordsForZona = AppState.encuestasDetalle.filter(rec => {
-                return rec.zona && rec.zona !== 'SIN ZONA';
+                if (!rec.zona || rec.zona === 'SIN ZONA') return false;
+                return matchesEvoDate(rec);
             });
             const zoneOrder = { NORTE: 1, CENTRO: 2, SANTIAGO: 3, SUR: 4 };
-            const zonaRows = buildMonthlySeriesMatrix(
+            const zonaRowsRaw = buildMonthlySeriesMatrix(
                 recordsForZona,
                 periods,
                 rec => ({ key: rec.zona, label: rec.zona }),
                 null
-            ).sort((a, b) => (zoneOrder[a.key] || 99) - (zoneOrder[b.key] || 99) || a.label.localeCompare(b.label, 'es'));
+            );
+            const zonaRows = sortEvoRows(
+                zonaRowsRaw,
+                AppState.evoSort.evoZona,
+                periods,
+                (a, b) => (zoneOrder[a.key] || 99) - (zoneOrder[b.key] || 99) || a.label.localeCompare(b.label, 'es')
+            );
 
             renderEvoTableAndChart({
                 periods,
                 rows: zonaRows,
+                sortStateKey: 'evoZona',
                 entityHeader: 'Zona',
                 extraHeader: null,
                 theadId: 'evo-zona-thead',
@@ -3619,7 +3761,7 @@
                 }
             });
 
-            // 2. Evolutivo Mensual por Sucursal (filtrado por Zona o fila seleccionada en Zona)
+            // 2. Evolutivo Mensual por Sucursal
             const seedSucursales = AppState.oficinasRows
                 .filter(r => {
                     if (effectiveZona && r.zona !== effectiveZona) return false;
@@ -3633,33 +3775,40 @@
 
             const recordsForSucursal = AppState.encuestasDetalle.filter(rec => {
                 if (effectiveZona && rec.zona !== effectiveZona) return false;
+                if (!matchesEvoDate(rec)) return false;
                 return rec.canal && rec.canal !== 'SIN OFICINA';
             });
             const sucSearchNorm = normalizeText(sucursalSearch);
-            const sucursalRows = buildMonthlySeriesMatrix(
+            const sucursalRowsRaw = buildMonthlySeriesMatrix(
                 recordsForSucursal,
                 periods,
                 rec => ({ key: rec.canalKey || normalizeText(rec.canal), label: rec.canal }),
                 rec => rec.zona,
                 seedSucursales
-            )
-                .filter(r => !sucSearchNorm || normalizeText(r.label).includes(sucSearchNorm) || normalizeText(r.extra).includes(sucSearchNorm))
-                .sort((a, b) => {
+            ).filter(r => !sucSearchNorm || normalizeText(r.label).includes(sucSearchNorm) || normalizeText(r.extra).includes(sucSearchNorm));
+
+            const sucursalRows = sortEvoRows(
+                sucursalRowsRaw,
+                AppState.evoSort.evoSucursal,
+                periods,
+                (a, b) => {
                     if (a.hasAnyData !== b.hasAnyData) return a.hasAnyData ? -1 : 1;
                     return b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es');
-                });
+                }
+            );
 
             const zonaFilterDesc = effectiveZona
                 ? `Zona: <strong>${effectiveZona}</strong>`
                 : `filtro <strong class="text-slate-700">Zona</strong>`;
             document.getElementById('evo-sucursal-subtitle').innerHTML =
-                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Filtrado por ${zonaFilterDesc} • Haz clic en una fila para filtrar Asistentes Comerciales y el gráfico`;
+                `Mostrando <strong>${sucursalRows.length}</strong> ${sucursalRows.length === 1 ? 'sucursal' : 'sucursales'} • Filtrado por ${zonaFilterDesc}${dateFilterDesc} • Haz clic en los encabezados para ordenar o en una fila para filtrar Asistentes Comerciales y el gráfico`;
 
             const defaultSucChartTitle = `Tendencia Mensual NPS Atención por Sucursal (Top ${Math.min(8, sucursalRows.length)} • Meta: 46.0%)`;
 
             renderEvoTableAndChart({
                 periods,
                 rows: sucursalRows,
+                sortStateKey: 'evoSucursal',
                 entityHeader: 'Sucursal',
                 extraHeader: 'Zona',
                 theadId: 'evo-sucursal-thead',
@@ -3679,34 +3828,41 @@
                 }
             });
 
-            // 3. Evolutivo Mensual por Asistente Comercial (filtrado por Zona y Sucursal o fila seleccionada en Sucursal)
+            // 3. Evolutivo Mensual por Asistente Comercial
             const currentSucKey = getEffectiveEvoSucursalKey();
             const recordsForAsistente = AppState.encuestasDetalle.filter(rec => {
                 if (effectiveZona && rec.zona !== effectiveZona) return false;
                 if (currentSucKey && !matchesSucursal(rec, currentSucKey)) return false;
+                if (!matchesEvoDate(rec)) return false;
                 return !isInvalidAsistente(rec.asistente);
             });
             const asistSearchNorm = normalizeText(asistenteSearch);
-            const asistenteRows = buildMonthlySeriesMatrix(
+            const asistenteRowsRaw = buildMonthlySeriesMatrix(
                 recordsForAsistente,
                 periods,
                 rec => ({ key: rec.asistenteKey, label: rec.asistente }),
                 rec => rec.canal
-            )
-                .filter(r => !asistSearchNorm || normalizeText(r.label).includes(asistSearchNorm) || normalizeText(r.extra).includes(asistSearchNorm))
-                .sort((a, b) => b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es'));
+            ).filter(r => !asistSearchNorm || normalizeText(r.label).includes(asistSearchNorm) || normalizeText(r.extra).includes(asistSearchNorm));
+
+            const asistenteRows = sortEvoRows(
+                asistenteRowsRaw,
+                AppState.evoSort.evoAsistente,
+                periods,
+                (a, b) => b.avgPct - a.avgPct || a.label.localeCompare(b.label, 'es')
+            );
 
             const sucFilterDesc = currentSucKey
                 ? `Sucursal: <strong>${AppState.evoFilters.sucursal !== 'ALL' ? AppState.evoFilters.sucursal : currentSucKey.toUpperCase()}</strong>`
                 : `filtros <strong class="text-slate-700">Zona y Sucursal</strong>`;
             document.getElementById('evo-asistente-subtitle').innerHTML =
-                `Mostrando <strong>${asistenteRows.length}</strong> ${asistenteRows.length === 1 ? 'asistente' : 'asistentes'} • Filtrado por ${sucFilterDesc} • Haz clic en una fila para filtrar el gráfico`;
+                `Mostrando <strong>${asistenteRows.length}</strong> ${asistenteRows.length === 1 ? 'asistente' : 'asistentes'} • Filtrado por ${sucFilterDesc}${dateFilterDesc} • Haz clic en los encabezados para ordenar o en una fila para filtrar el gráfico`;
 
             const defaultAsistChartTitle = `Tendencia Mensual NPS Atención por Asistente Comercial (Top ${Math.min(8, asistenteRows.length)} • Meta: 46.0%)`;
 
             renderEvoTableAndChart({
                 periods,
                 rows: asistenteRows,
+                sortStateKey: 'evoAsistente',
                 entityHeader: 'Asistente Comercial',
                 extraHeader: 'Sucursal',
                 theadId: 'evo-asistente-thead',
@@ -3759,12 +3915,10 @@
             ensureContinuousVideoLoop();
             setInterval(ensureContinuousVideoLoop, 2000);
 
-            // Navegación de pestañas
             document.getElementById('tab-btn-resumen').addEventListener('click', () => switchTab('resumen'));
             document.getElementById('tab-btn-ejecutivos').addEventListener('click', () => switchTab('ejecutivos'));
             document.getElementById('tab-btn-evolutivo').addEventListener('click', () => switchTab('evolutivo'));
 
-            // Conexión Google Sheets y carga local
             document.getElementById('btn-sync-gsheet').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
             document.getElementById('btn-hero-connect-gs').addEventListener('click', () => syncFromGoogleSheet({ silentToast: false }));
 
@@ -3789,7 +3943,6 @@
                 );
             });
 
-            // Botones PNG
             document.getElementById('btn-export-full-png').addEventListener('click', () => {
                 if (AppState.activeTab === 'evolutivo') {
                     exportElementToPng('tab-panel-evolutivo', 'Experiencia_Clientes_Evolutivo_Mensual');
@@ -3851,7 +4004,7 @@
                 renderSucursalTable(getZoneOnlyOficinas());
             });
 
-            // Filtros Pestaña 2 (Detalle Ejecutivos: Zona, Sucursal, Mes y Año Fecha_Interacción)
+            // Filtros Pestaña 2 (Detalle Ejecutivos)
             document.getElementById('ejec-filter-zona').addEventListener('change', (e) => {
                 AppState.ejecFilters.zona = e.target.value;
                 AppState.selectedRowKeys.asistente = null;
@@ -3924,15 +4077,29 @@
                 renderEvolutivoTab();
             });
 
+            document.getElementById('evo-filter-mes').addEventListener('change', (e) => {
+                AppState.evoFilters.mes = e.target.value;
+                renderEvolutivoTab();
+            });
+
+            document.getElementById('evo-filter-anio').addEventListener('change', (e) => {
+                AppState.evoFilters.anio = e.target.value;
+                renderEvolutivoTab();
+            });
+
             document.getElementById('btn-evo-clear-filters').addEventListener('click', () => {
                 AppState.evoFilters.zona = 'ALL';
                 AppState.evoFilters.sucursal = 'ALL';
+                AppState.evoFilters.mes = 'ALL';
+                AppState.evoFilters.anio = 'ALL';
                 AppState.evoFilters.sucursalSearch = '';
                 AppState.evoFilters.asistenteSearch = '';
                 AppState.selectedRowKeys.evoZona = null;
                 AppState.selectedRowKeys.evoSucursal = null;
                 AppState.selectedRowKeys.evoAsistente = null;
                 document.getElementById('evo-filter-zona').value = 'ALL';
+                document.getElementById('evo-filter-mes').value = 'ALL';
+                document.getElementById('evo-filter-anio').value = 'ALL';
                 document.getElementById('evo-sucursal-search').value = '';
                 document.getElementById('evo-asistente-search').value = '';
                 updateEvoSucursalOptions();
@@ -3955,3 +4122,4 @@
     </script>
 </body>
 </html>
+```[cite: 1, 2]
