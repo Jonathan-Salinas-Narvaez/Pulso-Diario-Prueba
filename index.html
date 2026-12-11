@@ -1861,14 +1861,12 @@
 
             // Columnas de Cruce AV/SAV: (Total Seg Av + Sav) / (Trx Oferta Av + Trx Oferta Sav)
             const idxTotalSegAvSav = findCol([
-                h => h.includes('total seg av') && h.includes('sav'),
-                h => h.includes('seg av + sav'),
-                h => h.includes('total seg') && h.includes('av')
+                h => h.includes('total seg') && h.includes('av') && h.includes('sav'),
+                h => h.includes('seg av + sav')
             ], -1);
             const idxTrxOfertaAvSav = findCol([
-                h => h.includes('trx oferta av') && h.includes('sav'),
-                h => h.includes('oferta av + sav'),
-                h => h.includes('trx oferta') && h.includes('av')
+                h => h.includes('trx oferta') && h.includes('av') && h.includes('sav'),
+                h => h.includes('oferta av + sav')
             ], -1);
 
             const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces'], -1);
@@ -1914,9 +1912,15 @@
                 const trxOfertaAv = idxTrxOfertaAv !== -1 ? parseNumberFlexible(row[idxTrxOfertaAv]) : 0;
                 const trxOfertaSav = idxTrxOfertaSav !== -1 ? parseNumberFlexible(row[idxTrxOfertaSav]) : 0;
 
+                // Si existe la columna explícita de suma de Trx Oferta Av+Sav la usamos;
+                // si no, sumamos Trx Oferta Av + Trx Oferta Sav (o la columna adyacente a Total Seg Av+Sav si no tiene encabezado)
+                const adjacentTrxCol = (idxTotalSegAvSav !== -1 && (!headerRow[idxTotalSegAvSav + 1] || headerRow[idxTotalSegAvSav + 1] === ''))
+                    ? parseNumberFlexible(row[idxTotalSegAvSav + 1])
+                    : 0;
+
                 const trxOfertaAvSav = idxTrxOfertaAvSav !== -1
                     ? parseNumberFlexible(row[idxTrxOfertaAvSav])
-                    : (trxOfertaAv + trxOfertaSav);
+                    : ((idxTrxOfertaAv !== -1 || idxTrxOfertaSav !== -1) ? (trxOfertaAv + trxOfertaSav) : adjacentTrxCol);
 
                 items.push({
                     nombre: upperNombre,
