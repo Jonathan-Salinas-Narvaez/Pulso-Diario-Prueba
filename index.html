@@ -1859,37 +1859,40 @@
             const idxSegCes = findCol([h => h === 'seg. ces.', h => h === 'seg. ces', h => h === 'seg ces'], idxNombre + 9);
             const idxTrxCes = findCol([h => h === 'trx. ces', h => h === 'trx. ces.', h => h === 'trx ces'], idxNombre + 10);
 
-            // Columnas de Cruce AV/SAV: (Total Seg Av + Sav) / (Trx Oferta Av + Trx Oferta Sav)
+            // Columnas de Cruce AV/SAV en hoja "Detalle Ejec CCSS":
+            // Col Z (25): "Trx Oferta Av" | Col AD (29): "Trx Oferta Sav" | Col AE (30): "Total Seg av+sav"
             const idxTotalSegAvSav = findCol([
                 h => h.includes('total seg') && h.includes('av') && h.includes('sav'),
                 h => h.includes('seg av + sav'),
+                h => h.includes('seg av+sav'),
                 h => h.includes('seg av/sav'),
                 h => h === 'av + sav' || h === 'av+sav'
-            ], -1);
+            ], 30);
             const idxTrxOfertaAvSav = findCol([
                 h => h.includes('trx oferta') && h.includes('av') && h.includes('sav'),
                 h => h.includes('oferta av + sav'),
+                h => h.includes('oferta av+sav'),
                 h => h.includes('oferta av/sav'),
                 h => h.includes('trx av + sav'),
                 h => h.includes('trx av/sav')
             ], -1);
 
-            const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces', h => h.includes('seg av') && h.includes('ces')], -1);
-            const idxSegAvDesg = findCol([h => h === 'seg. av desg', h => h === 'seg av desg', h => h.includes('seg av') && h.includes('desg')], -1);
+            const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces', h => h.includes('seg av') && h.includes('ces')], 22);
+            const idxSegAvDesg = findCol([h => h === 'seg. av desg', h => h === 'seg av desg', h => h.includes('seg av') && h.includes('desg')], 23);
             const idxTrxOfertaAv = findCol([
                 h => h === 'trx oferta av',
                 h => h === 'trx oferta av.',
                 h => h.includes('oferta av') && !h.includes('sav'),
                 h => h.includes('trx av') && !h.includes('sav')
-            ], -1);
-            const idxSegSavCes = findCol([h => h === 'seg. sav ces', h => h === 'seg sav ces', h => h.includes('seg sav') && h.includes('ces')], -1);
-            const idxSegSavDesg = findCol([h => h === 'seg. sav desg', h => h === 'seg sav desg', h => h.includes('seg sav') && h.includes('desg')], -1);
+            ], 25);
+            const idxSegSavCes = findCol([h => h === 'seg. sav ces', h => h === 'seg sav ces', h => h.includes('seg sav') && h.includes('ces')], 26);
+            const idxSegSavDesg = findCol([h => h === 'seg. sav desg', h => h === 'seg sav desg', h => h.includes('seg sav') && h.includes('desg')], 27);
             const idxTrxOfertaSav = findCol([
                 h => h === 'trx oferta sav',
                 h => h === 'trx oferta sav.',
-                h => h.includes('oferta sav'),
-                h => h.includes('trx sav') && !h.includes('ces')
-            ], -1);
+                h => h.includes('oferta sav') && !h.includes('av '),
+                h => h.includes('trx sav') && !h.includes('ces') && !h.includes('av ')
+            ], 29);
 
             const dataStartIdx = headerRowIdx !== -1
                 ? headerRowIdx + 1
@@ -1927,13 +1930,9 @@
                 const trxOfertaAv = idxTrxOfertaAv !== -1 ? parseNumberFlexible(row[idxTrxOfertaAv]) : 0;
                 const trxOfertaSav = idxTrxOfertaSav !== -1 ? parseNumberFlexible(row[idxTrxOfertaSav]) : 0;
 
-                const adjacentTrxCol = (idxTotalSegAvSav !== -1 && (!headerRow[idxTotalSegAvSav + 1] || headerRow[idxTotalSegAvSav + 1] === ''))
-                    ? parseNumberFlexible(row[idxTotalSegAvSav + 1])
-                    : 0;
-
                 const trxOfertaAvSav = idxTrxOfertaAvSav !== -1
                     ? parseNumberFlexible(row[idxTrxOfertaAvSav])
-                    : ((idxTrxOfertaAv !== -1 || idxTrxOfertaSav !== -1) ? (trxOfertaAv + trxOfertaSav) : adjacentTrxCol);
+                    : (trxOfertaAv + trxOfertaSav);
 
                 items.push({
                     nombre: upperNombre,
