@@ -973,7 +973,7 @@
                                     </th>
                                     <th class="py-2.5 px-2.5 text-center">
                                         <button type="button" data-sort-key="cruceAvSav" data-sort-type="number" class="sort-btn ej-sort-btn">
-                                            <span>%Cruce AV/SAV</span><span id="sort-ind-cruceAvSav" class="text-[10px] opacity-75">↕</span>
+                                            <span>% Cruce AV/SAV</span><span id="sort-ind-cruceAvSav" class="text-[10px] opacity-75">↕</span>
                                         </button>
                                     </th>
                                 </tr>
@@ -1006,7 +1006,7 @@
                 </div>
             </section>
 
-            <!-- NUEVA SECCIÓN INFERIOR: Lectura Ejecutiva para %Cruce AV/SAV al 65% -->
+            <!-- SECCIÓN INFERIOR: Lectura Ejecutiva para % Cruce AV/SAV al 65% -->
             <section id="section-ej-lectura-avsav" class="bg-white dark:bg-slate-900 rounded-lg p-4 sm:p-5 border-2 border-slate-300 dark:border-slate-700 border-l-4 border-l-teal-600 dark:border-l-teal-400 shadow-sm space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
                     <div>
@@ -1014,7 +1014,7 @@
                             Lectura Ejecutiva
                         </h2>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Transacciones de AV+SAV necesarias para alcanzar el 65% de %Cruce AV/SAV (cada +1 seguro suma +1 al total de TRX)
+                            Transacciones de AV+SAV necesarias para alcanzar el 65% de % Cruce AV/SAV (cada +1 seguro suma +1 al total de TRX)
                         </p>
                     </div>
                     <span id="ej-avsav-target-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
@@ -1862,19 +1862,34 @@
             // Columnas de Cruce AV/SAV: (Total Seg Av + Sav) / (Trx Oferta Av + Trx Oferta Sav)
             const idxTotalSegAvSav = findCol([
                 h => h.includes('total seg') && h.includes('av') && h.includes('sav'),
-                h => h.includes('seg av + sav')
+                h => h.includes('seg av + sav'),
+                h => h.includes('seg av/sav'),
+                h => h === 'av + sav' || h === 'av+sav'
             ], -1);
             const idxTrxOfertaAvSav = findCol([
                 h => h.includes('trx oferta') && h.includes('av') && h.includes('sav'),
-                h => h.includes('oferta av + sav')
+                h => h.includes('oferta av + sav'),
+                h => h.includes('oferta av/sav'),
+                h => h.includes('trx av + sav'),
+                h => h.includes('trx av/sav')
             ], -1);
 
-            const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces'], -1);
-            const idxSegAvDesg = findCol([h => h === 'seg. av desg', h => h === 'seg av desg'], -1);
-            const idxTrxOfertaAv = findCol([h => h === 'trx oferta av', h => h === 'trx oferta av'], -1);
-            const idxSegSavCes = findCol([h => h === 'seg. sav ces', h => h === 'seg sav ces'], -1);
-            const idxSegSavDesg = findCol([h => h === 'seg. sav desg', h => h === 'seg sav desg'], -1);
-            const idxTrxOfertaSav = findCol([h => h === 'trx oferta sav', h => h === 'trx oferta sav'], -1);
+            const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces', h => h.includes('seg av') && h.includes('ces')], -1);
+            const idxSegAvDesg = findCol([h => h === 'seg. av desg', h => h === 'seg av desg', h => h.includes('seg av') && h.includes('desg')], -1);
+            const idxTrxOfertaAv = findCol([
+                h => h === 'trx oferta av',
+                h => h === 'trx oferta av.',
+                h => h.includes('oferta av') && !h.includes('sav'),
+                h => h.includes('trx av') && !h.includes('sav')
+            ], -1);
+            const idxSegSavCes = findCol([h => h === 'seg. sav ces', h => h === 'seg sav ces', h => h.includes('seg sav') && h.includes('ces')], -1);
+            const idxSegSavDesg = findCol([h => h === 'seg. sav desg', h => h === 'seg sav desg', h => h.includes('seg sav') && h.includes('desg')], -1);
+            const idxTrxOfertaSav = findCol([
+                h => h === 'trx oferta sav',
+                h => h === 'trx oferta sav.',
+                h => h.includes('oferta sav'),
+                h => h.includes('trx sav') && !h.includes('ces')
+            ], -1);
 
             const dataStartIdx = headerRowIdx !== -1
                 ? headerRowIdx + 1
@@ -1912,8 +1927,6 @@
                 const trxOfertaAv = idxTrxOfertaAv !== -1 ? parseNumberFlexible(row[idxTrxOfertaAv]) : 0;
                 const trxOfertaSav = idxTrxOfertaSav !== -1 ? parseNumberFlexible(row[idxTrxOfertaSav]) : 0;
 
-                // Si existe la columna explícita de suma de Trx Oferta Av+Sav la usamos;
-                // si no, sumamos Trx Oferta Av + Trx Oferta Sav (o la columna adyacente a Total Seg Av+Sav si no tiene encabezado)
                 const adjacentTrxCol = (idxTotalSegAvSav !== -1 && (!headerRow[idxTotalSegAvSav + 1] || headerRow[idxTotalSegAvSav + 1] === ''))
                     ? parseNumberFlexible(row[idxTotalSegAvSav + 1])
                     : 0;
@@ -2395,7 +2408,6 @@
             const totalMeta = sucObj.totalMetaAcum || (sucObj.vaMetaAcum + sucObj.saludMetaAcum) || 0;
             const currentSegTotal = sucObj.totalSeg || (sucObj.segVida + sucObj.segVidaBonif + sucObj.segFa + sucObj.segEgra) || 0;
 
-            // Proporción de peso de meta entre VA y Salud para repartir el incremento global hacia cada %
             const vaShare = totalMeta > 0
                 ? (sucObj.vaMetaAcum > 0 ? sucObj.vaMetaAcum / totalMeta : 0.5)
                 : 0.5;
@@ -2411,7 +2423,6 @@
 
                 const totalDeltaNeeded = Math.max(0, totalNeededForPct - currentSegTotal);
 
-                // Si existen metas de VA y Salud explícitas, calculamos también el aporte necesario por tramo
                 const vaTargetSeg = sucObj.vaMetaAcum > 0 ? Math.ceil(sucObj.vaMetaAcum * targetFactor) : null;
                 const vaCurrentSeg = sucObj.segVida + sucObj.segVidaBonif;
                 const vaDelta = vaTargetSeg !== null
@@ -2685,7 +2696,6 @@
                 `;
             }
 
-            // Renderizado de Lectura Ejecutiva en pestaña Vida/Salud
             const vsLecturaContainer = document.getElementById('vs-lectura-ejecutiva-content');
             const vsTargetBadge = document.getElementById('vs-lectura-target-badge');
             if (vsLecturaContainer && vsTargetBadge) {
@@ -2708,6 +2718,13 @@
         const META_CRUCE_CES = 45;
         const META_CRUCE_DESG = 70;
         const META_CRUCE_AVSAV = 65;
+
+        function computeCruceAvSavPct(totalSegAvSav, trxOfertaAvSav) {
+            const seg = Number(totalSegAvSav) || 0;
+            const trx = Number(trxOfertaAvSav) || 0;
+            if (trx <= 0) return 0;
+            return (seg / trx) * 100;
+        }
 
         function aggregateEjecutivosByNombre(rows) {
             const map = new Map();
@@ -2751,14 +2768,8 @@
                 const cumpSegDesg = META_CRUCE_DESG > 0 ? (cruceSegDesg / META_CRUCE_DESG) * 100 : 0;
                 const cumpSegCes = META_CRUCE_CES > 0 ? (cruceSegCes / META_CRUCE_CES) * 100 : 0;
 
-                // %Cruce AV/SAV = ((Total Seg Av + Sav) / (Trx Oferta Av + Trx Oferta Sav)) * 100
-                const cruceAvSav = v.trxOfertaAvSav > 0 ? (v.totalSegAvSav / v.trxOfertaAvSav) * 100 : 0;
+                const cruceAvSav = computeCruceAvSavPct(v.totalSegAvSav, v.trxOfertaAvSav);
 
-                // Cálculo de transacciones de AV+SAV necesarias para alcanzar el 65% de cruce:
-                // Al sumar k seguros (y k transacciones), queda: (totalSegAvSav + k) / (trxOfertaAvSav + k) >= 0.65
-                // => totalSegAvSav + k >= 0.65 * trxOfertaAvSav + 0.65 * k
-                // => 0.35 * k >= 0.65 * trxOfertaAvSav - totalSegAvSav
-                // => k >= (0.65 * trxOfertaAvSav - totalSegAvSav) / (1 - 0.65)
                 const targetAvSavRate = META_CRUCE_AVSAV / 100;
                 const faltantesAvSav = cruceAvSav >= META_CRUCE_AVSAV
                     ? 0
@@ -2766,7 +2777,7 @@
 
                 const nuevaTrxAvSav = v.trxOfertaAvSav + faltantesAvSav;
                 const nuevoSegAvSav = v.totalSegAvSav + faltantesAvSav;
-                const nuevoCruceAvSav = nuevaTrxAvSav > 0 ? (nuevoSegAvSav / nuevaTrxAvSav) * 100 : 0;
+                const nuevoCruceAvSav = computeCruceAvSavPct(nuevoSegAvSav, nuevaTrxAvSav);
 
                 const metaRateCes = META_CRUCE_CES / 100;
                 const faltantesCes = cumpSegCes >= 100
@@ -3088,7 +3099,7 @@
 
             const totSegAvSav = list.reduce((s, v) => s + v.totalSegAvSav, 0);
             const totTrxAvSav = list.reduce((s, v) => s + v.trxOfertaAvSav, 0);
-            const cruceAvSavTotal = totTrxAvSav > 0 ? (totSegAvSav / totTrxAvSav) * 100 : 0;
+            const cruceAvSavTotal = computeCruceAvSavPct(totSegAvSav, totTrxAvSav);
 
             document.getElementById('ej-hdr-vida').textContent = formatInt(totVida);
             document.getElementById('ej-hdr-fa').textContent = formatInt(totFa);
@@ -3118,7 +3129,7 @@
 
                 document.getElementById('ej-kpi7-nombre').textContent = 'Aun sin venta';
                 document.getElementById('ej-kpi7-sucursal').textContent = 'Sucursal: -';
-                document.getElementById('ej-kpi7-detail').textContent = '%Cruce AV/SAV: 0.0% | Seg: 0 / Trx: 0';
+                document.getElementById('ej-kpi7-detail').textContent = '% Cruce AV/SAV: 0.0% | Seg: 0 / Trx: 0';
 
                 document.getElementById('ej-table-tbody').innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">No hay registros de ejecutivos para los filtros seleccionados.</td></tr>`;
                 document.getElementById('ej-table-tfoot').innerHTML = '';
@@ -3171,7 +3182,7 @@
             const k7 = [...list].sort((a, b) => b.cruceAvSav - a.cruceAvSav)[0];
             document.getElementById('ej-kpi7-nombre').textContent = k7.cruceAvSav === 0 ? 'Aun sin venta' : k7.nombre;
             document.getElementById('ej-kpi7-sucursal').textContent = `Sucursal: ${k7.sucursal}`;
-            document.getElementById('ej-kpi7-detail').textContent = `%Cruce AV/SAV: ${formatPct(k7.cruceAvSav)} | Seg: ${formatInt(k7.totalSegAvSav)} / Trx: ${formatInt(k7.trxOfertaAvSav)}`;
+            document.getElementById('ej-kpi7-detail').textContent = `% Cruce AV/SAV: ${formatPct(k7.cruceAvSav)} | Seg: ${formatInt(k7.totalSegAvSav)} / Trx: ${formatInt(k7.trxOfertaAvSav)}`;
 
             document.getElementById('ej-table-tbody').innerHTML = list.map(v => {
                 const isSelected = AppState.selectedEjecKey === v.key;
@@ -3229,7 +3240,6 @@
                 });
             });
 
-            // Renderizado del mensaje ejecutivo existente
             if (ejLecturaContainer && ejTargetBadge) {
                 if (AppState.selectedEjecKey) {
                     const selectedEjObj = list.find(v => v.key === AppState.selectedEjecKey);
@@ -3250,7 +3260,6 @@
                 }
             }
 
-            // Renderizado de la nueva sección Lectura Ejecutiva (%Cruce AV/SAV al 65%)
             if (avSavLecturaContainer && avSavTargetBadge) {
                 if (AppState.selectedEjecKey) {
                     const selectedEjObj = list.find(v => v.key === AppState.selectedEjecKey);
