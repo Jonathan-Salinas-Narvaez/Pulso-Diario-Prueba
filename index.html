@@ -649,6 +649,9 @@
                             Detalle VA+SALUD Sucursal
                         </h2>
                         <span id="vs-suc-active-zona-label" class="text-[11px] font-semibold text-blue-700 dark:text-blue-400"></span>
+                        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            Haz clic en una fila para destacarla y filtrar la Lectura Ejecutiva
+                        </span>
                     </div>
                     <button id="btn-export-vs-suc-png" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#0b2545] hover:bg-[#133863] text-white transition self-start sm:self-auto">
                         <span>PNG Tabla</span>
@@ -1205,6 +1208,7 @@
             vsSucRows: [],
             vsZonaFilter: 'ALL',
             vsSelectedZonaRow: null,
+            vsSelectedSucursal: null,
 
             // Pestaña 3: Detalle Ejecutivos (Detalle Ejec CCSS)
             ejecRows: [],
@@ -1859,8 +1863,6 @@
             const idxSegCes = findCol([h => h === 'seg. ces.', h => h === 'seg. ces', h => h === 'seg ces'], idxNombre + 9);
             const idxTrxCes = findCol([h => h === 'trx. ces', h => h === 'trx. ces.', h => h === 'trx ces'], idxNombre + 10);
 
-            // Columnas de Cruce AV/SAV en hoja "Detalle Ejec CCSS":
-            // Col Z (25): "Trx Oferta Av" | Col AD (29): "Trx Oferta Sav" | Col AE (30): "Total Seg av+sav"
             const idxTotalSegAvSav = findCol([
                 h => h.includes('total seg') && h.includes('av') && h.includes('sav'),
                 h => h.includes('seg av + sav'),
@@ -1999,6 +2001,7 @@
             AppState.vsTotalPais = asocData.totalPais;
             AppState.vsSucRows = asocData.sucRows;
             AppState.vsSelectedZonaRow = null;
+            AppState.vsSelectedSucursal = null;
 
             AppState.ejecRows = ejecRows;
             AppState.selectedEjecKey = null;
@@ -2638,31 +2641,42 @@
                         AppState.vsZonaFilter = clickedZona;
                         document.getElementById('vs-filter-zona').value = clickedZona;
                     }
+                    AppState.vsSelectedSucursal = null;
                     renderVidaSaludTab();
                 });
             });
 
             const sucSorted = [...filteredSucs].sort((a, b) => b.pctCumpAcum - a.pctCumpAcum);
 
+            if (AppState.vsSelectedSucursal && !sucSorted.some(s => s.sucursal === AppState.vsSelectedSucursal)) {
+                AppState.vsSelectedSucursal = null;
+            }
+
             if (sucSorted.length === 0) {
                 document.getElementById('vs-suc-tbody').innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">No hay sucursales para la zona seleccionada.</td></tr>`;
                 document.getElementById('vs-suc-tfoot').innerHTML = '';
             } else {
-                document.getElementById('vs-suc-tbody').innerHTML = sucSorted.map(b => `
-                    <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/70 transition-colors">
-                        <td class="py-3 px-3 text-center font-bold text-slate-900 dark:text-white">${b.sucursal}</td>
-                        <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300">${b.zona}</td>
-                        <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segVida)}</td>
-                        <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segVidaBonif)}</td>
-                        <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300 tabular-nums">${formatInt(b.vaMetaAcum)}</td>
-                        <td class="py-3 px-3 text-center font-bold text-sky-700 dark:text-sky-400 tabular-nums">${formatPct(b.vaPctCump)}</td>
-                        <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segFa)}</td>
-                        <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segEgra)}</td>
-                        <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300 tabular-nums">${formatInt(b.saludMetaAcum)}</td>
-                        <td class="py-3 px-3 text-center font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">${formatPct(b.saludPctCump)}</td>
-                        <td class="py-3 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">${formatPct(b.pctCumpAcum)}</td>
-                    </tr>
-                `).join('');
+                document.getElementById('vs-suc-tbody').innerHTML = sucSorted.map(b => {
+                    const isSelected = AppState.vsSelectedSucursal === b.sucursal;
+                    const rowClass = isSelected
+                        ? 'bg-blue-100/90 dark:bg-blue-900/50 ring-2 ring-inset ring-blue-600 cursor-pointer transition-colors'
+                        : 'hover:bg-blue-50/40 dark:hover:bg-slate-800/70 cursor-pointer transition-colors';
+                    return `
+                        <tr data-vs-sucursal="${b.sucursal.replace(/"/g, '&quot;')}" class="vs-suc-row ${rowClass}">
+                            <td class="py-3 px-3 text-center font-bold text-slate-900 dark:text-white">${b.sucursal}${isSelected ? ' ✓' : ''}</td>
+                            <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300">${b.zona}</td>
+                            <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segVida)}</td>
+                            <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segVidaBonif)}</td>
+                            <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300 tabular-nums">${formatInt(b.vaMetaAcum)}</td>
+                            <td class="py-3 px-3 text-center font-bold text-sky-700 dark:text-sky-400 tabular-nums">${formatPct(b.vaPctCump)}</td>
+                            <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segFa)}</td>
+                            <td class="py-3 px-3 text-center font-bold text-slate-800 dark:text-slate-100 tabular-nums">${formatInt(b.segEgra)}</td>
+                            <td class="py-3 px-3 text-center font-semibold text-slate-600 dark:text-slate-300 tabular-nums">${formatInt(b.saludMetaAcum)}</td>
+                            <td class="py-3 px-3 text-center font-bold text-indigo-700 dark:text-indigo-400 tabular-nums">${formatPct(b.saludPctCump)}</td>
+                            <td class="py-3 px-3 text-center font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">${formatPct(b.pctCumpAcum)}</td>
+                        </tr>
+                    `;
+                }).join('');
 
                 const sVida = sucSorted.reduce((s, r) => s + r.segVida, 0);
                 const sBonif = sucSorted.reduce((s, r) => s + r.segVidaBonif, 0);
@@ -2693,6 +2707,14 @@
                         <td class="py-3.5 px-3 text-center tabular-nums">${formatPct(sTotCump)}</td>
                     </tr>
                 `;
+
+                document.querySelectorAll('.vs-suc-row').forEach(tr => {
+                    tr.addEventListener('click', () => {
+                        const clickedSuc = tr.dataset.vsSucursal;
+                        AppState.vsSelectedSucursal = (AppState.vsSelectedSucursal === clickedSuc) ? null : clickedSuc;
+                        renderVidaSaludTab();
+                    });
+                });
             }
 
             const vsLecturaContainer = document.getElementById('vs-lectura-ejecutiva-content');
@@ -2701,6 +2723,10 @@
                 if (sucSorted.length === 0) {
                     vsTargetBadge.textContent = 'Sin datos';
                     vsLecturaContainer.innerHTML = `<p class="text-slate-400">No hay sucursales disponibles para generar la lectura ejecutiva de Vida/Salud.</p>`;
+                } else if (AppState.vsSelectedSucursal) {
+                    const selectedObj = sucSorted.find(s => s.sucursal === AppState.vsSelectedSucursal);
+                    vsTargetBadge.textContent = `Sucursal Seleccionada: ${selectedObj.sucursal}`;
+                    vsLecturaContainer.innerHTML = buildLecturaEjecutivaVidaSaludSucursal(selectedObj);
                 } else {
                     vsTargetBadge.textContent = zonaSel === 'ALL'
                         ? `Tramos 100%, 110%, 120% y 150% (${sucSorted.length} sucursales)`
@@ -3408,11 +3434,13 @@
             document.getElementById('vs-filter-zona').addEventListener('change', (e) => {
                 AppState.vsZonaFilter = e.target.value;
                 AppState.vsSelectedZonaRow = e.target.value === 'ALL' ? null : e.target.value;
+                AppState.vsSelectedSucursal = null;
                 renderVidaSaludTab();
             });
             document.getElementById('vs-btn-clear-filter').addEventListener('click', () => {
                 AppState.vsZonaFilter = 'ALL';
                 AppState.vsSelectedZonaRow = null;
+                AppState.vsSelectedSucursal = null;
                 document.getElementById('vs-filter-zona').value = 'ALL';
                 renderVidaSaludTab();
             });
