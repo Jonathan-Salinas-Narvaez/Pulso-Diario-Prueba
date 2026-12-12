@@ -899,7 +899,7 @@
                         <h2 id="ej-kpi7-nombre" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-1.5 leading-snug uppercase break-words">-</h2>
                         <p id="ej-kpi7-sucursal" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-1">Sucursal: -</p>
                     </div>
-                    <p id="ej-kpi7-detail" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 tabular-nums">%Cruce AV/SAV: 0.0% | Seg: 0 / Trx: 0</p>
+                    <p id="ej-kpi7-detail" class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 tabular-nums">% Cruce AV/SAV: 0.0% | Seg: 0 / Trx: 0</p>
                 </article>
             </section>
 
@@ -988,7 +988,7 @@
                 </div>
             </section>
 
-            <!-- MENSAJE EJECUTIVO AUTOMÁTICO EXISTENTE: Lectura Ejecutiva por Ejecutivo -->
+            <!-- MENSAJE EJECUTIVO AUTOMÁTICO: Lectura Ejecutiva por Ejecutivo -->
             <section id="section-ej-lectura-ejecutiva" class="bg-white dark:bg-slate-900 rounded-lg p-4 sm:p-5 border-2 border-slate-300 dark:border-slate-700 border-l-4 border-l-[#0b2545] dark:border-l-blue-500 shadow-sm space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
                     <div>
@@ -1004,7 +1004,7 @@
                     </span>
                 </div>
 
-                <div id="ej-lectura-ejecutiva-content" class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                <div id="ej-lectura-ejecutiva-content" class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                     <p class="text-slate-400">Cargando análisis ejecutivo...</p>
                 </div>
             </section>
@@ -2883,64 +2883,8 @@
                 resumenConsolidado = `<strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltDesg)} ${desgPlural}</strong> (sumando +${formatInt(faltDesg)} trx., total ${formatInt(ejObj.nuevaTrxDesg)} trx.) para llegar al 100% en cruce seg. desg. (ya cumple al ${formatPct(ejObj.cumpSegCes)} en cruce seg. Ces.)."`;
             }
 
-            const bloqueCesantia = faltCes === 0
-                ? `<div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                            Cruce Seg. Cesantía (Meta 45%)
-                        </span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 tabular-nums">
-                            Cump: ${formatPct(ejObj.cumpSegCes)} • Meta Lograda
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-700 dark:text-slate-200">
-                        <strong>${nombreDisplay}</strong> ya alcanzó el 100% de cumplimiento en <strong>Cruce Seg. Ces.</strong> con un cruce actual de <strong>${formatPct(ejObj.cruceSegCes)}</strong> (${formatInt(ejObj.segCes)} seg. / ${formatInt(ejObj.trxCes)} trx.).
-                    </p>
-                </div>`
-                : `<div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/80">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400">
-                            Cruce Seg. Cesantía (Meta 45%)
-                        </span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 text-amber-900 dark:text-amber-300 tabular-nums">
-                            Cump actual: ${formatPct(ejObj.cumpSegCes)} • +${formatInt(faltCes)} seg. / +${formatInt(faltCes)} trx.
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-800 dark:text-slate-100">
-                        <strong>${nombreDisplay}</strong> debe realizar <strong>${formatInt(faltCes)} ${cesPlural} con seguro de cesantía</strong> (sumando +${formatInt(faltCes)} seg. y +${formatInt(faltCes)} trx., pasando de ${formatInt(ejObj.segCes)}/${formatInt(ejObj.trxCes)} a <strong>${formatInt(ejObj.nuevoSegCes)}/${formatInt(ejObj.nuevaTrxCes)} trx.</strong>) para alcanzar el <strong>100% de cumplimiento</strong> (cruce proyectado: <strong>${formatPct(ejObj.nuevoCruceCes)}</strong> | cump. proyectado: <strong>${formatPct(ejObj.nuevoCumpCes)}</strong>).
-                    </p>
-                </div>`;
-
-            const bloqueDesgravamen = faltDesg === 0
-                ? `<div class="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                            Cruce Seg. Desgravamen (Meta 70%)
-                        </span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 tabular-nums">
-                            Cump: ${formatPct(ejObj.cumpSegDesg)} • Meta Lograda
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-700 dark:text-slate-200">
-                        <strong>${nombreDisplay}</strong> ya alcanzó el 100% de cumplimiento en <strong>Cruce Seg. Desg.</strong> con un cruce actual de <strong>${formatPct(ejObj.cruceSegDesg)}</strong> (${formatInt(ejObj.segDesg)} seg. / ${formatInt(ejObj.trxDesg)} trx.).
-                    </p>
-                </div>`
-                : `<div class="p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/80">
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-400">
-                            Cruce Seg. Desgravamen (Meta 70%)
-                        </span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-300 tabular-nums">
-                            Cump actual: ${formatPct(ejObj.cumpSegDesg)} • +${formatInt(faltDesg)} seg. / +${formatInt(faltDesg)} trx.
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-800 dark:text-slate-100">
-                        <strong>${nombreDisplay}</strong> debe realizar <strong>${formatInt(faltDesg)} ${desgPlural} con seguro de desgravamen</strong> (sumando +${formatInt(faltDesg)} seg. y +${formatInt(faltDesg)} trx., pasando de ${formatInt(ejObj.segDesg)}/${formatInt(ejObj.trxDesg)} a <strong>${formatInt(ejObj.nuevoSegDesg)}/${formatInt(ejObj.nuevaTrxDesg)} trx.</strong>) para alcanzar el <strong>100% de cumplimiento</strong> (cruce proyectado: <strong>${formatPct(ejObj.nuevoCruceDesg)}</strong> | cump. proyectado: <strong>${formatPct(ejObj.nuevoCumpDesg)}</strong>).
-                    </p>
-                </div>`;
-
             return `
-                <div class="p-3.5 sm:p-4 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="text-xs sm:text-sm text-slate-900 dark:text-white">
                             ${resumenConsolidado}
@@ -2948,10 +2892,6 @@
                         <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                             Sucursal: ${ejObj.sucursal}
                         </span>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-                        ${bloqueCesantia}
-                        ${bloqueDesgravamen}
                     </div>
                 </div>
             `;
