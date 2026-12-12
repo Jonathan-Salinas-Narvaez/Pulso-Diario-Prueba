@@ -1865,35 +1865,26 @@
 
             const idxTotalSegAvSav = findCol([
                 h => h.includes('total seg') && h.includes('av') && h.includes('sav'),
+                h => h.includes('total seg av + sav'),
                 h => h.includes('seg av + sav'),
                 h => h.includes('seg av+sav'),
                 h => h.includes('seg av/sav'),
                 h => h === 'av + sav' || h === 'av+sav'
             ], 30);
-            const idxTrxOfertaAvSav = findCol([
-                h => h.includes('trx oferta') && h.includes('av') && h.includes('sav'),
-                h => h.includes('oferta av + sav'),
-                h => h.includes('oferta av+sav'),
-                h => h.includes('oferta av/sav'),
-                h => h.includes('trx av + sav'),
-                h => h.includes('trx av/sav')
-            ], -1);
 
             const idxSegAvCes = findCol([h => h === 'seg. av ces', h => h === 'seg av ces', h => h.includes('seg av') && h.includes('ces')], 22);
             const idxSegAvDesg = findCol([h => h === 'seg. av desg', h => h === 'seg av desg', h => h.includes('seg av') && h.includes('desg')], 23);
             const idxTrxOfertaAv = findCol([
                 h => h === 'trx oferta av',
                 h => h === 'trx oferta av.',
-                h => h.includes('oferta av') && !h.includes('sav'),
-                h => h.includes('trx av') && !h.includes('sav')
+                h => h.includes('oferta av') && !h.includes('sav')
             ], 25);
             const idxSegSavCes = findCol([h => h === 'seg. sav ces', h => h === 'seg sav ces', h => h.includes('seg sav') && h.includes('ces')], 26);
             const idxSegSavDesg = findCol([h => h === 'seg. sav desg', h => h === 'seg sav desg', h => h.includes('seg sav') && h.includes('desg')], 27);
             const idxTrxOfertaSav = findCol([
                 h => h === 'trx oferta sav',
                 h => h === 'trx oferta sav.',
-                h => h.includes('oferta sav') && !h.includes('av '),
-                h => h.includes('trx sav') && !h.includes('ces') && !h.includes('av ')
+                h => h.includes('oferta sav') && !h.includes('av ')
             ], 29);
 
             const dataStartIdx = headerRowIdx !== -1
@@ -1932,9 +1923,8 @@
                 const trxOfertaAv = idxTrxOfertaAv !== -1 ? parseNumberFlexible(row[idxTrxOfertaAv]) : 0;
                 const trxOfertaSav = idxTrxOfertaSav !== -1 ? parseNumberFlexible(row[idxTrxOfertaSav]) : 0;
 
-                const trxOfertaAvSav = idxTrxOfertaAvSav !== -1
-                    ? parseNumberFlexible(row[idxTrxOfertaAvSav])
-                    : (trxOfertaAv + trxOfertaSav);
+                // Fórmula exacta de la planilla: =SI.ERROR(AE/(Z+AD);0) -> Total Seg Av + Sav / (Trx Oferta Av + Trx Oferta Sav)
+                const trxOfertaAvSav = trxOfertaAv + trxOfertaSav;
 
                 items.push({
                     nombre: upperNombre,
@@ -1950,6 +1940,8 @@
                     segCes: parseNumberFlexible(row[idxSegCes]),
                     trxCes: parseNumberFlexible(row[idxTrxCes]),
                     totalSegAvSav,
+                    trxOfertaAv,
+                    trxOfertaSav,
                     trxOfertaAvSav
                 });
             }
@@ -2744,11 +2736,11 @@
         const META_CRUCE_DESG = 70;
         const META_CRUCE_AVSAV = 65;
 
-        function computeCruceAvSavPct(totalSegAvSav, trxOfertaAvSav) {
+        function computeCruceAvSavPct(totalSegAvSav, trxOfertaAv, trxOfertaSav) {
             const seg = Number(totalSegAvSav) || 0;
-            const trx = Number(trxOfertaAvSav) || 0;
-            if (trx <= 0) return 0;
-            return (seg / trx) * 100;
+            const denom = (Number(trxOfertaAv) || 0) + (Number(trxOfertaSav) || 0);
+            if (denom <= 0) return 0;
+            return (seg / denom) * 100;
         }
 
         function aggregateEjecutivosByNombre(rows) {
@@ -2771,6 +2763,8 @@
                         segCes: 0,
                         trxCes: 0,
                         totalSegAvSav: 0,
+                        trxOfertaAv: 0,
+                        trxOfertaSav: 0,
                         trxOfertaAvSav: 0
                     });
                 }
@@ -2785,7 +2779,9 @@
                 e.segCes += r.segCes;
                 e.trxCes += r.trxCes;
                 e.totalSegAvSav += (r.totalSegAvSav || 0);
-                e.trxOfertaAvSav += (r.trxOfertaAvSav || 0);
+                e.trxOfertaAv += (r.trxOfertaAv || 0);
+                e.trxOfertaSav += (r.trxOfertaSav || 0);
+                e.trxOfertaAvSav += ((r.trxOfertaAv || 0) + (r.trxOfertaSav || 0));
             }
             return Array.from(map.values()).map(v => {
                 const cruceSegDesg = v.trxDesg > 0 ? (v.segDesg / v.trxDesg) * 100 : 0;
@@ -2793,7 +2789,7 @@
                 const cumpSegDesg = META_CRUCE_DESG > 0 ? (cruceSegDesg / META_CRUCE_DESG) * 100 : 0;
                 const cumpSegCes = META_CRUCE_CES > 0 ? (cruceSegCes / META_CRUCE_CES) * 100 : 0;
 
-                const cruceAvSav = computeCruceAvSavPct(v.totalSegAvSav, v.trxOfertaAvSav);
+                const cruceAvSav = computeCruceAvSavPct(v.totalSegAvSav, v.trxOfertaAv, v.trxOfertaSav);
 
                 const targetAvSavRate = META_CRUCE_AVSAV / 100;
                 const faltantesAvSav = cruceAvSav >= META_CRUCE_AVSAV
@@ -2802,7 +2798,7 @@
 
                 const nuevaTrxAvSav = v.trxOfertaAvSav + faltantesAvSav;
                 const nuevoSegAvSav = v.totalSegAvSav + faltantesAvSav;
-                const nuevoCruceAvSav = computeCruceAvSavPct(nuevoSegAvSav, nuevaTrxAvSav);
+                const nuevoCruceAvSav = nuevaTrxAvSav > 0 ? (nuevoSegAvSav / nuevaTrxAvSav) * 100 : 0;
 
                 const metaRateCes = META_CRUCE_CES / 100;
                 const faltantesCes = cumpSegCes >= 100
@@ -3123,8 +3119,9 @@
             const totCumpCes = META_CRUCE_CES > 0 ? (cruceCesTr / META_CRUCE_CES) * 100 : 0;
 
             const totSegAvSav = list.reduce((s, v) => s + v.totalSegAvSav, 0);
-            const totTrxAvSav = list.reduce((s, v) => s + v.trxOfertaAvSav, 0);
-            const cruceAvSavTotal = computeCruceAvSavPct(totSegAvSav, totTrxAvSav);
+            const totTrxOfertaAv = list.reduce((s, v) => s + v.trxOfertaAv, 0);
+            const totTrxOfertaSav = list.reduce((s, v) => s + v.trxOfertaSav, 0);
+            const cruceAvSavTotal = computeCruceAvSavPct(totSegAvSav, totTrxOfertaAv, totTrxOfertaSav);
 
             document.getElementById('ej-hdr-vida').textContent = formatInt(totVida);
             document.getElementById('ej-hdr-fa').textContent = formatInt(totFa);
@@ -3207,7 +3204,7 @@
             const k7 = [...list].sort((a, b) => b.cruceAvSav - a.cruceAvSav)[0];
             document.getElementById('ej-kpi7-nombre').textContent = k7.cruceAvSav === 0 ? 'Aun sin venta' : k7.nombre;
             document.getElementById('ej-kpi7-sucursal').textContent = `Sucursal: ${k7.sucursal}`;
-            document.getElementById('ej-kpi7-detail').textContent = `% Cruce AV/SAV: ${formatPct(k7.cruceAvSav)} | Seg: ${formatInt(k7.totalSegAvSav)} / Trx: ${formatInt(k7.trxOfertaSav) + {formatInt(k7.trxOfertaAv)}`;
+            document.getElementById('ej-kpi7-detail').textContent = `% Cruce AV/SAV: ${formatPct(k7.cruceAvSav)} | Seg: ${formatInt(k7.totalSegAvSav)} / Trx: ${formatInt(k7.trxOfertaAv + k7.trxOfertaSav)}`;
 
             document.getElementById('ej-table-tbody').innerHTML = list.map(v => {
                 const isSelected = AppState.selectedEjecKey === v.key;
