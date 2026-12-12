@@ -775,7 +775,7 @@
                 </div>
             </section>
 
-            <!-- Filtros Zona, Sucursal, Por Cargo (Multiselección) y Ejecutivo -->
+            <!-- Filtros Zona, Sucursal, Por Cargo (Multiselección) y Ejecutivo (Multiselección) -->
             <section class="bg-white dark:bg-slate-900 rounded-lg p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div>
@@ -805,11 +805,17 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="ej-filter-ejecutivo" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">EJECUTIVO</label>
-                        <select id="ej-filter-ejecutivo" class="w-full min-h-[42px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-2 leading-normal focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
-                            <option value="ALL">Todos los Ejecutivos</option>
-                        </select>
+                    <div id="ej-ejecutivo-multiselect-wrapper" class="relative">
+                        <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">EJECUTIVO</label>
+                        <button id="ej-ejecutivo-dropdown-btn" type="button" aria-expanded="false" class="w-full min-h-[42px] rounded-md border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm px-3 py-2 flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-[#0b2545]">
+                            <span id="ej-ejecutivo-dropdown-label" class="truncate text-left">Todos los Ejecutivos</span>
+                            <svg class="w-4 h-4 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div id="ej-ejecutivo-dropdown-menu" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-700 rounded-lg shadow-lg max-h-60 overflow-y-auto p-2 space-y-1">
+                            <div id="ej-ejecutivo-options-list" class="space-y-1"></div>
+                        </div>
                     </div>
 
                     <div>
@@ -1212,7 +1218,7 @@
 
             // Pestaña 3: Detalle Ejecutivos (Detalle Ejec CCSS)
             ejecRows: [],
-            ejecFilters: { zona: 'ALL', sucursal: 'ALL', cargos: [], ejecutivo: 'ALL' },
+            ejecFilters: { zona: 'ALL', sucursal: 'ALL', cargos: [], ejecutivos: [] },
             ejecSort: { key: null, dir: 'desc', type: 'number' },
             selectedEjecKey: null
         };
@@ -1923,7 +1929,6 @@
                 const trxOfertaAv = idxTrxOfertaAv !== -1 ? parseNumberFlexible(row[idxTrxOfertaAv]) : 0;
                 const trxOfertaSav = idxTrxOfertaSav !== -1 ? parseNumberFlexible(row[idxTrxOfertaSav]) : 0;
 
-                // Fórmula exacta de la planilla: =SI.ERROR(AE/(Z+AD);0) -> Total Seg Av + Sav / (Trx Oferta Av + Trx Oferta Sav)
                 const trxOfertaAvSav = trxOfertaAv + trxOfertaSav;
 
                 items.push({
@@ -2872,27 +2877,32 @@
             const cesPlural = faltCes === 1 ? 'tarjeta' : 'tarjetas';
             const desgPlural = faltDesg === 1 ? 'tarjeta' : 'tarjetas';
 
-            let resumenConsolidado = '';
             if (faltCes === 0 && faltDesg === 0) {
-                resumenConsolidado = `<strong>"${nombreDisplay}</strong> ya cumple al 100% o más tanto en <strong>cruce seg. Ces. (${formatPct(ejObj.cumpSegCes)})</strong> como en <strong>cruce seg. Desg. (${formatPct(ejObj.cumpSegDesg)})</strong>."`;
-            } else if (faltCes > 0 && faltDesg > 0) {
-                resumenConsolidado = `<strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltCes)} ${cesPlural}</strong> (sumando +${formatInt(faltCes)} trx., total ${formatInt(ejObj.nuevaTrxCes)} trx.) para llegar al 100% en cruce seg. Ces. y <strong>${formatInt(faltDesg)} ${desgPlural}</strong> (sumando +${formatInt(faltDesg)} trx., total ${formatInt(ejObj.nuevaTrxDesg)} trx.) para llegar al 100% en cruce seg. desg."`;
-            } else if (faltCes > 0) {
-                resumenConsolidado = `<strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltCes)} ${cesPlural}</strong> (sumando +${formatInt(faltCes)} trx., total ${formatInt(ejObj.nuevaTrxCes)} trx.) para llegar al 100% en cruce seg. Ces. (ya cumple al ${formatPct(ejObj.cumpSegDesg)} en cruce seg. desg.)."`;
+                return `
+                    <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+                        <p class="text-xs sm:text-sm text-slate-900 dark:text-white">
+                            <strong>"${nombreDisplay}</strong> ya cumple al 100% o más tanto en <strong>cruce seg. Ces. (${formatPct(ejObj.cumpSegCes)})</strong> como en <strong>cruce seg. Desg. (${formatPct(ejObj.cumpSegDesg)})</strong>."
+                        </p>
+                    </div>
+                `;
+            }
+
+            const lines = [];
+            if (faltCes > 0) {
+                lines.push(`<p class="text-xs sm:text-sm text-slate-900 dark:text-white"><strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltCes)} ${cesPlural}</strong> (sumando +${formatInt(faltCes)} trx., total ${formatInt(ejObj.nuevaTrxCes)} trx.) para llegar al 100% en cruce seg. Ces."</p>`);
             } else {
-                resumenConsolidado = `<strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltDesg)} ${desgPlural}</strong> (sumando +${formatInt(faltDesg)} trx., total ${formatInt(ejObj.nuevaTrxDesg)} trx.) para llegar al 100% en cruce seg. desg. (ya cumple al ${formatPct(ejObj.cumpSegCes)} en cruce seg. Ces.)."`;
+                lines.push(`<p class="text-xs sm:text-sm text-slate-900 dark:text-white"><strong>"${nombreDisplay}</strong> ya cumple al <strong>${formatPct(ejObj.cumpSegCes)}</strong> en cruce seg. Ces."</p>`);
+            }
+
+            if (faltDesg > 0) {
+                lines.push(`<p class="text-xs sm:text-sm text-slate-900 dark:text-white"><strong>"${nombreDisplay}</strong> necesita realizar <strong>${formatInt(faltDesg)} ${desgPlural}</strong> (sumando +${formatInt(faltDesg)} trx., total ${formatInt(ejObj.nuevaTrxDesg)} trx.) para llegar al 100% en cruce seg. desg."</p>`);
+            } else {
+                lines.push(`<p class="text-xs sm:text-sm text-slate-900 dark:text-white"><strong>"${nombreDisplay}</strong> ya cumple al <strong>${formatPct(ejObj.cumpSegDesg)}</strong> en cruce seg. desg."</p>`);
             }
 
             return `
-                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-xs sm:text-sm text-slate-900 dark:text-white">
-                            ${resumenConsolidado}
-                        </p>
-                        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                            Sucursal: ${ejObj.sucursal}
-                        </span>
-                    </div>
+                <div class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                    ${lines.join('')}
                 </div>
             `;
         }
@@ -2977,7 +2987,6 @@
                 cb.addEventListener('change', () => {
                     const checkedVals = Array.from(listContainer.querySelectorAll('.ej-cargo-checkbox:checked')).map(i => i.value);
                     AppState.ejecFilters.cargos = checkedVals;
-                    AppState.ejecFilters.ejecutivo = 'ALL';
                     populateEjecFilters();
                     renderEjecutivosTab();
                 });
@@ -2986,11 +2995,57 @@
             updateCargoDropdownLabel();
         }
 
+        function updateEjecutivoDropdownLabel() {
+            const labelEl = document.getElementById('ej-ejecutivo-dropdown-label');
+            if (!labelEl) return;
+            const selected = AppState.ejecFilters.ejecutivos || [];
+            if (selected.length === 0) {
+                labelEl.textContent = 'Todos los Ejecutivos';
+            } else if (selected.length === 1) {
+                labelEl.textContent = selected[0];
+            } else {
+                labelEl.textContent = `${selected.length} ejecutivos seleccionados`;
+            }
+        }
+
+        function renderEjecutivoOptionsList(availableEjecutivos) {
+            const listContainer = document.getElementById('ej-ejecutivo-options-list');
+            if (!listContainer) return;
+
+            if (availableEjecutivos.length === 0) {
+                listContainer.innerHTML = `<p class="px-2 py-1.5 text-xs text-slate-400">Sin ejecutivos disponibles</p>`;
+                updateEjecutivoDropdownLabel();
+                return;
+            }
+
+            const selectedSet = new Set(AppState.ejecFilters.ejecutivos || []);
+            listContainer.innerHTML = availableEjecutivos.map(nombre => {
+                const checked = selectedSet.has(nombre) ? 'checked' : '';
+                return `
+                    <label class="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-700/70 cursor-pointer text-xs font-medium text-slate-800 dark:text-slate-100">
+                        <input type="checkbox" value="${nombre.replace(/"/g, '&quot;')}" ${checked} class="ej-ejecutivo-checkbox rounded border-slate-300 dark:border-slate-600 text-[#0b2545] focus:ring-[#0b2545]">
+                        <span class="truncate">${nombre}</span>
+                    </label>
+                `;
+            }).join('');
+
+            listContainer.querySelectorAll('.ej-ejecutivo-checkbox').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const checkedVals = Array.from(listContainer.querySelectorAll('.ej-ejecutivo-checkbox:checked')).map(i => i.value);
+                    AppState.ejecFilters.ejecutivos = checkedVals;
+                    AppState.selectedEjecKey = null;
+                    updateEjecutivoDropdownLabel();
+                    renderEjecutivosTab();
+                });
+            });
+
+            updateEjecutivoDropdownLabel();
+        }
+
         function populateEjecFilters() {
             const zonaSel = document.getElementById('ej-filter-zona');
             const sucSel = document.getElementById('ej-filter-sucursal');
-            const ejSel = document.getElementById('ej-filter-ejecutivo');
-            if (!zonaSel || !sucSel || !ejSel) return;
+            if (!zonaSel || !sucSel) return;
 
             const zonas = [...new Set(AppState.ejecRows.map(r => r.zona).filter(z => z && z !== 'SIN ZONA'))].sort((a, b) => a.localeCompare(b, 'es'));
             zonaSel.innerHTML = '<option value="ALL">Todas las Zonas</option>' + zonas.map(z => `<option value="${z}">${z}</option>`).join('');
@@ -3012,22 +3067,22 @@
             const cargoSet = new Set(AppState.ejecFilters.cargos || []);
             const byCargo = byZonaAndSuc.filter(r => cargoSet.size === 0 || cargoSet.has(r.cargo));
             const ejecutivos = [...new Set(byCargo.map(r => r.nombre).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-            ejSel.innerHTML = '<option value="ALL">Todos los Ejecutivos</option>' + ejecutivos.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
-            ejSel.value = ejecutivos.includes(AppState.ejecFilters.ejecutivo) ? AppState.ejecFilters.ejecutivo : 'ALL';
-            AppState.ejecFilters.ejecutivo = ejSel.value;
+            AppState.ejecFilters.ejecutivos = (AppState.ejecFilters.ejecutivos || []).filter(n => ejecutivos.includes(n));
+            renderEjecutivoOptionsList(ejecutivos);
         }
 
         function renderEjecutivosTab() {
             renderPeriodAcrossAllTabs();
             updateEjecSortIndicators();
-            const { zona, sucursal, cargos, ejecutivo } = AppState.ejecFilters;
+            const { zona, sucursal, cargos, ejecutivos } = AppState.ejecFilters;
             const cargoSet = new Set(cargos || []);
+            const ejSet = new Set(ejecutivos || []);
 
             const filteredRaw = AppState.ejecRows.filter(r =>
                 (zona === 'ALL' || r.zona === zona) &&
                 (sucursal === 'ALL' || r.sucursal === sucursal) &&
                 (cargoSet.size === 0 || cargoSet.has(r.cargo)) &&
-                (ejecutivo === 'ALL' || r.nombre === ejecutivo)
+                (ejSet.size === 0 || ejSet.has(r.nombre))
             );
 
             const aggregated = aggregateEjecutivosByNombre(filteredRaw);
@@ -3038,7 +3093,7 @@
             }
 
             const cargoSummary = cargoSet.size === 0 ? 'TODOS' : Array.from(cargoSet).join(', ');
-            const ejSummary = ejecutivo === 'ALL' ? 'TODOS' : ejecutivo;
+            const ejSummary = ejSet.size === 0 ? 'TODOS' : Array.from(ejSet).join(', ');
             document.getElementById('ej-header-zona-sucursal').textContent =
                 `Zona: ${zona === 'ALL' ? 'TODAS' : zona} | Sucursal: ${sucursal === 'ALL' ? 'TODAS' : sucursal} | Cargo: ${cargoSummary} | Ejecutivo: ${ejSummary}`;
             document.getElementById('ej-header-rows-count').textContent = `${formatInt(list.length)} ejecutivos`;
@@ -3207,12 +3262,17 @@
                     const selectedEjObj = list.find(v => v.key === AppState.selectedEjecKey);
                     ejTargetBadge.textContent = `Ejecutivo Seleccionado: ${formatNombreTitleCase(selectedEjObj.nombre)}`;
                     ejLecturaContainer.innerHTML = buildLecturaEjecutivaForEjecutivo(selectedEjObj);
+                } else if (ejSet.size === 1) {
+                    const soloNombre = Array.from(ejSet)[0];
+                    ejTargetBadge.textContent = `Ejecutivo: ${formatNombreTitleCase(soloNombre)}`;
+                    ejLecturaContainer.innerHTML = list.map(v => buildLecturaEjecutivaForEjecutivo(v)).join('');
+                } else if (ejSet.size > 1) {
+                    ejTargetBadge.textContent = `${ejSet.size} Ejecutivos Seleccionados`;
+                    ejLecturaContainer.innerHTML = list.map(v => buildLecturaEjecutivaForEjecutivo(v)).join('');
                 } else {
-                    const contextLabel = ejecutivo !== 'ALL'
-                        ? `Ejecutivo: ${formatNombreTitleCase(ejecutivo)}`
-                        : (sucursal !== 'ALL'
-                            ? `Sucursal ${sucursal} • Selecciona un ejecutivo`
-                            : (zona !== 'ALL' ? `Zona ${zona} • Selecciona un ejecutivo` : 'Ejecutivos bajo meta • Selecciona una fila'));
+                    const contextLabel = sucursal !== 'ALL'
+                        ? `Sucursal ${sucursal} • Selecciona un ejecutivo`
+                        : (zona !== 'ALL' ? `Zona ${zona} • Selecciona un ejecutivo` : 'Ejecutivos bajo meta • Selecciona una fila');
                     ejTargetBadge.textContent = contextLabel;
                     const underMeta = [...list]
                         .filter(v => v.cumpSegCes < 100 || v.cumpSegDesg < 100)
@@ -3227,8 +3287,12 @@
                     const selectedEjObj = list.find(v => v.key === AppState.selectedEjecKey);
                     avSavTargetBadge.textContent = `${formatNombreTitleCase(selectedEjObj.nombre)} • Meta 65% AV+SAV`;
                     avSavLecturaContainer.innerHTML = buildLecturaEjecutivaAvSav(selectedEjObj);
-                } else if (ejecutivo !== 'ALL') {
-                    avSavTargetBadge.textContent = `${formatNombreTitleCase(ejecutivo)} • Meta 65% AV+SAV`;
+                } else if (ejSet.size === 1) {
+                    const soloNombre = Array.from(ejSet)[0];
+                    avSavTargetBadge.textContent = `${formatNombreTitleCase(soloNombre)} • Meta 65% AV+SAV`;
+                    avSavLecturaContainer.innerHTML = list.map(v => buildLecturaEjecutivaAvSav(v)).join('');
+                } else if (ejSet.size > 1) {
+                    avSavTargetBadge.textContent = `${ejSet.size} Ejecutivos • Meta 65% AV+SAV`;
                     avSavLecturaContainer.innerHTML = list.map(v => buildLecturaEjecutivaAvSav(v)).join('');
                 } else {
                     avSavTargetBadge.textContent = `Meta Cruce AV+SAV: 65% (${list.length} ejecutivos)`;
@@ -3387,7 +3451,7 @@
                 AppState.ejecFilters.zona = e.target.value;
                 AppState.ejecFilters.sucursal = 'ALL';
                 AppState.ejecFilters.cargos = [];
-                AppState.ejecFilters.ejecutivo = 'ALL';
+                AppState.ejecFilters.ejecutivos = [];
                 AppState.selectedEjecKey = null;
                 populateEjecFilters();
                 renderEjecutivosTab();
@@ -3395,14 +3459,9 @@
             document.getElementById('ej-filter-sucursal').addEventListener('change', (e) => {
                 AppState.ejecFilters.sucursal = e.target.value;
                 AppState.ejecFilters.cargos = [];
-                AppState.ejecFilters.ejecutivo = 'ALL';
+                AppState.ejecFilters.ejecutivos = [];
                 AppState.selectedEjecKey = null;
                 populateEjecFilters();
-                renderEjecutivosTab();
-            });
-            document.getElementById('ej-filter-ejecutivo').addEventListener('change', (e) => {
-                AppState.ejecFilters.ejecutivo = e.target.value;
-                AppState.selectedEjecKey = null;
                 renderEjecutivosTab();
             });
 
@@ -3415,6 +3474,25 @@
                 const isHidden = cargoMenu.classList.contains('hidden');
                 cargoMenu.classList.toggle('hidden', !isHidden);
                 cargoBtn.setAttribute('aria-expanded', String(isHidden));
+                const ejMenu = document.getElementById('ej-ejecutivo-dropdown-menu');
+                const ejBtn = document.getElementById('ej-ejecutivo-dropdown-btn');
+                if (ejMenu && ejBtn) {
+                    ejMenu.classList.add('hidden');
+                    ejBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            const ejBtn = document.getElementById('ej-ejecutivo-dropdown-btn');
+            const ejMenu = document.getElementById('ej-ejecutivo-dropdown-menu');
+            const ejWrapper = document.getElementById('ej-ejecutivo-multiselect-wrapper');
+
+            ejBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = ejMenu.classList.contains('hidden');
+                ejMenu.classList.toggle('hidden', !isHidden);
+                ejBtn.setAttribute('aria-expanded', String(isHidden));
+                cargoMenu.classList.add('hidden');
+                cargoBtn.setAttribute('aria-expanded', 'false');
             });
 
             document.addEventListener('click', (e) => {
@@ -3422,10 +3500,14 @@
                     cargoMenu.classList.add('hidden');
                     cargoBtn.setAttribute('aria-expanded', 'false');
                 }
+                if (ejWrapper && !ejWrapper.contains(e.target)) {
+                    ejMenu.classList.add('hidden');
+                    ejBtn.setAttribute('aria-expanded', 'false');
+                }
             });
 
             document.getElementById('ej-btn-clear-filter').addEventListener('click', () => {
-                AppState.ejecFilters = { zona: 'ALL', sucursal: 'ALL', cargos: [], ejecutivo: 'ALL' };
+                AppState.ejecFilters = { zona: 'ALL', sucursal: 'ALL', cargos: [], ejecutivos: [] };
                 AppState.ejecSort = { key: null, dir: 'desc', type: 'number' };
                 AppState.selectedEjecKey = null;
                 populateEjecFilters();
